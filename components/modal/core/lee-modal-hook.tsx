@@ -1,0 +1,348 @@
+import UniversalModal, {
+  ModalAction,
+  UniversalModalProps,
+} from "@/@package/shared/components/modal/ui/universal-modal";
+import { useModalProvider } from "@/@package/shared/providers/modal-provider";
+import { CustomModalProps } from "@/@package/shared/types/modal";
+import React, { useCallback } from "react";
+import GlobalLoadingModal from "../ui/global-loading-modal";
+
+/**
+ * Enhanced Modal Options with DX-friendly callback functions
+ *
+ * PRIMARY FALLBACKS (Simple DX):
+ * - onConfirm: For confirm modals - replaces the need for custom actions
+ * - onSuccess: For success modals - handles the primary success action
+ * - onError: For error modals - handles retry functionality
+ *
+ * USAGE EXAMPLES:
+ *
+ * Simple Confirm:
+ * globalModal.confirm({
+ *   title: "Delete Item",
+ *   message: "Are you sure?",
+ *   onConfirm: () => deleteItem() // Auto-generates Cancel/Confirm buttons
+ * });
+ *
+ * Simple Success:
+ * globalModal.success({
+ *   title: "Success!",
+ *   message: "Item saved successfully",
+ *   onSuccess: () => router.push('/home') // Auto-generates Continue button
+ * });
+ *
+ * Simple Error:
+ * globalModal.error({
+ *   title: "Error",
+ *   message: "Failed to save",
+ *   onError: () => saveItem() // Auto-generates Try Again button
+ * });
+ *
+ * Custom Actions (Advanced):
+ * globalModal.confirm({
+ *   title: "Custom Modal",
+ *   actions: [
+ *     { label: "Custom 1", onPress: () => {}, variant: "secondary" },
+ *     { label: "Custom 2", onPress: () => {}, variant: "primary" }
+ *   ]
+ * });
+ */
+interface ModalOptions
+  extends Omit<
+    UniversalModalProps,
+    "visible" | "onClose" | "type" | "actions"
+  > {
+  actions?: ModalAction[];
+  priority?: number;
+  onSuccess?: (result?: any) => void;
+  onError?: (error?: any) => void;
+  onConfirm?: () => void; // Primary fallback for confirm modal
+  // successMessage?: string;
+  // errorMessage?: string;
+}
+
+interface ShowModalOptions extends Omit<CustomModalProps, "children"> {
+  component: React.ComponentType<any>;
+  priority?: number;
+  data?: any; // Data to pass to the modal component
+  onComplete?: (...result: any[]) => void; // Callback when modal completes
+}
+
+export interface LeeModalProps<T = any>
+  extends Omit<CustomModalProps, "children"> {
+  data: T;
+  onComplete: (...result: any[]) => void;
+  modalId?: string;
+  onClose: () => void;
+}
+
+interface UseGlobalModalReturn {
+  // Core modal methods
+  alert: (
+    options: Omit<ModalOptions, "onError" | "onConfirm" | "onSuccess">
+  ) => void;
+  confirm: (options: Omit<ModalOptions, "onError" | "onSuccess">) => void;
+  success: (options: Omit<ModalOptions, "onError" | "onConfirm">) => void;
+  error: (options: Omit<ModalOptions, "onSuccess" | "onConfirm">) => void;
+  show: (
+    options: Omit<ShowModalOptions, "onError" | "onConfirm" | "onSuccess">
+  ) => string;
+  loading: (
+    options?: Omit<ModalOptions, "onError" | "onConfirm" | "onSuccess">
+  ) => void;
+  hide: (id?: string) => void;
+  hideAll: () => void;
+}
+
+export const useLeeModal = (): UseGlobalModalReturn => {
+  const { showModal, hideModal, hideAllModals } = useModalProvider();
+
+  // Helper function to generate unique modal IDs
+  const generateModalId = useCallback(
+    (type: string) =>
+      `${type}-modal-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
+    []
+  );
+
+  // Helper function to create default actions based on modal type
+  const createDefaultActions = useCallback(
+    (
+      type: "alert" | "confirm" | "success" | "error",
+      options: ModalOptions,
+      modalId: string
+    ): ModalAction[] => {
+      const defaultActions: Record<string, ModalAction[]> = {
+        alert: options.actions || [
+          {
+            label: "OK",
+            onPress: () => hideModal(modalId),
+            variant: "primary",
+          },
+        ],
+        confirm: options.actions || [
+          {
+            label: "Cancel",
+            onPress: () => hideModal(modalId),
+            variant: "secondary",
+          },
+          {
+            label: "Confirm",
+            onPress: () => {
+              // Use onConfirm as primary fallback, then onSuccess
+              options.onConfirm?.();
+              hideModal(modalId);
+            },
+            variant: "primary",
+          },
+        ],
+        success: options.actions || [
+          {
+            label: "Continue",
+            onPress: () => {
+              // Use onSuccess as primary fallback for success modal
+              options.onSuccess?.();
+              hideModal(modalId);
+            },
+            variant: "success",
+          },
+        ],
+        error: options.actions || [
+          {
+            label: options.onError ? "Try Again" : "OK",
+            onPress: () => {
+              try {
+                // Use onError as primary fallback, then onError
+                options.onError?.();
+              } catch (error) {
+                console.error("useGlobalModal: Error in callback:", error);
+              }
+              hideModal(modalId);
+            },
+            variant: options.onError ? "danger" : "primary",
+          },
+        ],
+      };
+
+      return defaultActions[type] || [];
+    },
+    [hideModal]
+  );
+
+  const alert = useCallback(
+    (options: ModalOptions) => {
+      // Production validation
+      if (!options.message) return;
+
+      const modalId = generateModalId("alert");
+      const actions = createDefaultActions("alert", options, modalId);
+
+      showModal(
+        modalId,
+        UniversalModal,
+        {
+          ...options,
+          actions,
+          className: options.className + " max-w-sm mx-auto",
+          type: "alert",
+          visible: true,
+          onClose: () => hideModal(modalId),
+        },
+        options.priority || 1500
+      );
+    },
+    [showModal, hideModal, createDefaultActions, generateModalId]
+  );
+
+  const confirm = useCallback(
+    (options: ModalOptions) => {
+      // Production validation
+      if (!options.message) return;
+
+      const modalId = generateModalId("confirm");
+      const actions = createDefaultActions("confirm", options, modalId);
+
+      showModal(
+        modalId,
+        UniversalModal,
+        {
+          ...options,
+          actions,
+          className: options.className + " max-w-sm mx-auto",
+          type: "confirm",
+          visible: true,
+          onClose: () => hideModal(modalId),
+        },
+        options.priority || 1500
+      );
+    },
+    [showModal, hideModal, createDefaultActions, generateModalId]
+  );
+
+  const success = useCallback(
+    (options: ModalOptions) => {
+      // Production validation
+      if (!options.message) return;
+
+      const modalId = generateModalId("success");
+      const actions = createDefaultActions("success", options, modalId);
+
+      showModal(
+        modalId,
+        UniversalModal,
+        {
+          ...options,
+          actions,
+          className: options.className + " max-w-sm mx-auto",
+          type: "success",
+          autoClose: options.autoClose, // Default to true
+          autoCloseTime: options.autoCloseTime || 3000,
+          visible: true,
+          onClose: () => {
+            hideModal(modalId);
+            options.onSuccess?.();
+          },
+        },
+        options.priority || 1000
+      );
+    },
+    [showModal, hideModal, createDefaultActions, generateModalId]
+  );
+
+  const error = useCallback(
+    (options: ModalOptions) => {
+      // Production validation
+      if (!options.message) return;
+
+      const modalId = generateModalId("error");
+      const actions = createDefaultActions("error", options, modalId);
+
+      showModal(
+        modalId,
+        UniversalModal,
+        {
+          ...options,
+          actions,
+          className: options.className + " max-w-sm mx-auto",
+          type: "error",
+          visible: true,
+          onClose: () => hideModal(modalId),
+        },
+        options.priority || 2000 // Higher priority for errors
+      );
+    },
+    [showModal, hideModal, createDefaultActions, generateModalId]
+  );
+
+  const show = useCallback(
+    (options: ShowModalOptions) => {
+      // Production validation
+      if (!options.component) return "";
+
+      const { component, priority, ...rest } = options;
+      const modalId = generateModalId("custom");
+
+      showModal(
+        modalId,
+        options.component,
+        {
+          ...rest,
+          onClose: () => hideModal(modalId),
+          visible: true,
+        },
+        options.priority || 1000
+      );
+      return modalId;
+    },
+    [showModal, generateModalId]
+  );
+
+  const loading = useCallback(
+    (options?: ModalOptions) => {
+      // Production validation
+      if (!options?.message) return;
+
+      const modalId = generateModalId("loading");
+      const actions: ModalAction[] = []; // No actions for loading modal
+
+      showModal(
+        modalId,
+        GlobalLoadingModal,
+        {
+          title: options?.title,
+          message: options?.message,
+          icon: "hourglass",
+          iconColor: "#6B7280",
+          iconContainerClassName: "bg-gray-100",
+          actions,
+          type: "loading",
+          visible: true,
+          onClose: () => { }, // Prevent closing loading modal
+        },
+        2500 // Highest priority for loading
+      );
+    },
+    [showModal, generateModalId]
+  );
+
+  const hide = useCallback(
+    (id?: string) => {
+      hideModal(id);
+    },
+    [hideModal]
+  );
+
+  const hideAll = useCallback(() => {
+    hideAllModals();
+  }, [hideAllModals]);
+
+  return {
+    alert,
+    confirm,
+    success,
+    error,
+    show,
+    loading,
+    hide,
+    hideAll,
+  };
+};
