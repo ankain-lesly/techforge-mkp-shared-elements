@@ -1,7 +1,14 @@
 import { clsx, type ClassValue } from "clsx";
+import {
+  differenceInHours,
+  differenceInMinutes,
+  format,
+  isThisWeek,
+  isToday,
+  isYesterday,
+} from "date-fns";
 import { twMerge } from "tailwind-merge";
-import { useResolveClassNames } from 'uniwind';
-
+import { useResolveClassNames } from "uniwind";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -27,42 +34,59 @@ export const a_thousandth = (value: number | string, toFixed?: boolean) => {
   }
 };
 
-export const formatTime = (date?: string): string => {
-  if (!date) return "0 min";
+export const formatDate = (date: string | Date) => {
+  try {
+    const parsedDate = typeof date === "string" ? new Date(date) : date;
 
-  const deliveryTime = new Date(date);
-  if (isNaN(deliveryTime.getTime())) return "0 min"; // invalid date guard
+    if (isNaN(parsedDate.getTime())) throw new Error("Invalid date");
 
+    const now = new Date();
+    const minsAgo = differenceInMinutes(now, parsedDate);
+    const hrsAgo = differenceInHours(now, parsedDate);
+
+    // 1️⃣ TIME AGO (Under 5 hours)
+    if (hrsAgo < 5) {
+      if (minsAgo < 1) return "Just now";
+      if (minsAgo < 60) return `${minsAgo} mins ago`;
+      if (hrsAgo === 1) return `1 hr ago`;
+      return `${hrsAgo} hrs ago`;
+    }
+
+    // 2️⃣ TODAY
+    if (isToday(parsedDate)) {
+      return `Today ${format(parsedDate, "hh:mm a")}`;
+    }
+
+    // 3️⃣ YESTERDAY
+    if (isYesterday(parsedDate)) {
+      return `Yest ${format(parsedDate, "hh:mm a")}`;
+    }
+
+    // 4️⃣ THIS WEEK — Short weekday label
+    if (isThisWeek(parsedDate)) {
+      return format(parsedDate, "EEE hh:mm a"); // “Mon 04:20 PM”
+    }
+
+    // 5️⃣ OLDER — Clean and concise
+    return format(parsedDate, "MMM dd, hh:mm a"); // “Jan 12, 04:10 PM”
+  } catch (err) {
+    console.error("Error formatting date:", err);
+    return "";
+  }
+};
+
+// Get time ago
+export const getTimeAgo = (date: string) => {
+  const timestamp = new Date(date);
   const now = new Date();
-  const diffInMinutes = Math.ceil(
-    (deliveryTime.getTime() - now.getTime()) / (1000 * 60)
-  );
+  const diff = now.getTime() - timestamp.getTime();
+  const minutes = Math.floor(diff / (1000 * 60));
+  const hours = Math.floor(diff / (1000 * 60 * 60));
+  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
 
-  if (diffInMinutes <= 0) return "0 min";
-
-  // Under 1 hour
-  if (diffInMinutes < 60) {
-    return `${diffInMinutes} min${diffInMinutes === 1 ? "" : "s"}`;
-  }
-
-  // Under 1 day
-  const diffInHours = Math.floor(diffInMinutes / 60);
-  if (diffInHours < 24) {
-    return `${diffInHours} hr${diffInHours === 1 ? "" : "s"}`;
-  }
-
-  // Under 7 days
-  const diffInDays = Math.floor(diffInHours / 24);
-  if (diffInDays < 7) {
-    return `${diffInDays} day${diffInDays === 1 ? "" : "s"}`;
-  }
-
-  // Beyond 1 week → return short date
-  return deliveryTime.toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
+  if (minutes < 60) return `${minutes}m ago`;
+  if (hours < 24) return `${hours}h ago`;
+  return `${days}d ago`;
 };
 
 // Improved Pretty Console Log for Debug/Tests
@@ -77,7 +101,7 @@ export function log(...data: unknown[]) {
             d,
             (key, value) =>
               value === "[Circular Reference]" ? "[Circular]" : value,
-            2
+            2,
           );
         } catch (e: any) {
           return `[Error stringifying: ${e.message}]`;
@@ -126,7 +150,6 @@ export const useBottomSheetStyles = () => {
     muted: resolve.borderColor as any,
   });
 };
-
 
 /**
  * A helper function to get `gorhom/bottom-sheet` styles for a given theme.
@@ -183,17 +206,29 @@ export const getBottomSheetStyles = (colors: {
   };
 };
 
+/**
+ * Converts a JavaScript object to a URL query string.
+ * @param {Object} params - The object to convert.
+ * @returns {string} The URL query string.
+ */
+export function toQueryParams(params: object) {
+  const queryParams = new URLSearchParams();
 
-// Get time ago
-export const getTimeAgo = (date: string) => {
-  const timestamp = new Date(date);
-  const now = new Date();
-  const diff = now.getTime() - timestamp.getTime();
-  const minutes = Math.floor(diff / (1000 * 60));
-  const hours = Math.floor(diff / (1000 * 60 * 60));
-  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+  // Iterate over the object's entries
+  for (const [key, value] of Object.entries(params)) {
+    // Check if the value is not undefined or null
+    if (!value) continue;
+    // if (value !== undefined && value !== null) {
+    // If the value is an array, append each item
+    if (Array.isArray(value)) {
+      value.forEach((item) => queryParams.append(key, item));
+    } else {
+      // Otherwise, append the key-value pair
+      queryParams.append(key, value.toString());
+    }
+    // }
+  }
 
-  if (minutes < 60) return `${minutes}m ago`;
-  if (hours < 24) return `${hours}h ago`;
-  return `${days}d ago`;
-};
+  // Return the query string
+  return queryParams.toString();
+}

@@ -1,16 +1,19 @@
 export interface ApiResponse<T = any> {
   success: boolean;
-  message: string;
   data: T;
+  error?: string;
+  message?: string;
+  statusCode?: number;
+  // [key: string]: any;
 }
-
-export interface PaginatedResponse<T = any> extends ApiResponse<T[]> {
-  pagination: {
-    data: T[];
+export interface PaginatedResponse<T> extends ApiResponse<T> {
+  meta: {
     total: number;
     page: number;
+    pages: number;
     limit: number;
-    hasMore: boolean;
+    hasNextPage: boolean;
+    hasPrevPage: boolean;
   };
 }
 
