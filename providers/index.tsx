@@ -4,7 +4,10 @@ import * as SplashScreen from "expo-splash-screen";
 import { ReactNode, useEffect } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import "react-native-reanimated";
-import { SafeAreaListener, SafeAreaProvider } from "react-native-safe-area-context";
+import {
+  SafeAreaListener,
+  SafeAreaProvider,
+} from "react-native-safe-area-context";
 
 import AppStatsProvider from "@/@package/shared/components/stats-tooltip-provider";
 import { queryClient } from "@/@package/shared/config/query-client";
@@ -14,9 +17,9 @@ import { WebSocketProvider } from "@/@package/shared/providers/websocket-provide
 import AppGlobalSocketListeners from "@/components/AppGlobalSocketListeners";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { DefaultTheme, ThemeProvider } from "@react-navigation/native";
-import * as Haptics from 'expo-haptics';
-import { PressablesConfig } from 'pressto';
-import { KeyboardProvider } from 'react-native-keyboard-controller';
+import * as Haptics from "expo-haptics";
+import { PressablesConfig } from "pressto";
+import { KeyboardProvider } from "react-native-keyboard-controller";
 import Toast from "react-native-toast-message";
 import { Uniwind } from "uniwind";
 import { useThemeColor } from "../hooks/useThemeColor";
@@ -24,7 +27,7 @@ import { useThemeColor } from "../hooks/useThemeColor";
 SplashScreen.preventAutoHideAsync();
 
 export function RootProviders({ children }: { children: ReactNode }) {
-  const { colors } = useThemeColor()
+  const { colors } = useThemeColor();
 
   /**
    * :GLOBAL APP THEME SETUP
@@ -35,20 +38,37 @@ export function RootProviders({ children }: { children: ReactNode }) {
     colors: {
       ...DefaultTheme.colors,
       background: colors.light, // View backgrounds
-      primary: colors.theme,   // Brand color
+      primary: colors.theme, // Brand color
       card: colors.lightSoft, // Card backgrounds
-      text: colors.dark,   // Primary text
+      text: colors.dark, // Primary text
       border: colors.muted, // Card borders
-      notification: colors.danger // Fallback or use a semantic/error from your tokens
+      notification: colors.danger, // Fallback or use a semantic/error from your tokens
     },
-    // Configure Fonts
+    fonts: {
+      ...DefaultTheme.fonts,
+      regular: {
+        fontFamily: "Raleway-Regular",
+        fontWeight: "400" as const,
+      },
+      medium: {
+        fontFamily: "Raleway-Medium",
+        fontWeight: "500" as const,
+      },
+      bold: {
+        fontFamily: "Raleway-Bold",
+        fontWeight: "700" as const,
+      },
+      heavy: {
+        fontFamily: "Raleway-Black",
+        fontWeight: "900" as const,
+      },
+    },
   };
   // log("DefaultTheme")
   // log(DefaultTheme)
   // log(MyTheme)
 
-
-
+  // Load all Raleway font variants
   const [loaded, error] = useFonts({
     "Raleway-Thin": require("../assets/fonts/Raleway-Thin.ttf"),
     "Raleway-ExtraLight": require("../assets/fonts/Raleway-ExtraLight.ttf"),
@@ -61,22 +81,24 @@ export function RootProviders({ children }: { children: ReactNode }) {
     "Raleway-Black": require("../assets/fonts/Raleway-Black.ttf"),
   });
 
-  // Expo Router uses Error Boundaries to catch errors in the navigation tree.
+  // Hide splash screen when fonts are loaded or if there's an error
+  // This follows Expo's recommended pattern from the official docs
   useEffect(() => {
-    if (error) throw error;
-  }, [error]);
-
-  useEffect(() => {
-    if (loaded) {
+    if (loaded || error) {
+      if (error) {
+        console.error("❌ [FONTS] Error loading fonts:", error);
+        // Continue with system fonts instead of blocking the app
+      } else {
+        console.log("✅ [FONTS] All fonts loaded successfully");
+      }
       SplashScreen.hideAsync();
     }
-  }, [loaded]);
+  }, [loaded, error]);
 
-  if (!loaded) {
+  // Don't render until fonts are loaded or error occurs
+  if (!loaded && !error) {
     return null;
   }
-
-
 
   return (
     <GestureHandlerRootView>
@@ -92,9 +114,8 @@ export function RootProviders({ children }: { children: ReactNode }) {
               <KeyboardProvider>
                 <SafeAreaListener
                   onChange={({ insets }) => {
-                    Uniwind.updateInsets(insets)
-                  }}
-                >
+                    Uniwind.updateInsets(insets);
+                  }}>
                   {/* GLobal THeme Handling */}
                   <ThemeProvider value={MyTheme}>
                     <PressablesConfig
@@ -102,16 +123,15 @@ export function RootProviders({ children }: { children: ReactNode }) {
                         onPress: () => {
                           Haptics.selectionAsync();
                         },
-                      }}
-                    >
+                      }}>
                       {/* Modal Provider - Must be high in hierarchy */}
                       <LeeModalProvider>
                         {children}
                         {/* Toast */}
-                        <Toast config={toastConfig} position="bottom" />
                         <AppGlobalSocketListeners />
                         <AppStatsProvider />
                       </LeeModalProvider>
+                      <Toast config={toastConfig} position="bottom" />
                     </PressablesConfig>
                   </ThemeProvider>
                 </SafeAreaListener>

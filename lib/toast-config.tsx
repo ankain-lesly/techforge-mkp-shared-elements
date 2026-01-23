@@ -1,7 +1,13 @@
 import { Ionicons } from "@expo/vector-icons";
 import React, { useCallback } from "react";
-import { Animated, ColorValue, Text, TouchableOpacity, View } from "react-native";
-import Toast from "react-native-toast-message";
+import {
+  Animated,
+  ColorValue,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
+import ToastComp from "react-native-toast-message";
 import { useThemeColor } from "../hooks/useThemeColor";
 import { cn } from "./utils";
 
@@ -88,7 +94,7 @@ const CustomToast = ({ type, text1, text2, props, isVisible, onHide }: any) => {
           borderClass: "border-border",
         };
     }
-  }, [colors, type])
+  }, [colors, type]);
   // const getToastConfig = () => {
   //   switch (type) {
   //     case "success":
@@ -137,6 +143,7 @@ const CustomToast = ({ type, text1, text2, props, isVisible, onHide }: any) => {
         transform: [{ translateY: slideAnim }],
         marginHorizontal: 20,
         marginBottom: 10,
+        zIndex: 100002,
       }}>
       <TouchableOpacity
         onPress={onHide}
@@ -166,12 +173,7 @@ const CustomToast = ({ type, text1, text2, props, isVisible, onHide }: any) => {
             alignItems: "center",
             marginRight: 12,
           }}>
-          <Ionicons
-            name={config.icon}
-            size={20}
-            color={config.iconColor}
-
-          />
+          <Ionicons name={config.icon} size={20} color={config.iconColor} />
         </View>
 
         {/* Content */}
@@ -181,16 +183,16 @@ const CustomToast = ({ type, text1, text2, props, isVisible, onHide }: any) => {
           {text1 && (
             <Text
               className={cn(
-                text2 ? "font-semibold text-base mb-1" : "font-medium text-[15px]",
-                "text-dark",
+                text2
+                  ? "font-semibold text-base mb-1"
+                  : "font-medium text-[15px]",
+                "text-dark"
               )}>
               {text1}
             </Text>
           )}
           {text2 && (
-            <Text
-              className={cn("text-[14px] leading-[18px] text-dark-deep")}
-            >
+            <Text className={cn("text-[14px] leading-[18px] text-dark-deep")}>
               {text2}
             </Text>
           )}
@@ -376,7 +378,7 @@ export const toastConfig = {
 export const showToast = {
   success: (title: string, message?: string, config?: Partial<ToastConfig>) => {
     const mergedConfig = { ...defaultToastConfigs.success, ...config };
-    Toast.show({
+    ToastComp.show({
       type: "success",
       text1: title,
       text2: message,
@@ -386,7 +388,7 @@ export const showToast = {
 
   error: (title: string, message?: string, config?: Partial<ToastConfig>) => {
     const mergedConfig = { ...defaultToastConfigs.error, ...config };
-    Toast.show({
+    ToastComp.show({
       type: "error",
       text1: title,
       text2: message,
@@ -396,7 +398,7 @@ export const showToast = {
 
   warning: (title: string, message?: string, config?: Partial<ToastConfig>) => {
     const mergedConfig = { ...defaultToastConfigs.warning, ...config };
-    Toast.show({
+    ToastComp.show({
       type: "warning",
       text1: title,
       text2: message,
@@ -406,7 +408,7 @@ export const showToast = {
 
   info: (title: string, message?: string, config?: Partial<ToastConfig>) => {
     const mergedConfig = { ...defaultToastConfigs.info, ...config };
-    Toast.show({
+    ToastComp.show({
       type: "info",
       text1: title,
       text2: message,
@@ -416,7 +418,7 @@ export const showToast = {
 
   loading: (title: string, message?: string, config?: Partial<ToastConfig>) => {
     const mergedConfig = { ...defaultToastConfigs.loading, ...config };
-    Toast.show({
+    ToastComp.show({
       type: "loading",
       text1: title,
       text2: message,
@@ -425,9 +427,12 @@ export const showToast = {
   },
 
   hide: () => {
-    Toast.hide();
+    ToastComp.hide();
   },
 };
+
+// Main Toast Configuration
+export const LToast = showToast;
 
 // Simple toast function for quick messages
 export const toast = (

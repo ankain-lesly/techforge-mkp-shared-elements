@@ -1,3 +1,5 @@
+import { useRequestLocationPermission } from "@/@package/shared/lib/location/permissions";
+import { log } from "@/@package/shared/lib/utils";
 import { LocationCoords } from "@/@package/shared/types";
 import * as Location from "expo-location";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -27,12 +29,12 @@ export const useLocation = (options: HookOptions = {}): HookResult => {
   >("idle");
   const watchSubscription = useRef<Location.LocationSubscription | null>(null);
   const isInitialized = useRef(false);
+  const { requestPermission } = useRequestLocationPermission();
 
   const {
     watch = false,
     autoRefreshOnError = true,
     autoRefreshOnMount = true,
-    autoRefreshOnFocus = true,
     retryAttempts = 3,
     retryDelay = 2000,
     ...locationOptions
@@ -57,33 +59,22 @@ export const useLocation = (options: HookOptions = {}): HookResult => {
         setStatus("loading");
         setError(null);
 
-        // Check if location services are enabled
-        const isEnabled = await Location.hasServicesEnabledAsync();
-        logMain("📍 Location services enabled:", isEnabled);
+        // Request permission using shared utility
+        const hasPermission = await requestPermission({
+          onDenied: () => {
+            const errorMsg =
+              "Location services are disabled. Please enable location services in your device settings.";
+            setError(errorMsg);
+            setStatus("error");
+          },
+        });
 
-        if (!isEnabled) {
-          Alert.alert("Location service disabled");
-          throw new Error(
-            "Location services are disabled. Please enable location services in your device settings."
-          );
+        if (!hasPermission) {
+          logMain("❌ Permission denied or services disabled");
+          return;
         }
 
-        // Check and request permissions if necessary
-        let { status: permStatus } =
-          await Location.getForegroundPermissionsAsync();
-        logMain("🔐 Current permission status:", permStatus);
-
-        if (permStatus !== "granted") {
-          logMain("🔐 Requesting foreground permission...");
-          const { status: requestStatus } =
-            await Location.requestForegroundPermissionsAsync();
-          logMain("🔐 Permission request result:", requestStatus);
-
-          if (requestStatus !== "granted") {
-            Alert.alert("Permission to access location was denied");
-            throw new Error("Permission to access location was denied");
-          }
-        }
+        logMain("✅ Permission granted, fetching location...");
 
         // Try to get last known position first for immediate feedback
         logMain("📍 Getting last known position...");
@@ -166,7 +157,14 @@ export const useLocation = (options: HookOptions = {}): HookResult => {
         }
       }
     },
-    [defaultOptions, watch, autoRefreshOnError, retryAttempts, retryDelay]
+    [
+      defaultOptions,
+      watch,
+      autoRefreshOnError,
+      retryAttempts,
+      retryDelay,
+      requestPermission,
+    ]
   );
 
   // Initialize location only once on mount
@@ -199,5 +197,5 @@ export const useLocation = (options: HookOptions = {}): HookResult => {
 };
 
 function logMain(...args: any[]): void {
-  // log(args);
+  log(args);
 }

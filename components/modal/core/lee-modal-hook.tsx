@@ -47,11 +47,10 @@ import GlobalLoadingModal from "../ui/global-loading-modal";
  *   ]
  * });
  */
-interface ModalOptions
-  extends Omit<
-    UniversalModalProps,
-    "visible" | "onClose" | "type" | "actions"
-  > {
+interface ModalOptions extends Omit<
+  UniversalModalProps,
+  "visible" | "onClose" | "type" | "actions"
+> {
   actions?: ModalAction[];
   priority?: number;
   onSuccess?: (result?: any) => void;
@@ -68,15 +67,17 @@ interface ShowModalOptions extends Omit<CustomModalProps, "children"> {
   onComplete?: (...result: any[]) => void; // Callback when modal completes
 }
 
-export interface LeeModalProps<T = any>
-  extends Omit<CustomModalProps, "children"> {
+export interface LeeModalProps<T = any> extends Omit<
+  CustomModalProps,
+  "children"
+> {
   data: T;
   onComplete: (...result: any[]) => void;
   modalId?: string;
   onClose: () => void;
 }
 
-interface UseGlobalModalReturn {
+export interface UseGlobalModalReturn {
   // Core modal methods
   alert: (
     options: Omit<ModalOptions, "onError" | "onConfirm" | "onSuccess">
@@ -316,7 +317,7 @@ export const useLeeModal = (): UseGlobalModalReturn => {
           actions,
           type: "loading",
           visible: true,
-          onClose: () => { }, // Prevent closing loading modal
+          onClose: () => {}, // Prevent closing loading modal
         },
         2500 // Highest priority for loading
       );

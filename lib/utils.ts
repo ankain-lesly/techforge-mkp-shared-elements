@@ -9,6 +9,7 @@ import {
 } from "date-fns";
 import { twMerge } from "tailwind-merge";
 import { useResolveClassNames } from "uniwind";
+import { Category } from "../types/schema";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -101,7 +102,7 @@ export function log(...data: unknown[]) {
             d,
             (key, value) =>
               value === "[Circular Reference]" ? "[Circular]" : value,
-            2,
+            2
           );
         } catch (e: any) {
           return `[Error stringifying: ${e.message}]`;
@@ -231,4 +232,43 @@ export function toQueryParams(params: object) {
 
   // Return the query string
   return queryParams.toString();
+}
+
+/**
+ * Gets a unique list of all main (root) categories from an array of categories.
+ * A main category is one that has no parent.
+ *
+ * @param categories An array of category objects, which can include subcategories.
+ * @returns An array of unique main categories.
+ */
+export function getParentCategories(categories: Category[]): Category[] {
+  const mainCategories = new Map<string, Category>();
+
+  categories.forEach((category) => {
+    let currentCategory = category;
+
+    // Traverse up the parent chain until you find the root category (parent is null)
+    while (currentCategory.parent) {
+      currentCategory = currentCategory.parent;
+    }
+
+    // Check if the root category is already in our map to avoid duplicates
+    if (!mainCategories.has(currentCategory.id)) {
+      mainCategories.set(currentCategory.id, currentCategory);
+    }
+  });
+
+  return Array.from(mainCategories.values());
+}
+
+// Generate Random Number
+export function randomNumber(min: number, max: number): number {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+// Calculate Percentage Discount
+export function calcDiscountPercent(price: number, discount: number): string {
+  if (price <= 0) return "0";
+  const rate = Math.round((discount / price) * 100);
+  return rate + "%";
 }
