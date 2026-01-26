@@ -1,34 +1,33 @@
-import { Uniwind, useResolveClassNames, useUniwind } from 'uniwind';
+import { useEffect } from "react";
+import { Uniwind, useResolveClassNames, useUniwind } from "uniwind";
 import { useAppStore } from "../stores/app-store";
 
 export const useThemeColor = () => {
-  const { theme: appTheme } = useUniwind()
+  const { theme: colorScheme } = useUniwind();
 
   // App Store
-  // const theme = useAppStore((state) => state.theme);
+  const appTheme = useAppStore((state) => state.theme);
   const setTheme = useAppStore((state) => state.setTheme);
 
   // const appTheme = theme === "system" ? colorScheme || "light" : theme;
   // const appTheme = hasAdaptiveThemes ? 'system' : theme
 
-  // useEffect(() => {
-  //   if (theme === colorScheme) {
-  //     return;
-  //   } else {
-  //     setColorScheme(theme);
-  //     // console.log("Updated color scheme... ", theme);
-  //   }
-  //   // eslint-disable-next-line react-hooks/exhaustive-deps
-  // }, [theme]);
+  useEffect(() => {
+    if (appTheme === colorScheme) {
+      return;
+    } else {
+      Uniwind.setTheme(appTheme);
+      // console.log("Updated color scheme... ", theme);
+    }
+  }, [appTheme, colorScheme]);
 
   const handleToggleScheme = () => {
     const newTheme = appTheme === "light" ? "dark" : "light";
     setTheme(newTheme);
-    Uniwind.setTheme(newTheme)
+    Uniwind.setTheme(newTheme);
 
-    console.log('✅ [THEME.CHANGE]', { appTheme, newTheme })
+    console.log("✅ [THEME.CHANGE]", { appTheme, newTheme });
   };
-
 
   const handleSetScheme = (scheme: "light" | "dark") => {
     // setTheme(scheme === "light" && appTheme === "dark" ? "light" : scheme);
@@ -36,7 +35,7 @@ export const useThemeColor = () => {
     setTheme(scheme);
     Uniwind.setTheme(scheme);
 
-    console.log('✅ [THEME.CHANGE]', { appTheme, scheme })
+    console.log("✅ [THEME.CHANGE]", { appTheme, scheme });
   };
 
   return {
@@ -58,7 +57,6 @@ export const useThemeColor = () => {
   };
 };
 
-
 export const useGenerateColors = () => {
   // 1️⃣ Primary text-based colors (1 hook)
   const textSet = useResolveClassNames(
@@ -72,7 +70,7 @@ export const useGenerateColors = () => {
 
   // 5️⃣ Muted / secondary (1 hook)
   const mutedSet = useResolveClassNames(
-    "text-muted bg-theme-secondary border-muted"
+    "text-muted bg-theme-secondary border-muted fill-theme-dark"
   );
 
   return {
@@ -80,6 +78,7 @@ export const useGenerateColors = () => {
     theme: textSet.color!.toString(),
     themePrimary: textSet.backgroundColor!.toString(),
     themeSecondary: textSet.borderColor!.toString(),
+    themeDark: mutedSet.fill!.toString(),
 
     // Semantic
     warning: textSet.fill!.toString(),

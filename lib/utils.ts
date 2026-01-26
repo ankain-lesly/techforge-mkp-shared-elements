@@ -9,7 +9,7 @@ import {
 } from "date-fns";
 import { twMerge } from "tailwind-merge";
 import { useResolveClassNames } from "uniwind";
-import { Category } from "../types/schema";
+import { Category, Vendor } from "../types/schema";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -271,4 +271,34 @@ export function calcDiscountPercent(price: number, discount: number): string {
   if (price <= 0) return "0";
   const rate = Math.round((discount / price) * 100);
   return rate + "%";
+}
+
+export function isVendorOpen(vendor: Vendor): boolean {
+  // Priority 1: Vendor global open/closed toggle
+  if (!vendor?.isOpen) {
+    return false;
+  }
+
+  const today = new Date().toLocaleString("en-US", { weekday: "long" });
+  const now = new Date();
+  const currentMinutes = now.getHours() * 60 + now.getMinutes();
+
+  // Get today's schedule
+  const todayHours = vendor?.settings?.businessHours?.find(
+    (d) => d.day === today
+  );
+
+  if (!todayHours) {
+    return false; // No schedule = closed
+  }
+
+  // Parse open/close times
+  const [openH, openM] = todayHours.open.split(":").map(Number);
+  const [closeH, closeM] = todayHours.close.split(":").map(Number);
+
+  const openMinutes = openH * 60 + openM;
+  const closeMinutes = closeH * 60 + closeM;
+
+  // Priority 2: Time window check
+  return currentMinutes >= openMinutes && currentMinutes < closeMinutes;
 }

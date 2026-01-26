@@ -285,8 +285,8 @@ export interface Vendor {
   bio: string; // | null;
   email: string; // | null;
   phone: string; // | null;
-  cuisines: any; // | null;
-  tags: any; // | null;
+  cuisines: string[]; // | null;
+  tags: string[]; // | null;
   type: string; // | null;
   isVerified: boolean;
   verifiedAt: string; // Date // | null;
@@ -323,6 +323,14 @@ export interface Vendor {
   supportTickets?: SupportTicket[];
   deliveries?: Delivery[];
   addresses?: Address[];
+  _count: {
+    reviews: number;
+    products: number;
+    menus: number;
+    addons: number;
+    orders: number;
+    orderItems: number;
+  };
 }
 
 export interface VendorStaff {
@@ -353,27 +361,66 @@ export interface StaffRole {
   staff?: VendorStaff;
   role?: Role;
 }
-
 export interface VendorSettings {
   id: string;
   vendorId: string;
-  businessHours: any;
-  verification: any; // | null;
-  payoutSchedule: string; // | null;
-  socialMedia: any; // | null;
-  orderOptions: any; // | null;
+  businessHours: Array<{
+    // isOpen: boolean;
+    day: string;
+    open: string;
+    close: string;
+  }>;
+  taxId?: string;
+  payoutSchedule?: string;
+  socialMedia?: Array<{
+    isActive: boolean;
+    platform: string;
+    url: string;
+  }>;
   deliveryEnabled: boolean;
-  deliveryOptions: any; // | null;
-  notificationPrefs: any; // | null;
-  privacySettings: any; // | null;
-  features: any; // | null;
-  lastUpdatedAt: string; // Date;
-  lastUpdatedBy: string; // | null;
+  deliveryOptions: {
+    radius: number; // km
+    minOrderAmount: number; // in store currency
+    fee: number; // flat or base fee
+    freeThreshold: number; // free delivery if order >= this
+    estimatedTime: number; // in minutes
+    pickupAvailable: boolean;
+    notes?: string;
+    deliveryMode?: "OWN_DRIVER" | "THIRD_PARTY" | "BOTH";
+    scheduledDeliveryEnabled?: boolean;
+  };
+  orderOptions: {
+    autoAccept: boolean;
+    prepTimeAverage: number; // minutes
+    takeAwayFee: number;
+    maxOrdersPerHour: number;
+    inventoryAlert: boolean;
+    lowStockThreshold: number;
+    orderLimitPerDay?: number;
+    notes?: string;
+    orderTypes?: OrderType[];
+  };
+  features: {
+    loyalty: boolean;
+    scheduledOrders: boolean;
+    promotions: boolean;
+  }[];
+  notificationPrefs: {
+    email: any;
+    sms: any;
+    push: any;
+  };
+  privacySettings: {
+    showInSearch: boolean;
+    showRating: boolean;
+    showTotalOrders: boolean;
+    allowMarketingEmails: boolean;
+  };
   createdAt: string; // Date;
   updatedAt: string; // Date;
 
   // Relations
-  vendor?: Vendor;
+  vendor: Vendor;
 }
 
 export interface VendorRequest {
