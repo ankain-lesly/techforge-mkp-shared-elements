@@ -100,7 +100,6 @@ export function CustomModal({
     }
   }, [visible, animationType]);
 
-
   const backdropStyle = useAnimatedStyle(() => ({
     opacity: opacity.value,
   }));
@@ -194,12 +193,12 @@ export const DefaultBackdrop = ({
       <BlurView
         intensity={blurIntensity}
         className={cn("absolute inset-0 bg-black/50", className)}
-      // style={{ backgroundColor: "rgba(0, 0, 0, 0.3)" }}
+        // style={{ backgroundColor: "rgba(0, 0, 0, 0.3)" }}
       />
     ) : (
       <View
         className={cn("absolute inset-0 bg-black/60", className)}
-      // style={{ backgroundColor: "rgba(0, 0, 0, 0.5)" }}
+        // style={{ backgroundColor: "rgba(0, 0, 0, 0.5)" }}
       />
     )}
   </AnimatedPressable>
@@ -220,7 +219,6 @@ export const CustomModalWrapper = ({
   footer,
   ...props
 }: WrapperProps) => {
-
   return (
     <View
       className={cn(

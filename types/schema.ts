@@ -290,7 +290,7 @@ export interface Vendor {
   type: string; // | null;
   isVerified: boolean;
   verifiedAt: string; // Date // | null;
-  rating: string;
+  rating: number;
   score: number;
   grade: number;
   logoUrl: string; // | null;
@@ -881,18 +881,18 @@ export interface CartItem {
   variantId: string; // | null;
   quantity: number;
   unitPrice: string;
-  totalPrice: string;
+  totalPrice: number;
   attributes: any; // | null;
   menuItemId: string; // | null;
   addons: any; // | null;
-  addonPrice: string;
+  addonPrice: number;
   createdAt: string; // Date;
   updatedAt: string; // Date;
   expiresAt: string; // Date // | null;
 
   // Relations
   cart?: Cart;
-  product?: Product;
+  product: Product;
   variant?: ProductVariant; // | null;
   user?: User;
   menuItem?: MenuItem; // | null;

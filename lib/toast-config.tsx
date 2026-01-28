@@ -12,7 +12,15 @@ import { useThemeColor } from "../hooks/useThemeColor";
 import { cn } from "./utils";
 
 // Custom Toast Component with smooth animations
-const CustomToast = ({ type, text1, text2, props, isVisible, onHide }: any) => {
+const CustomToast = ({
+  type,
+  text1,
+  text2,
+  props,
+  isVisible,
+  onHide,
+  onPress,
+}: any) => {
   const fadeAnim = React.useRef(new Animated.Value(0)).current;
   const slideAnim = React.useRef(new Animated.Value(50)).current;
   const { colors } = useThemeColor();
@@ -146,7 +154,7 @@ const CustomToast = ({ type, text1, text2, props, isVisible, onHide }: any) => {
         zIndex: 100002,
       }}>
       <TouchableOpacity
-        onPress={onHide}
+        onPress={onPress}
         activeOpacity={0.9}
         className={cn(
           "rounded-xl px-4 py-2 flex-row items-center shadow-md bg-theme",
@@ -378,6 +386,7 @@ export const toastConfig = {
 export const showToast = {
   success: (title: string, message?: string, config?: Partial<ToastConfig>) => {
     const mergedConfig = { ...defaultToastConfigs.success, ...config };
+
     ToastComp.show({
       type: "success",
       text1: title,

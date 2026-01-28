@@ -33,7 +33,7 @@ export const Badge = ({
   return (
     <Text
       className={cn(
-        "flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
+        "flex flex-row justify-center items-center rounded-full px-2.5 py-0.5 text-xs font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
         badgeVariants[variant],
         className
       )}

@@ -8,7 +8,7 @@ type ButtonSizes = "xs" | "sm" | "md" | "lg";
 type ButtonVariants = "primary" | "secondary" | "danger" | "outline" | "ghost";
 
 interface ButtonProps {
-  onPress?: () => void;
+  onPress?: (e: any) => void;
   text?: string;
   children?: React.ReactNode;
   variant?: ButtonVariants;
@@ -18,6 +18,8 @@ interface ButtonProps {
   disableLoadingActivity?: boolean;
   className?: string;
   textClassName?: string;
+  leftIcon?: React.ReactNode;
+  rightIcon?: React.ReactNode;
 }
 
 const Button: React.FC<ButtonProps> = ({
@@ -31,10 +33,12 @@ const Button: React.FC<ButtonProps> = ({
   disableLoadingActivity = false,
   className = "",
   textClassName = "",
+  leftIcon,
+  rightIcon,
 }) => {
   // const { colors } = useThemeColor()
   // Base styles for the button
-  const colorDark = useResolveClassNames("text-dark").color
+  const colorDark = useResolveClassNames("text-dark").color;
 
   const baseButtonStyles =
     "items-center flex-row rounded-2xl px-8 gap-x-2 items-center justify-center _active:bg-dark-deep/20";
@@ -106,17 +110,18 @@ const Button: React.FC<ButtonProps> = ({
       activeOpacity={0.7}>
       {isLoading && !disableLoadingActivity ? (
         <View className="flex-row items-center justify-center size-8 bg-light rounded-full">
-          <ActivityIndicator
-            color={colorDark}
-            size="small"
-          />
+          <ActivityIndicator color={colorDark} size="small" />
         </View>
       ) : children ? (
         children
       ) : (
-        <Text className={cn(textClasses)} numberOfLines={1}>
-          {text}
-        </Text>
+        <>
+          {leftIcon}
+          <Text className={cn(textClasses)} numberOfLines={1}>
+            {text}
+          </Text>
+          {rightIcon}
+        </>
       )}
     </TouchableOpacity>
   );

@@ -6,7 +6,7 @@ export const getPaymentMethodIcon = (
   provider: PaymentProvider
 ): keyof typeof import("@expo/vector-icons").Feather.glyphMap => {
   switch (provider) {
-    case "mtn_mobile_money":
+    case "mobile_money":
     case "orange_money":
       return "smartphone";
     case "bank_account":
@@ -26,7 +26,7 @@ export const getPaymentMethodIcon = (
 
 export const getPaymentMethodLogo = (provider: PaymentProvider) => {
   switch (provider) {
-    case "mtn_mobile_money":
+    case "mobile_money":
       return MTN_MOMOLogo;
     case "orange_money":
       return OrangeMoneyLogo;
@@ -66,7 +66,7 @@ export const getPaymentMethodSubtitle = (
   details?: any
 ): string => {
   switch (provider) {
-    case "mtn_mobile_money":
+    case "mobile_money":
       return details?.phoneNumber
         ? `****${details.phoneNumber.slice(-4)}`
         : "MTN Mobile Money";
