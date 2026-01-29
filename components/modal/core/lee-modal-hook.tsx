@@ -49,7 +49,7 @@ import GlobalLoadingModal from "../ui/global-loading-modal";
  */
 interface ModalOptions extends Omit<
   UniversalModalProps,
-  "visible" | "onClose" | "type" | "actions"
+  "visible" | "onClose_" | "type" | "actions"
 > {
   actions?: ModalAction[];
   priority?: number;
@@ -95,6 +95,9 @@ export interface UseGlobalModalReturn {
   hideAll: () => void;
 }
 
+// Global Modal
+export type LeeGlobalModal = UseGlobalModalReturn;
+
 export const useLeeModal = (): UseGlobalModalReturn => {
   const { showModal, hideModal, hideAllModals } = useModalProvider();
 
@@ -116,14 +119,20 @@ export const useLeeModal = (): UseGlobalModalReturn => {
         alert: options.actions || [
           {
             label: "OK",
-            onPress: () => hideModal(modalId),
+            onPress: () => {
+              options.onClose?.();
+              hideModal(modalId);
+            },
             variant: "primary",
           },
         ],
         confirm: options.actions || [
           {
             label: "Cancel",
-            onPress: () => hideModal(modalId),
+            onPress: () => {
+              options.onClose?.();
+              hideModal(modalId);
+            },
             variant: "secondary",
           },
           {
@@ -211,7 +220,10 @@ export const useLeeModal = (): UseGlobalModalReturn => {
           className: options.className + " max-w-sm mx-auto",
           type: "confirm",
           visible: true,
-          onClose: () => hideModal(modalId),
+          // onClose: () => {
+          //   hideModal(modalId);
+          //   options.onClose?.();
+          // },
         },
         options.priority || 1500
       );

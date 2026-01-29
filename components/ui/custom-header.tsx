@@ -6,8 +6,12 @@ import { DrawerActions } from "@react-navigation/native";
 import { Href, useNavigation, useRouter } from "expo-router";
 import React from "react";
 import { Text, TouchableOpacity, View, ViewProps } from "react-native";
-import { NativeSafeAreaViewProps, useSafeAreaInsets } from "react-native-safe-area-context";
+import {
+  NativeSafeAreaViewProps,
+  useSafeAreaInsets,
+} from "react-native-safe-area-context";
 import HeaderContainer from "./header-container";
+import { ThemeText } from "./theme-text";
 
 /**
  * Safe area edges for the top of the header
@@ -101,11 +105,10 @@ export const CustomHeader: React.FC<HeaderProps> = ({
       if (router.canGoBack()) {
         router.back();
       } else {
-        router.push("/dashboard");
+        router.push("/home");
       }
     }
   };
-
 
   const isBack = back || backHref || onBack;
 
@@ -205,20 +208,13 @@ export const CustomHeader: React.FC<HeaderProps> = ({
       </HeaderContainer>
       {bigTitle && (
         <HeaderContainer noBackground className="px-6">
-          <View
-            className={`flex-1 `}>
+          <View className={`flex-1 `}>
             {title && (
-              <Text
-                className={`text-4xl font-normal text-dark-soft`}
-              >
+              <Text className={`text-4xl font-normal text-dark-soft`}>
                 {title}
               </Text>
             )}
-            {subtitle && (
-              <Text className="text-lg text-muted" >
-                {subtitle}
-              </Text>
-            )}
+            {subtitle && <Text className="text-lg text-muted">{subtitle}</Text>}
           </View>
         </HeaderContainer>
       )}
@@ -254,11 +250,16 @@ export const DrawerButton = ({
       className="flex-row gap-x-4 items-center">
       {/* {showIcon && <MaterialIcons name="menu" size={24} color={colors.dark} />} */}
       {/* {showIcon && <Avatar uri={user?.avatarUrl} />} */}
-      {showIcon && <View className="w-12 h-12 -mx-2__ gap-y-1 bg-light-soft_ rounded-full items-center justify-center relative">
-        <Ionicons name="grid-outline" size={20} color={colors.dark} />
-      </View>}
-      {children}
+      {showIcon && (
+        <View className="w-12 h-12 -mx-2__ gap-y-1 bg-light-soft_ rounded-full items-center justify-center relative">
+          <Ionicons name="grid-outline" size={20} color={colors.dark} />
+        </View>
+      )}
+      {typeof children === "string" || typeof children === "number" ? (
+        <ThemeText numberOfLines={1}>{children}</ThemeText>
+      ) : (
+        children
+      )}
     </TouchableOpacity>
   );
 };
-

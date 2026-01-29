@@ -90,6 +90,42 @@ export const getTimeAgo = (date: string) => {
   return `${days}d ago`;
 };
 
+/**
+ * Calculate percentage split (commission or addition)
+ * @param baseAmount - Base amount to calculate from
+ * @param percentage - Percentage to apply
+ * @param type - "commission" (subtract) or "addition" (add)
+ * @returns Object with commission, balance, and metadata
+ */
+export function calculatePercentageSplit(
+  baseAmount: number,
+  percentage: number,
+  type: "commission" | "addition" = "commission"
+): {
+  commission: number;
+  balance: number;
+  _rawCommission: number;
+  _remainder: number;
+  _direction: "neutral";
+} {
+  const rate = percentage / 100;
+  const rawCommission = baseAmount * rate;
+
+  const commission = Math.round(rawCommission);
+  const balance = baseAmount - commission;
+  const addition = commission + baseAmount;
+
+  const _remainder = +(rawCommission - commission).toFixed(2);
+
+  return {
+    commission,
+    balance: type === "commission" ? balance : addition,
+    _rawCommission: +rawCommission.toFixed(2),
+    _remainder,
+    _direction: "neutral",
+  };
+}
+
 // Improved Pretty Console Log for Debug/Tests
 export function log(...data: unknown[]) {
   const prettyData = data

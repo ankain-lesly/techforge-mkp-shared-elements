@@ -17,8 +17,10 @@ export interface ModalAction {
   variant?: "primary" | "secondary" | "danger" | "success";
 }
 
-export interface UniversalModalProps
-  extends Omit<CustomModalProps, "children"> {
+export interface UniversalModalProps extends Omit<
+  CustomModalProps,
+  "children"
+> {
   title?: string | React.ReactNode;
   message?: string | React.ReactNode;
   icon?: keyof typeof Ionicons.glyphMap;
@@ -104,7 +106,9 @@ export default function UniversalModal({
         !!actions.length && (
           <CustomModalFooter
             className={
-              actions.length > 1 ? "flex flex-row justify-between gap-6" : ""
+              actions.length > 1
+                ? "flex flex-row justify-between gap-6 bg-transparent"
+                : ""
             }>
             {actions.map((action, index) => {
               const variantStyles = getActionVariantStyles(action.variant);
@@ -136,21 +140,23 @@ export default function UniversalModal({
           </View>
         )}
 
-        {typeof title === "string" ? (
-          <Text className="text-2xl font-normal text-center text-dark mb-2">
-            {title}
+        {title != null &&
+          (typeof title === "string" || typeof title === "number" ? (
+            <Text className="text-xl font-bold text-center text-dark mb-2">
+              {title}
+            </Text>
+          ) : (
+            <View className="w-full mb-2">{title}</View>
+          ))}
+      </View>
+      {message != null &&
+        (typeof message === "string" || typeof message === "number" ? (
+          <Text className="text-dark-soft text-base leading-6 text-center">
+            {message}
           </Text>
         ) : (
-          <View className="w-full mb-2">{title}</View>
-        )}
-      </View>
-      {typeof message === "string" ? (
-        <Text className="text-dark-soft text-lg leading-6 text-center">
-          {message}
-        </Text>
-      ) : (
-        <View className="w-full mb-2 text-center">{message}</View>
-      )}
+          <View className="w-full mb-2 text-center">{message}</View>
+        ))}
     </CustomModalWrapper>
     // </CustomModal>
   );

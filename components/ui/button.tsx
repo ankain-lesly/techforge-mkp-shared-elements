@@ -113,7 +113,13 @@ const Button: React.FC<ButtonProps> = ({
           <ActivityIndicator color={colorDark} size="small" />
         </View>
       ) : children ? (
-        children
+        typeof children === "string" || typeof children === "number" ? (
+          <Text className={cn(textClasses)} numberOfLines={1}>
+            {children}
+          </Text>
+        ) : (
+          children
+        )
       ) : (
         <>
           {leftIcon}

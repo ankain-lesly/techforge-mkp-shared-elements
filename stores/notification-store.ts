@@ -1,51 +1,48 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ANotification } from "@/@package/shared/types/schema";
 import { create } from "zustand";
 import { devtools } from "zustand/middleware";
 
-// Removed NotificationFilter - handled in API layer
+const LAST_VISIT_STORAGE_KEY = "@notifications_last_visit";
 
-// Essentials only:
 interface NotificationState {
   notifications: ANotification[];
   unreadCount: number;
   isLoading: boolean;
+  isInitialized: boolean;
+  lastVisitTimestamp: string | null;
+  
+  // Actions
   setNotifications: (notifications: ANotification[]) => void;
   setUnreadCount: (count: number) => void;
   setLoading: (loading: boolean) => void;
+  setInitialized: (initialized: boolean) => void;
+  setLastVisitTimestamp: (timestamp: string) => Promise<void>;
+  getLastVisitTimestamp: () => Promise<string | null>;
+  getUnreadCountSinceLastVisit: () => number;
   addNotificationLocal: (notification: ANotification) => void;
-  // --- Optional/advanced methods below commented out for min ---
-  // isPushEnabled: boolean;
-  // notificationPreferences: {
-  //   newOrders: boolean;
-  //   earnings: boolean;
-  //   system: boolean;
-  //   support: boolean;
-  // };
-  // updateNotificationLocal: (
-  //   id: string,
-  //   updates: Partial<ANotification>
-  // ) => void;
-  // removeNotificationLocal: (id: string) => void;
-  // clearAllLocal: () => void;
-  // setPushEnabled: (enabled: boolean) => void;
-  // updateNotificationPreferences: (
-  //   preferences: Partial<NotificationState["notificationPreferences"]>
-  // ) => void;
-  // getNotificationById: (id: string) => ANotification | undefined;
-  // getNotificationsByType: (type: string) => ANotification[];
-  // getUnreadNotifications: () => ANotification[];
-  fetchNotifications: () => Promise<void>;
+  updateNotificationLocal: (
+    id: string,
+    updates: Partial<ANotification>
+  ) => void;
+  markAsReadLocal: (id: string) => void;
+  removeNotificationLocal: (id: string) => void;
+  clearAllLocal: () => void;
+  getNotificationById: (id: string) => ANotification | undefined;
+  getNotificationsByType: (type: string) => ANotification[];
+  getUnreadNotifications: () => ANotification[];
 }
 
 
-export const useNotifications = create<NotificationState>()(
+export const useNotificationStore = create<NotificationState>()(
   devtools(
     (set, get) => ({
       // Initial state
       notifications: [],
       unreadCount: 0,
       isLoading: false,
-      // error: null,
+      isInitialized: false,
+      lastVisitTimestamp: null,
 
       // Set notifications
       setNotifications: (notifications: ANotification[]) => {
@@ -62,10 +59,52 @@ export const useNotifications = create<NotificationState>()(
         set({ isLoading: loading });
       },
 
-      // // Set error
-      // setError: (error: string | null) => {
-      //   set({ error });
-      // },
+      // Set initialized flag
+      setInitialized: (initialized: boolean) => {
+        set({ isInitialized: initialized });
+      },
+
+      // Set last visit timestamp and persist to AsyncStorage
+      setLastVisitTimestamp: async (timestamp: string) => {
+        try {
+          await AsyncStorage.setItem(LAST_VISIT_STORAGE_KEY, timestamp);
+          set({ lastVisitTimestamp: timestamp });
+        } catch (error) {
+          console.error("Failed to save last visit timestamp:", error);
+          // Still update state even if storage fails
+          set({ lastVisitTimestamp: timestamp });
+        }
+      },
+
+      // Get last visit timestamp from AsyncStorage
+      getLastVisitTimestamp: async (): Promise<string | null> => {
+        try {
+          const timestamp = await AsyncStorage.getItem(LAST_VISIT_STORAGE_KEY);
+          if (timestamp) {
+            set({ lastVisitTimestamp: timestamp });
+            return timestamp;
+          }
+          return null;
+        } catch (error) {
+          console.error("Failed to get last visit timestamp:", error);
+          return null;
+        }
+      },
+
+      // Compute unread count based on last visit timestamp
+      getUnreadCountSinceLastVisit: () => {
+        const { notifications, lastVisitTimestamp } = get();
+        if (!lastVisitTimestamp) {
+          // If no last visit, return all unread notifications
+          return notifications.filter((n) => !n.isRead).length;
+        }
+        // Return unread notifications created after last visit
+        return notifications.filter(
+          (n) =>
+            !n.isRead &&
+            new Date(n.createdAt) > new Date(lastVisitTimestamp)
+        ).length;
+      },
 
       // Add notification locally (no API call)
       addNotificationLocal: (notification: ANotification) => {
@@ -99,6 +138,25 @@ export const useNotifications = create<NotificationState>()(
                 : !wasUnread && willBeUnread
                   ? state.unreadCount + 1
                   : state.unreadCount,
+          };
+        });
+      },
+
+      // Mark notification as read locally (optimistic update)
+      markAsReadLocal: (id: string) => {
+        set((state) => {
+          const notification = state.notifications.find((n) => n.id === id);
+          if (!notification || notification.isRead) {
+            return state;
+          }
+
+          return {
+            notifications: state.notifications.map((n) =>
+              n.id === id
+                ? { ...n, isRead: true, readAt: new Date().toISOString() }
+                : n
+            ),
+            unreadCount: Math.max(0, state.unreadCount - 1),
           };
         });
       },
@@ -153,9 +211,12 @@ export const useNotifications = create<NotificationState>()(
   )
 );
 
+// Keep the old export name for backward compatibility
+export const useNotifications = useNotificationStore;
+
 // SSR-safe selectors
 export const useNotificationList = () => {
-  const notifications = useNotifications((state) => state.notifications);
+  const notifications = useNotificationStore((state) => state.notifications);
 
   // Return empty array during SSR to prevent hydration mismatch
   if (typeof window === "undefined") {
@@ -166,18 +227,20 @@ export const useNotificationList = () => {
 };
 
 export const useUnreadCount = () => {
-  const unreadCount = useNotifications((state) => state.unreadCount);
+  const getUnreadCountSinceLastVisit = useNotificationStore(
+    (state) => state.getUnreadCountSinceLastVisit
+  );
 
   // Return 0 during SSR to prevent hydration mismatch
   if (typeof window === "undefined") {
     return 0;
   }
 
-  return unreadCount;
+  return getUnreadCountSinceLastVisit();
 };
 
 export const useNotificationLoading = () =>
-  useNotifications((state) => state.isLoading);
+  useNotificationStore((state) => state.isLoading);
 
 // export const useUnreadNotifications = () => {
 //   const getUnreadNotifications = useNotifications(
