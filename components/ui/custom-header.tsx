@@ -1,7 +1,7 @@
 import { useThemeColor } from "@/@package/shared/hooks/useThemeColor";
 import { shadowElevationStyles } from "@/@package/shared/lib/styles.util";
 import { cn } from "@/@package/shared/lib/utils";
-import { Ionicons } from "@expo/vector-icons";
+import { AntDesign, Ionicons } from "@expo/vector-icons";
 import { DrawerActions } from "@react-navigation/native";
 import { Href, useNavigation, useRouter } from "expo-router";
 import React from "react";
@@ -202,7 +202,7 @@ export const CustomHeader: React.FC<HeaderProps> = ({
         )}
 
         {/* Right Content */}
-        <View className="flex-row items-center justify-end gap-x-4 _min-w-[20%]">
+        <View className="flex-row items-center justify-end gap-x-4 min-w-12">
           {contentRight && contentRight}
         </View>
       </HeaderContainer>
@@ -247,12 +247,14 @@ export const DrawerButton = ({
   return (
     <TouchableOpacity
       onPress={openDrawer}
-      className="flex-row gap-x-4 items-center">
+      className="flex-row gap-x-2 items-center">
       {/* {showIcon && <MaterialIcons name="menu" size={24} color={colors.dark} />} */}
       {/* {showIcon && <Avatar uri={user?.avatarUrl} />} */}
       {showIcon && (
         <View className="w-12 h-12 -mx-2__ gap-y-1 bg-light-soft_ rounded-full items-center justify-center relative">
-          <Ionicons name="grid-outline" size={20} color={colors.dark} />
+          {/* <Ionicons name="grid-outline" size={20} color={colors.dark} /> */}
+
+          <AntDesign name="menu" size={20} color={colors.dark} />
         </View>
       )}
       {typeof children === "string" || typeof children === "number" ? (

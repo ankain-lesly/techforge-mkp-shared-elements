@@ -1,3 +1,5 @@
+import { ClerkProvider } from "@clerk/clerk-expo";
+import { tokenCache } from "@clerk/clerk-expo/token-cache";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
 import * as SplashScreen from "expo-splash-screen";
@@ -15,6 +17,7 @@ import { toastConfig } from "@/@package/shared/lib/toast-config";
 import { LeeModalProvider } from "@/@package/shared/providers/modal-provider";
 import { WebSocketProvider } from "@/@package/shared/providers/websocket-provider";
 import AppGlobalSocketListeners from "@/components/AppGlobalSocketListeners";
+import { env } from "@/config/env";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { DefaultTheme, ThemeProvider } from "@react-navigation/native";
 import * as Haptics from "expo-haptics";
@@ -46,22 +49,22 @@ export function RootProviders({ children }: { children: ReactNode }) {
     },
     fonts: {
       ...DefaultTheme.fonts,
-      regular: {
-        fontFamily: "Raleway-Regular",
-        fontWeight: "400" as const,
-      },
-      medium: {
-        fontFamily: "Raleway-Medium",
-        fontWeight: "500" as const,
-      },
-      bold: {
-        fontFamily: "Raleway-Bold",
-        fontWeight: "700" as const,
-      },
-      heavy: {
-        fontFamily: "Raleway-Black",
-        fontWeight: "900" as const,
-      },
+      // regular: {
+      //   fontFamily: "Raleway-Regular",
+      //   fontWeight: "400" as const,
+      // },
+      // medium: {
+      //   fontFamily: "Raleway-Medium",
+      //   fontWeight: "500" as const,
+      // },
+      // bold: {
+      //   fontFamily: "Raleway-Bold",
+      //   fontWeight: "700" as const,
+      // },
+      // heavy: {
+      //   fontFamily: "Raleway-Black",
+      //   fontWeight: "900" as const,
+      // },
     },
   };
   // log("DefaultTheme")
@@ -69,17 +72,7 @@ export function RootProviders({ children }: { children: ReactNode }) {
   // log(MyTheme)
 
   // Load all Raleway font variants
-  const [loaded, error] = useFonts({
-    "Raleway-Thin": require("../assets/fonts/Raleway-Thin.ttf"),
-    "Raleway-ExtraLight": require("../assets/fonts/Raleway-ExtraLight.ttf"),
-    "Raleway-Light": require("../assets/fonts/Raleway-Light.ttf"),
-    "Raleway-Regular": require("../assets/fonts/Raleway-Regular.ttf"),
-    "Raleway-Medium": require("../assets/fonts/Raleway-Medium.ttf"),
-    "Raleway-SemiBold": require("../assets/fonts/Raleway-SemiBold.ttf"),
-    "Raleway-Bold": require("../assets/fonts/Raleway-Bold.ttf"),
-    "Raleway-ExtraBold": require("../assets/fonts/Raleway-ExtraBold.ttf"),
-    "Raleway-Black": require("../assets/fonts/Raleway-Black.ttf"),
-  });
+  const [loaded, error] = useFonts({});
 
   // Hide splash screen when fonts are loaded or if there's an error
   // This follows Expo's recommended pattern from the official docs
@@ -100,7 +93,7 @@ export function RootProviders({ children }: { children: ReactNode }) {
     return null;
   }
 
-  return (
+  const content = (
     <GestureHandlerRootView>
       {/* Application Safe Provide and App THEME Entry Point */}
       <SafeAreaProvider className="bg-light">
@@ -143,4 +136,16 @@ export function RootProviders({ children }: { children: ReactNode }) {
       {/* </NavigationContainer> */}
     </GestureHandlerRootView>
   );
+
+  if (env.CLERK_PUBLISHABLE_KEY) {
+    return (
+      <ClerkProvider
+        publishableKey={env.CLERK_PUBLISHABLE_KEY}
+        tokenCache={tokenCache}>
+        {content}
+      </ClerkProvider>
+    );
+  }
+
+  return content;
 }

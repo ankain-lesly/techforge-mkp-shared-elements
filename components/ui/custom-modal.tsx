@@ -27,6 +27,7 @@ export function CustomModal({
   animationType = "scale",
   position = "center",
   enableBackdropDismiss = true,
+  preventDismiss = false,
   enableHaptics = true,
   blurIntensity = 20,
   className = "",
@@ -68,6 +69,7 @@ export function CustomModal({
       "hardwareBackPress",
       () => {
         if (visible) {
+          if (preventDismiss) return true; // Consume back, do not close
           triggerHaptic();
           onClose?.();
           return true; // Prevent default behavior
@@ -77,7 +79,7 @@ export function CustomModal({
     );
 
     return () => backHandler.remove();
-  }, [visible, onClose, triggerHaptic]);
+  }, [visible, onClose, triggerHaptic, preventDismiss]);
 
   // Use a less "bouncy", more subtle easing for the scale animation using withTiming (linear fade/scale)
   // and remove spring-based bounciness
@@ -125,6 +127,7 @@ export function CustomModal({
   });
 
   const handleBackdropPress = () => {
+    if (preventDismiss) return;
     if (enableBackdropDismiss) {
       triggerHaptic();
       onClose?.();

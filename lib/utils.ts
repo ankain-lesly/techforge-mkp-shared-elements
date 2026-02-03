@@ -338,3 +338,90 @@ export function isVendorOpen(vendor: Vendor): boolean {
   // Priority 2: Time window check
   return currentMinutes >= openMinutes && currentMinutes < closeMinutes;
 }
+
+/**
+ * Returns an approximated travel time between two geo points
+ * as a formatted string (sec / min / hrs).
+ *
+ * @param lat1 Latitude of point 1
+ * @param lon1 Longitude of point 1
+ * @param lat2 Latitude of point 2
+ * @param lon2 Longitude of point 2
+ * @param avgSpeedKmh Average speed in km/h (default: 40)
+ */
+export function estimateTravelTimeLabel(
+  lat1: number,
+  lon1: number,
+  lat2: number,
+  lon2: number,
+  avgSpeedKmh: number = 40
+): string {
+  const toRad = (deg: number) => (deg * Math.PI) / 180;
+
+  // Fast distance approximation (Equirectangular)
+  const R = 6371; // km
+  const x = toRad(lon2 - lon1) * Math.cos(toRad((lat1 + lat2) / 2));
+  const y = toRad(lat2 - lat1);
+
+  const distanceKm = Math.sqrt(x * x + y * y) * R;
+
+  const hours = distanceKm / avgSpeedKmh;
+  const minutes = hours * 60;
+  const seconds = minutes * 60;
+
+  if (hours >= 1) {
+    return `${hours.toFixed(1)} hrs`;
+  }
+
+  if (minutes >= 1) {
+    return `${Math.round(minutes)} min`;
+  }
+
+  return `${Math.round(seconds)} sec`;
+}
+
+type TravelMode = "walk" | "bike" | "car";
+
+export function estimateTravelTime(
+  distanceInKm: number,
+  mode: TravelMode = "walk"
+): string {
+  const speeds: Record<TravelMode, number> = {
+    walk: 5,
+    bike: 15,
+    car: 30,
+  };
+
+  const speedKmPerHour = speeds[mode];
+  const timeInHours = distanceInKm / speedKmPerHour;
+
+  const timeInSeconds = timeInHours * 3600;
+  const timeInMinutes = timeInSeconds / 60;
+
+  if (timeInSeconds < 60) {
+    return ` ~${Math.round(timeInSeconds)} sec `;
+  }
+
+  if (timeInMinutes < 60) {
+    return ` ~${Math.round(timeInMinutes)} min `;
+  }
+
+  return ` ~${timeInHours.toFixed(1)} hr `;
+}
+
+/**
+ * Ensures a Cloudinary URL uses the HTTPS protocol.
+ * @param {string} url - The image URL to verify.
+ * @returns {string} - The secure HTTPS URL.
+ */
+export const getSecureURI = (url?: string) => {
+  if (!url || typeof url !== "string") return url;
+
+  // Check if it's a Cloudinary URL and replace http with https
+  // if (url.includes("cloudinary")) {
+  if (url.includes("http://")) {
+    return url.replace("http://", "https://");
+  }
+
+  return url;
+};

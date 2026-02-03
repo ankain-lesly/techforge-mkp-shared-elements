@@ -25,30 +25,37 @@ export type NotificationChannelConfig = {
   description?: string;
 };
 
+const NOTIFICATION_DEFAULT_SOUND = "notification_sound_default.wav";
+const NOTIFICATION_CHANNELS_KEYS = {
+  DEFAULT: "default",
+  DRIVE: "drive",
+};
+
 /* Default Notification Channels Config */
 export const defaultChannels: NotificationChannelConfig[] = [
   {
-    id: "default",
+    id: NOTIFICATION_CHANNELS_KEYS.DEFAULT,
     name: "Default",
     importance: Notifications.AndroidImportance.MAX,
     vibrationPattern: [0, 250, 250, 250],
     lightColor: "#FF231F7C",
-    sound: "default",
+    sound: NOTIFICATION_DEFAULT_SOUND,
   },
   {
-    id: "drive",
+    id: NOTIFICATION_CHANNELS_KEYS.DRIVE,
     name: "Drive Notifications",
     importance: Notifications.AndroidImportance.HIGH,
     vibrationPattern: [0, 250, 250, 250],
-    sound: "drive",
+    sound: NOTIFICATION_CHANNELS_KEYS.DRIVE,
     description: "Notifications for new drive notifications",
   },
-]
+];
 
 /* Utils */
 function resolveDefaultProjectId(): string | undefined {
   return (
-    Constants?.expoConfig?.extra?.eas?.projectId ?? Constants?.easConfig?.projectId
+    Constants?.expoConfig?.extra?.eas?.projectId ??
+    Constants?.easConfig?.projectId
   );
 }
 
@@ -79,18 +86,21 @@ export abstract class NotificationServiceCore {
       await this.setupCategories();
       await this.registerForPushNotifications();
       this.setupListeners();
+      await this.handleColdStartNotification();
 
       this.initialized = true;
       notifyLog("Notification service initialized");
-
-    } catch (error: any) {
-      notifyLog("Error initialized", error?.message);
+    } catch (error: unknown) {
+      const msg = error instanceof Error ? error.message : String(error);
+      notifyLog("Error initializing notifications", msg);
     }
   }
 
   cleanup() {
     this.notificationListener?.remove();
     this.responseListener?.remove();
+    this.initialized = false;
+    this.expoPushToken = null;
   }
 
   /* ---------- configuration hooks ---------- */
@@ -108,7 +118,7 @@ export abstract class NotificationServiceCore {
    */
   protected getMotivationMessages(): string[] {
     return [];
-  };
+  }
 
   protected abstract onNotificationResponse(
     response: Notifications.NotificationResponse
@@ -153,9 +163,7 @@ export abstract class NotificationServiceCore {
       let messages = this.getMotivationMessages();
 
       const randomMotivation =
-        messages[
-        Math.floor(Math.random() * messages.length)
-        ];
+        messages[Math.floor(Math.random() * messages.length)];
 
       const hour = new Date().getHours();
       let greeting = "Hello";
@@ -179,7 +187,7 @@ export abstract class NotificationServiceCore {
           },
           sound: "default",
         },
-        2
+        { seconds: 2 }
       );
 
       // Save the date to prevent multiple greetings per day
@@ -200,7 +208,8 @@ export abstract class NotificationServiceCore {
       return;
     }
 
-    const { status: existingStatus } = await Notifications.getPermissionsAsync();
+    const { status: existingStatus } =
+      await Notifications.getPermissionsAsync();
     let finalStatus = existingStatus;
 
     if (existingStatus !== "granted") {
@@ -214,25 +223,54 @@ export abstract class NotificationServiceCore {
     }
 
     const projectId = resolveDefaultProjectId();
+    if (!projectId) {
+      notifyLog(
+        "Push token failed: projectId not found. In dev/production builds ensure app.json has extra.eas.projectId (or run with EAS so it is set)."
+      );
+      return;
+    }
 
-    const token = (
-      await Notifications.getExpoPushTokenAsync({ projectId })
-    ).data;
+    try {
+      const token = (await Notifications.getExpoPushTokenAsync({ projectId }))
+        .data;
 
-    await registerExpoPushToken({ token, platform: "mobile" });
+      await registerExpoPushToken({ token, platform: "mobile" });
 
-    this.expoPushToken = token;
-    notifyLog("Expo push token registered:", token);
+      this.expoPushToken = token;
+      notifyLog("Expo push token registered:", token);
+    } catch (e: unknown) {
+      const message = e instanceof Error ? e.message : String(e);
+      notifyLog("Expo push token failed:", message);
+      if (__DEV__) {
+        console.warn(
+          "[Notifications] Dev/production builds need FCM (Android) and APNs (iOS) credentials. Run `eas credentials` or add FCM key + google-services.json for Android. See https://docs.expo.dev/push-notifications/push-notifications-setup"
+        );
+      }
+    }
+  }
+
+  /**
+   * Handle notification that opened the app (cold start).
+   * Must be called after setupListeners so onNotificationResponse is available.
+   */
+  private async handleColdStartNotification() {
+    try {
+      const response = await Notifications.getLastNotificationResponse();
+      if (response?.notification) {
+        this.onNotificationResponse(response);
+      }
+    } catch {
+      // Ignore; cold start handling is best-effort
+    }
   }
 
   /* ---------- listeners ---------- */
 
   private setupListeners() {
     // Listener for notifications received while app is foregrounded
-    this.notificationListener =
-      Notifications.addNotificationReceivedListener((n) =>
-        notifyLog("Notification received", n)
-      );
+    this.notificationListener = Notifications.addNotificationReceivedListener(
+      (n) => notifyLog("Notification received", n)
+    );
 
     // Listener for when user taps on notification
     this.responseListener =
@@ -245,13 +283,15 @@ export abstract class NotificationServiceCore {
 
   async schedule(
     content: Notifications.NotificationContentInput,
-    seconds = 1
+    config?: Partial<Notifications.NotificationTriggerInput>
   ) {
     return Notifications.scheduleNotificationAsync({
       content,
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
-        seconds,
+        seconds: 1,
+        channelId: config?.channelId ?? NOTIFICATION_CHANNELS_KEYS.DEFAULT,
+        ...config,
       },
     });
   }

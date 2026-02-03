@@ -102,3 +102,43 @@ export const useUserSignUp = () => {
       }>("POST", "/auth/register", payload),
   });
 };
+
+// --- Social auth (backend: /auth/social-signin, /auth/social-signin/validate) ---
+
+export type SocialSignInPayload = {
+  email: string;
+  name: string;
+  image?: string;
+  provider: string;
+  providerAccountId: string;
+  phone?: string;
+};
+
+export type SocialSignInResponse = {
+  user: User;
+  tokens: { accessToken: string; refreshToken: string };
+  needsVendorSelection?: boolean;
+};
+
+export const useSocialSignIn = () => {
+  return useMutation({
+    mutationFn: async (payload: SocialSignInPayload) =>
+      makeRequest<SocialSignInResponse>("POST", "/auth/social-signin", payload),
+  });
+};
+
+export type SocialSignInValidatePayload = {
+  email: string;
+  providerAccountId: string;
+};
+
+export const useSocialSignInValidate = () => {
+  return useMutation({
+    mutationFn: async (payload: SocialSignInValidatePayload) =>
+      makeRequest<SocialSignInResponse>(
+        "POST",
+        "/auth/social-signin/validate",
+        payload
+      ),
+  });
+};

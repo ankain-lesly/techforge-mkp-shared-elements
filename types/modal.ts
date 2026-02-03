@@ -5,6 +5,8 @@ export interface CustomModalProps {
   animationType?: "slide" | "fade" | "scale";
   position?: "center" | "top" | "bottom";
   enableBackdropDismiss?: boolean;
+  /** When true, back button and backdrop press will not close the modal (e.g. during auth/processing). */
+  preventDismiss?: boolean;
   enableHaptics?: boolean;
   blurIntensity?: number;
   className?: string;

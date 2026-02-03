@@ -29,6 +29,8 @@ export function useActiveLocation() {
   } = useLocation({
     autoRefreshOnMount: true,
     watch: false,
+    // When mode is gps: check if location services are enabled first; if disabled, do not request permission
+    onlyFetchIfServicesEnabled: mode === "gps",
   });
 
   const [gpsLabel, setGpsLabel] = useState<string | undefined>(gps?.label);

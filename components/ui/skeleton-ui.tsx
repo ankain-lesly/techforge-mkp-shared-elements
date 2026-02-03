@@ -1,6 +1,12 @@
 import { cn } from "@/@package/shared/lib/utils";
 import React from "react";
-import { DimensionValue, View, ViewStyle } from "react-native";
+import { DimensionValue, ViewStyle } from "react-native";
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withRepeat,
+  withTiming,
+} from "react-native-reanimated";
 
 interface SkeletonUIProps {
   style?: ViewStyle;
@@ -23,14 +29,27 @@ export function SkeletonUI({
     ? `${widthPercentage * 100}%`
     : width || "auto";
 
+  const shimmerOpacity = useSharedValue(0.3);
+
+  React.useEffect(() => {
+    shimmerOpacity.value = withRepeat(
+      withTiming(1, { duration: 2000 }),
+      -1,
+      true
+    );
+  }, [shimmerOpacity]);
+
+  const shimmerStyle = useAnimatedStyle(() => ({
+    opacity: shimmerOpacity.value,
+  }));
   return (
-    <View
+    <Animated.View
+      style={[{ height, width: computedWidth, ...style }, shimmerStyle]}
       className={cn(
         "bg-dark-deep/20 dark:bg-dark-deep/10 animate-pulse rounded-full",
         className
-      )}
-      style={{ height, width: computedWidth, ...style }}>
+      )}>
       {children}
-    </View>
+    </Animated.View>
   );
 }

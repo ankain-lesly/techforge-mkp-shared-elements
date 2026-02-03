@@ -118,7 +118,7 @@ export function LocationInput({
     return (
       <View className={cn("", className)}>
         <View className="bg-light-soft rounded-2xl border border-dark/10 p-4">
-          <Text className="text-dark font-raleway-bold mb-2 text-lg">
+          <Text className="text-dark font-bold fx__nt-raleway-bold mb-2 text-lg">
             Enable Location Access
           </Text>
           <Text className="text-dark-soft mb-4">
@@ -154,7 +154,7 @@ export function LocationInput({
     return (
       <View className={cn("", className)}>
         <View className="bg-light-soft rounded-2xl border border-red-500/30 p-4">
-          <Text className="text-dark font-raleway-bold mb-2">
+          <Text className="text-dark font-bold fx__nt-raleway-bold mb-2">
             Location Detection Failed
           </Text>
           <Text className="text-dark-soft text-sm mb-4">
@@ -183,7 +183,7 @@ export function LocationInput({
       <View className={cn("", className)}>
         <View className="bg-light-soft rounded-2xl border border-dark/10 p-4">
           <View className="flex-row gap-2 items-center justify-between mb-3">
-            <Text className="text-dark text-xl font-raleway-semibold">
+            <Text className="text-dark text-xl font-semibold fx__nt-raleway-semibold">
               {value.address ? "Address Details" : "Detected Location"}
             </Text>
             <Button
@@ -212,7 +212,7 @@ export function LocationInput({
             </View>
           )}
 
-          {/* <Text className="text-dark font-raleway-semibold mb-1">Address</Text>
+          {/* <Text className="text-dark font-semibold fx__nt-raleway-semibold mb-1">Address</Text>
           <Text className="text-dark-soft text-sm mb-3">{value.address}</Text> */}
           {/* <Text className="text-dark-soft text-xs mt-1">
             {value.lat.toFixed(6)}, {value.lng.toFixed(6)}

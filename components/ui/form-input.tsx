@@ -85,7 +85,7 @@ export function FormInput<
                 onChangeText={onChange}
                 onBlur={onBlur}
                 placeholder={placeholder}
-                placeholderTextColor={colors.darkSoft}
+                placeholderTextColor={colors.muted}
                 editable={!disabled}
                 keyboardType={keyboardType}
                 multiline={multiline}
@@ -93,11 +93,12 @@ export function FormInput<
                 secureTextEntry={secureTextEntry}
                 autoCapitalize={autoCapitalize}
                 className={cn(
-                  "border rounded-xl text-dark text-base bg-light-soft",
+                  "border-2 rounded-lg text-dark text-base bg-light-soft_",
+                  "focus:border-dark",
                   leftIcon ? "pl-12" : "pl-4",
                   rightIcon ? "pr-12" : "pr-4",
                   multiline ? "py-3" : "py-3",
-                  error ? "border-red-500" : "border-dark/10",
+                  error ? "border-red-500" : "border-dark/40",
                   disabled && "opacity-50",
                   inputClassName
                 )}

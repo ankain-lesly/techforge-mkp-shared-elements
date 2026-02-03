@@ -12,6 +12,11 @@ type HookOptions = Location.LocationOptions & {
   autoRefreshOnFocus?: boolean;
   retryAttempts?: number;
   retryDelay?: number;
+  /**
+   * When true, check if location services are enabled before requesting permission.
+   * If services are disabled, do not request permission and return (no modal/alert).
+   */
+  onlyFetchIfServicesEnabled?: boolean;
 };
 
 type HookResult = {
@@ -37,6 +42,7 @@ export const useLocation = (options: HookOptions = {}): HookResult => {
     autoRefreshOnMount = true,
     retryAttempts = 3,
     retryDelay = 2000,
+    onlyFetchIfServicesEnabled = false,
     ...locationOptions
   } = options;
 
@@ -58,6 +64,19 @@ export const useLocation = (options: HookOptions = {}): HookResult => {
         logMain("🔄 Fetching location, attempt:", attempt + 1);
         setStatus("loading");
         setError(null);
+
+        // When onlyFetchIfServicesEnabled: check services first; if disabled, return without requesting permission
+        if (onlyFetchIfServicesEnabled) {
+          const isEnabled = await Location.hasServicesEnabledAsync();
+          if (!isEnabled) {
+            logMain("❌ Location services disabled; not requesting permission");
+            setError(
+              "Location services are disabled. Enable them in device settings to use GPS."
+            );
+            setStatus("error");
+            return;
+          }
+        }
 
         // Request permission using shared utility
         const hasPermission = await requestPermission({
@@ -164,6 +183,7 @@ export const useLocation = (options: HookOptions = {}): HookResult => {
       retryAttempts,
       retryDelay,
       requestPermission,
+      onlyFetchIfServicesEnabled,
     ]
   );
 

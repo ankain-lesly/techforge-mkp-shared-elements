@@ -67,6 +67,16 @@ interface ShowModalOptions extends Omit<CustomModalProps, "children"> {
   onComplete?: (...result: any[]) => void; // Callback when modal completes
 }
 
+interface ConfirmModalExtraProps {
+  confirmText?: string;
+  cancelText?: string;
+}
+interface SuccessModalExtraProps {
+  continueText?: string;
+}
+interface ErrorModalExtraProps {
+  tryAgainText?: string;
+}
 export interface LeeModalProps<T = any> extends Omit<
   CustomModalProps,
   "children"
@@ -82,9 +92,24 @@ export interface UseGlobalModalReturn {
   alert: (
     options: Omit<ModalOptions, "onError" | "onConfirm" | "onSuccess">
   ) => void;
-  confirm: (options: Omit<ModalOptions, "onError" | "onSuccess">) => void;
-  success: (options: Omit<ModalOptions, "onError" | "onConfirm">) => void;
-  error: (options: Omit<ModalOptions, "onSuccess" | "onConfirm">) => void;
+  confirm: (
+    options: Omit<
+      ModalOptions & ConfirmModalExtraProps,
+      "onError" | "onSuccess"
+    >
+  ) => void;
+  success: (
+    options: Omit<
+      ModalOptions & SuccessModalExtraProps,
+      "onError" | "onConfirm"
+    >
+  ) => void;
+  error: (
+    options: Omit<
+      ModalOptions & ErrorModalExtraProps,
+      "onSuccess" | "onConfirm"
+    >
+  ) => void;
   show: (
     options: Omit<ShowModalOptions, "onError" | "onConfirm" | "onSuccess">
   ) => string;
@@ -110,9 +135,13 @@ export const useLeeModal = (): UseGlobalModalReturn => {
 
   // Helper function to create default actions based on modal type
   const createDefaultActions = useCallback(
-    (
+    <
+      T extends ConfirmModalExtraProps &
+        SuccessModalExtraProps &
+        ErrorModalExtraProps,
+    >(
       type: "alert" | "confirm" | "success" | "error",
-      options: ModalOptions,
+      options: ModalOptions & T,
       modalId: string
     ): ModalAction[] => {
       const defaultActions: Record<string, ModalAction[]> = {
@@ -128,7 +157,7 @@ export const useLeeModal = (): UseGlobalModalReturn => {
         ],
         confirm: options.actions || [
           {
-            label: "Cancel",
+            label: options.cancelText || "Cancel",
             onPress: () => {
               options.onClose?.();
               hideModal(modalId);
@@ -136,7 +165,7 @@ export const useLeeModal = (): UseGlobalModalReturn => {
             variant: "secondary",
           },
           {
-            label: "Confirm",
+            label: options.confirmText || "Confirm",
             onPress: () => {
               // Use onConfirm as primary fallback, then onSuccess
               options.onConfirm?.();
@@ -147,7 +176,7 @@ export const useLeeModal = (): UseGlobalModalReturn => {
         ],
         success: options.actions || [
           {
-            label: "Continue",
+            label: options.continueText || "Continue",
             onPress: () => {
               // Use onSuccess as primary fallback for success modal
               options.onSuccess?.();
@@ -158,7 +187,7 @@ export const useLeeModal = (): UseGlobalModalReturn => {
         ],
         error: options.actions || [
           {
-            label: options.onError ? "Try Again" : "OK",
+            label: options.tryAgainText || "OK",
             onPress: () => {
               try {
                 // Use onError as primary fallback, then onError
@@ -204,12 +233,16 @@ export const useLeeModal = (): UseGlobalModalReturn => {
   );
 
   const confirm = useCallback(
-    (options: ModalOptions) => {
+    (options: ModalOptions & ConfirmModalExtraProps) => {
       // Production validation
       if (!options.message) return;
 
       const modalId = generateModalId("confirm");
-      const actions = createDefaultActions("confirm", options, modalId);
+      const actions = createDefaultActions<ConfirmModalExtraProps>(
+        "confirm",
+        options,
+        modalId
+      );
 
       showModal(
         modalId,
@@ -228,11 +261,11 @@ export const useLeeModal = (): UseGlobalModalReturn => {
         options.priority || 1500
       );
     },
-    [showModal, hideModal, createDefaultActions, generateModalId]
+    [showModal, createDefaultActions, generateModalId]
   );
 
   const success = useCallback(
-    (options: ModalOptions) => {
+    (options: ModalOptions & SuccessModalExtraProps) => {
       // Production validation
       if (!options.message) return;
 
@@ -262,7 +295,7 @@ export const useLeeModal = (): UseGlobalModalReturn => {
   );
 
   const error = useCallback(
-    (options: ModalOptions) => {
+    (options: ModalOptions & ErrorModalExtraProps) => {
       // Production validation
       if (!options.message) return;
 
@@ -306,7 +339,7 @@ export const useLeeModal = (): UseGlobalModalReturn => {
       );
       return modalId;
     },
-    [showModal, generateModalId]
+    [generateModalId, showModal, hideModal]
   );
 
   const loading = useCallback(
