@@ -1,16 +1,18 @@
 import { cn } from "@/@package/shared/lib/utils";
+import { Feather } from "@expo/vector-icons";
 import React from "react";
 import { ActivityIndicator, Text, TouchableOpacity, View } from "react-native";
-import { useResolveClassNames } from "uniwind";
+import { useThemeColor } from "../../hooks/useThemeColor";
 
 // Define the props interface for the Button component
 type ButtonSizes = "xs" | "sm" | "md" | "lg";
 type ButtonVariants = "primary" | "secondary" | "danger" | "outline" | "ghost";
 
+type IconType = keyof typeof Feather.glyphMap;
 interface ButtonProps {
   onPress?: (e: any) => void;
   text?: string;
-  children?: React.ReactNode;
+  children?: React.ReactElement;
   variant?: ButtonVariants;
   size?: ButtonSizes;
   isLoading?: boolean;
@@ -18,8 +20,8 @@ interface ButtonProps {
   disableLoadingActivity?: boolean;
   className?: string;
   textClassName?: string;
-  leftIcon?: React.ReactNode;
-  rightIcon?: React.ReactNode;
+  leftIcon?: React.ReactElement | IconType;
+  rightIcon?: React.ReactElement | IconType;
 }
 
 const Button: React.FC<ButtonProps> = ({
@@ -36,10 +38,8 @@ const Button: React.FC<ButtonProps> = ({
   leftIcon,
   rightIcon,
 }) => {
-  // const { colors } = useThemeColor()
   // Base styles for the button
-  const colorDark = useResolveClassNames("text-dark").color;
-
+  const { colors } = useThemeColor();
   const baseButtonStyles =
     "items-center flex-row rounded-2xl px-8 gap-x-2 items-center justify-center _active:bg-dark-deep/20";
   const baseTextStyles = "font-semibold";
@@ -51,6 +51,14 @@ const Button: React.FC<ButtonProps> = ({
     danger: "bg-danger",
     outline: "border border-dark/60 bg-transparent",
     ghost: "bg-transparent",
+  };
+  // Variant-specific styles
+  const iconColors: Record<ButtonVariants, string> = {
+    primary: colors.light,
+    secondary: colors.lightSoft,
+    danger: "#ffffff",
+    outline: colors.darkSoft,
+    ghost: colors.dark,
   };
 
   const variantTextColors: Record<ButtonVariants, string> = {
@@ -102,6 +110,15 @@ const Button: React.FC<ButtonProps> = ({
     .filter(Boolean)
     .join(" ");
 
+  // Render Icons
+  const renderIcon = (
+    icon: React.ReactElement | IconType
+  ): React.ReactElement => {
+    if (typeof icon === "string") {
+      return <Feather name={icon} size={18} color={iconColors[variant]} />;
+    }
+    return icon;
+  };
   return (
     <TouchableOpacity
       onPress={onPress}
@@ -110,7 +127,7 @@ const Button: React.FC<ButtonProps> = ({
       activeOpacity={0.7}>
       {isLoading && !disableLoadingActivity ? (
         <View className="flex-row items-center justify-center size-8 bg-light rounded-full">
-          <ActivityIndicator color={colorDark} size="small" />
+          <ActivityIndicator color={colors.darkSoft} size="small" />
         </View>
       ) : children ? (
         typeof children === "string" || typeof children === "number" ? (
@@ -122,11 +139,11 @@ const Button: React.FC<ButtonProps> = ({
         )
       ) : (
         <>
-          {leftIcon}
+          {leftIcon && renderIcon(leftIcon)}
           <Text className={cn(textClasses)} numberOfLines={1}>
             {text}
           </Text>
-          {rightIcon}
+          {rightIcon && renderIcon(rightIcon)}
         </>
       )}
     </TouchableOpacity>

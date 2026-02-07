@@ -250,7 +250,7 @@ export const useLeeModal = (): UseGlobalModalReturn => {
         {
           ...options,
           actions,
-          className: options.className + " max-w-sm mx-auto",
+          className: options.className + " _w-sm mx-auto",
           type: "confirm",
           visible: true,
           // onClose: () => {

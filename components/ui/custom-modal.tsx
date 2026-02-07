@@ -225,7 +225,7 @@ export const CustomModalWrapper = ({
   return (
     <View
       className={cn(
-        "bg-light-deep rounded-2xl issue__shadow-lg ring-2 ring-blue-300/10 border border-dark/10",
+        "bg-light dark:bg-dark-soft rounded-2xl issue__shadow-lg ring-2 ring-blue-300/10 border border-dark/10",
         className
       )}
       {...props}>

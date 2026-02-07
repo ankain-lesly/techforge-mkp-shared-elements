@@ -45,10 +45,7 @@ export function SkeletonUI({
   return (
     <Animated.View
       style={[{ height, width: computedWidth, ...style }, shimmerStyle]}
-      className={cn(
-        "bg-dark-deep/20 dark:bg-dark-deep/10 animate-pulse rounded-full",
-        className
-      )}>
+      className={cn("bg-dark-deep/10 animate-pulse rounded-full", className)}>
       {children}
     </Animated.View>
   );

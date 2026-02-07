@@ -8,8 +8,9 @@ import {
   type FieldPath,
   type FieldValues,
 } from "react-hook-form";
-import { Pressable, Text, TextInput, View } from "react-native";
+import { Pressable, Text, TextInput, TextInputProps, View } from "react-native";
 
+// FormInput (React Hook Form integration) --- unchanged
 export interface FormInputProps<
   TFieldValues extends FieldValues = FieldValues,
   TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>,
@@ -93,7 +94,7 @@ export function FormInput<
                 secureTextEntry={secureTextEntry}
                 autoCapitalize={autoCapitalize}
                 className={cn(
-                  "border-2 rounded-lg text-dark text-base bg-light-soft_",
+                  "border-2 rounded-lg text-dark text-base bg-light",
                   "focus:border-dark",
                   leftIcon ? "pl-12" : "pl-4",
                   rightIcon ? "pr-12" : "pr-4",
@@ -119,6 +120,111 @@ export function FormInput<
           </View>
         )}
       />
+    </View>
+  );
+}
+
+// -------------------------------------
+// FormInputSimple (no hook form events)
+// -------------------------------------
+export interface FormInputSimpleProps extends TextInputProps {
+  value?: string;
+  onChangeText?: (text: string) => void;
+  onBlur?: () => void;
+  label?: string;
+  placeholder?: string;
+  disabled?: boolean;
+  keyboardType?:
+    | "default"
+    | "email-address"
+    | "numeric"
+    | "phone-pad"
+    | "decimal-pad";
+  multiline?: boolean;
+  numberOfLines?: number;
+  leftIcon?: keyof typeof Feather.glyphMap;
+  rightIcon?: keyof typeof Feather.glyphMap;
+  onRightIconPress?: () => void;
+  className?: string;
+  inputClassName?: string;
+  secureTextEntry?: boolean;
+  autoCapitalize?: "none" | "sentences" | "words" | "characters";
+  errorText?: string;
+}
+
+export function FormInputSimple({
+  value,
+  onChangeText,
+  onBlur,
+  label,
+  placeholder,
+  disabled = false,
+  keyboardType = "default",
+  multiline = false,
+  numberOfLines,
+  leftIcon,
+  rightIcon,
+  onRightIconPress,
+  className,
+  inputClassName,
+  secureTextEntry = false,
+  autoCapitalize = "sentences",
+  errorText,
+  ...props
+}: FormInputSimpleProps) {
+  const { colors } = useThemeColor();
+
+  return (
+    <View className={cn("", className)}>
+      {label && (
+        <Text className="text-md font-medium text-dark mb-2">{label}</Text>
+      )}
+      <View>
+        <View className="relative">
+          {leftIcon && (
+            <View className="absolute left-4 top-1/2 -translate-y-1/2 z-10">
+              <Feather name={leftIcon} size={20} color={colors.darkSoft} />
+            </View>
+          )}
+
+          <TextInput
+            value={value ?? ""}
+            onChangeText={onChangeText}
+            onBlur={onBlur}
+            placeholder={placeholder}
+            placeholderTextColor={colors.muted}
+            editable={!disabled}
+            keyboardType={keyboardType}
+            multiline={multiline}
+            numberOfLines={numberOfLines}
+            secureTextEntry={secureTextEntry}
+            autoCapitalize={autoCapitalize}
+            className={cn(
+              "border-2 rounded-lg text-dark text-base bg-light",
+              "focus:border-dark",
+              leftIcon ? "pl-12" : "pl-4",
+              rightIcon ? "pr-12" : "pr-4",
+              multiline ? "py-3" : "py-3",
+              errorText ? "border-red-500" : "border-dark/40",
+              disabled && "opacity-50",
+              inputClassName
+            )}
+            {...props}
+          />
+
+          {rightIcon && (
+            <Pressable
+              onPress={onRightIconPress}
+              className="absolute right-4 top-1/2 -translate-y-1/2 z-10"
+              hitSlop={8}>
+              <Feather name={rightIcon} size={20} color={colors.darkSoft} />
+            </Pressable>
+          )}
+        </View>
+        {errorText && (
+          <Text className="text-sm text-red-500 mt-1">{errorText}</Text>
+        )}
+      </View>
     </View>
   );
 }
