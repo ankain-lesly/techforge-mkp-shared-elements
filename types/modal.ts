@@ -16,6 +16,12 @@ export interface CustomModalProps {
   topInsets?: boolean;
   bottomInsets?: boolean;
   customBackdrop?: BackdropProps;
+  /**
+   * Preset presentation. "bottomFullScreen" = bottom position, slide animation,
+   * full width, no horizontal padding (px-0), no bottom insets (flush to bottom).
+   * Overrides position, animationType, className (merged with px-0 w-full), bottomInsets when set.
+   */
+  presentation?: "default" | "bottomFullScreen";
   // Keyboard avoidance props
   avoidKeyboard?: boolean;
   // hasTextInput?: boolean;

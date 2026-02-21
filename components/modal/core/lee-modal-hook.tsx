@@ -3,6 +3,7 @@ import UniversalModal, {
   UniversalModalProps,
 } from "@/@package/shared/components/modal/ui/universal-modal";
 import { useModalProvider } from "@/@package/shared/providers/modal-provider";
+import { cn } from "@/@package/shared/lib/utils";
 import { CustomModalProps } from "@/@package/shared/types/modal";
 import React, { useCallback } from "react";
 import GlobalLoadingModal from "../ui/global-loading-modal";
@@ -324,14 +325,25 @@ export const useLeeModal = (): UseGlobalModalReturn => {
       // Production validation
       if (!options.component) return "";
 
-      const { component, priority, ...rest } = options;
+      const { component, priority, presentation, ...rest } = options;
       const modalId = generateModalId("custom");
+
+      const baseProps =
+        presentation === "bottomFullScreen"
+          ? {
+              position: "bottom" as const,
+              animationType: "slide" as const,
+              bottomInsets: false,
+              className: cn("px-0 w-full", rest.className),
+            }
+          : {};
 
       showModal(
         modalId,
         options.component,
         {
           ...rest,
+          ...baseProps,
           onClose: () => hideModal(modalId),
           visible: true,
         },
