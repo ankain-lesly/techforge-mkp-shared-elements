@@ -1,233 +1,250 @@
 import { useThemeColor } from "@/@package/shared/hooks/useThemeColor";
 import { cn } from "@/@package/shared/lib/utils";
 import { Feather } from "@expo/vector-icons";
-import type React from "react";
+import React, { useRef, useState } from "react";
 import {
   Controller,
   type ControllerProps,
   type FieldPath,
   type FieldValues,
 } from "react-hook-form";
-import { Pressable, Text, TextInput, TextInputProps, View } from "react-native";
+import {
+  Pressable,
+  Text,
+  TextInput,
+  TextInputProps,
+  View,
+} from "react-native";
 
-// FormInput (React Hook Form integration) --- unchanged
-export interface FormInputProps<
-  TFieldValues extends FieldValues = FieldValues,
-  TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>,
-> extends Omit<ControllerProps<TFieldValues, TName>, "render"> {
+/* ------------------------------------------------ */
+/* BaseInputProps                                   */
+/* ------------------------------------------------ */
+
+interface BaseInputProps extends TextInputProps {
   label?: string;
-  placeholder?: string;
   disabled?: boolean;
-  keyboardType?:
-  | "default"
-  | "email-address"
-  | "numeric"
-  | "phone-pad"
-  | "decimal-pad";
-  multiline?: boolean;
-  numberOfLines?: number;
+
   leftIcon?: keyof typeof Feather.glyphMap;
   rightIcon?: keyof typeof Feather.glyphMap;
+
   onRightIconPress?: () => void;
+
   className?: string;
   inputClassName?: string;
-  secureTextEntry?: boolean;
-  autoCapitalize?: "none" | "sentences" | "words" | "characters";
-}
 
-export function FormInput<
-  TFieldValues extends FieldValues = FieldValues,
-  TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>,
->({
-  label,
-  placeholder,
-  disabled = false,
-  keyboardType = "default",
-  multiline = false,
-  numberOfLines,
-  leftIcon,
-  rightIcon,
-  onRightIconPress,
-  className,
-  inputClassName,
-  secureTextEntry = false,
-  autoCapitalize = "sentences",
-  control,
-  name,
-  rules,
-  ...controllerProps
-}: FormInputProps<TFieldValues, TName>) {
-  const { colors } = useThemeColor();
-
-  return (
-    <View className={cn("", className)}>
-      {label && (
-        <Text className="text-md_ font-semibold text-foreground mb-2">{label}</Text>
-      )}
-      <Controller
-        control={control}
-        name={name}
-        rules={rules}
-        {...controllerProps}
-        render={({
-          field: { onChange, onBlur, value },
-          fieldState: { error },
-        }) => (
-          <View>
-            <View className="relative">
-              {leftIcon && (
-                <View className="absolute left-4 top-1/2 -translate-y-1/2 z-10">
-                  <Feather name={leftIcon} size={20} color={colors.foregroundPrimary} />
-                </View>
-              )}
-
-              <TextInput
-                value={value || ""}
-                onChangeText={onChange}
-                onBlur={onBlur}
-                placeholder={placeholder}
-                placeholderTextColor={colors.foregroundMuted}
-                editable={!disabled}
-                keyboardType={keyboardType}
-                multiline={multiline}
-                numberOfLines={numberOfLines}
-                secureTextEntry={secureTextEntry}
-                autoCapitalize={autoCapitalize}
-                className={cn(
-                  "border-2 rounded-2xl text-foreground text-base bg-background",
-                  "focus:border-foreground-muted/50",
-                  leftIcon ? "pl-12" : "pl-4",
-                  rightIcon ? "pr-12" : "pr-4",
-                  multiline ? "py-4" : "py-4",
-                  error ? "border-destructive" : "border-border",
-                  disabled && "opacity-50",
-                  inputClassName
-                )}
-              />
-
-              {rightIcon && (
-                <Pressable
-                  onPress={onRightIconPress}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 z-10"
-                  hitSlop={8}>
-                  <Feather name={rightIcon} size={20} color={colors.foregroundPrimary} />
-                </Pressable>
-              )}
-            </View>
-            {error && (
-              <Text className="text-sm text-destructive mt-1" selectable>
-                {error.message}
-              </Text>
-            )}
-          </View>
-        )}
-      />
-    </View>
-  );
-}
-
-// -------------------------------------
-// FormInputSimple (no hook form events)
-// -------------------------------------
-export interface FormInputSimpleProps extends TextInputProps {
-  value?: string;
-  onChangeText?: (text: string) => void;
-  onBlur?: () => void;
-  label?: string;
-  placeholder?: string;
-  disabled?: boolean;
-  keyboardType?:
-  | "default"
-  | "email-address"
-  | "numeric"
-  | "phone-pad"
-  | "decimal-pad";
-  multiline?: boolean;
-  numberOfLines?: number;
-  leftIcon?: keyof typeof Feather.glyphMap;
-  rightIcon?: keyof typeof Feather.glyphMap;
-  onRightIconPress?: () => void;
-  className?: string;
-  inputClassName?: string;
-  secureTextEntry?: boolean;
-  autoCapitalize?: "none" | "sentences" | "words" | "characters";
   errorText?: string;
+
+  showCharacterCount?: boolean;
+
+  nextInputRef?: React.RefObject<TextInput>;
+
+  isPassword?: boolean;
 }
 
-export function FormInputSimple({
-  value,
-  onChangeText,
-  onBlur,
+/* ------------------------------------------------ */
+/* BaseInput                                        */
+/* ------------------------------------------------ */
+
+function BaseInput({
   label,
-  placeholder,
-  disabled = false,
-  keyboardType = "default",
-  multiline = false,
-  numberOfLines,
+  disabled,
   leftIcon,
   rightIcon,
   onRightIconPress,
   className,
   inputClassName,
-  secureTextEntry = false,
-  autoCapitalize = "sentences",
+  textAlignVertical = "top",
   errorText,
+  showCharacterCount,
+  maxLength,
+  nextInputRef,
+  isPassword,
+  accessibilityLabel,
+  accessibilityHint,
+  value,
   ...props
-}: FormInputSimpleProps) {
+}: BaseInputProps) {
   const { colors } = useThemeColor();
+
+  const inputRef = useRef<TextInput>(null);
+
+  const [secure, setSecure] = useState(isPassword);
+
+  const togglePassword = () => {
+    setSecure(prev => !prev);
+  };
+
+  const characterLength = value?.toString().length ?? 0;
 
   return (
     <View className={cn("", className)}>
       {label && (
-        <Text className="text-md_ font-semibold text-foreground mb-2">{label}</Text>
+        <Text className="text-md_ font-semibold text-foreground mb-2">
+          {label}
+        </Text>
       )}
+
       <View>
         <View className="relative">
+
           {leftIcon && (
             <View className="absolute left-4 top-1/2 -translate-y-1/2 z-10">
-              <Feather name={leftIcon} size={20} color={colors.foregroundPrimary} />
+              <Feather
+                name={leftIcon}
+                size={20}
+                color={colors.foregroundPrimary}
+              />
             </View>
           )}
 
           <TextInput
+            ref={inputRef}
             value={value ?? ""}
-            onChangeText={onChangeText}
-            onBlur={onBlur}
-            placeholder={placeholder}
-            placeholderTextColor={colors.foregroundMuted}
             editable={!disabled}
-            keyboardType={keyboardType}
-            multiline={multiline}
-            numberOfLines={numberOfLines}
-            secureTextEntry={secureTextEntry}
-            autoCapitalize={autoCapitalize}
+            placeholderTextColor={colors.foregroundMuted}
+            secureTextEntry={secure}
+            maxLength={maxLength}
+            accessibilityLabel={accessibilityLabel ?? label}
+            accessibilityHint={accessibilityHint}
+            accessible
+            returnKeyType={nextInputRef ? "next" : "done"}
+            onSubmitEditing={() => nextInputRef?.current?.focus()}
             className={cn(
-              "border-2 border-border rounded-2xl text-foreground text-base_ bg-background",
-              "focus:border-foreground-muted/50",
+              "border-2 rounded-2xl text-foreground text-base bg-background py-4",
               leftIcon ? "pl-12" : "pl-4",
-              rightIcon ? "pr-12" : "pr-4",
-              multiline ? "py-4" : "py-4",
+              rightIcon || isPassword ? "pr-12" : "pr-4",
+              errorText ? "border-destructive" : "border-border",
               disabled && "opacity-50",
+              props.multiline && "min-h-[100px]",
               inputClassName
             )}
+
+            textAlignVertical={textAlignVertical}
             {...props}
           />
 
-          {rightIcon && (
+          {/* Password Toggle */}
+          {isPassword && (
             <Pressable
-              onPress={onRightIconPress}
-              className="absolute right-4 top-1/2 -translate-y-1/2 z-10"
-              hitSlop={8}>
-              <Feather name={rightIcon} size={20} color={colors.foregroundPrimary} />
+              onPress={togglePassword}
+              className="absolute right-4 top-1/2 -translate-y-1/2"
+              hitSlop={10}
+            >
+              <Feather
+                name={secure ? "eye-off" : "eye"}
+                size={20}
+                color={colors.foregroundPrimary}
+              />
             </Pressable>
           )}
+
+          {/* Custom Right Icon */}
+          {!isPassword && rightIcon && (
+            <Pressable
+              onPress={onRightIconPress}
+              className="absolute right-4 top-1/2 -translate-y-1/2"
+              hitSlop={10}
+            >
+              <Feather
+                name={rightIcon}
+                size={20}
+                color={colors.foregroundPrimary}
+              />
+            </Pressable>
+          )}
+
         </View>
+
+        {/* Error */}
         {errorText && (
-          <Text className="text-sm text-destructive mt-1" selectable>
+          <Text className="text-sm text-destructive mt-1">
             {errorText}
+          </Text>
+        )}
+
+        {/* Character Counter */}
+        {showCharacterCount && maxLength && (
+          <Text className="text-xs text-muted-foreground mt-1 text-right">
+            {characterLength} / {maxLength}
           </Text>
         )}
       </View>
     </View>
   );
 }
+
+/* ------------------------------------------------ */
+/* FormInputProps                                   */
+/* ------------------------------------------------ */
+
+export interface FormInputProps<
+  TFieldValues extends FieldValues = FieldValues,
+  TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>,
+> extends Omit<
+  ControllerProps<TFieldValues, TName>,
+  "render" | "defaultValue"
+>,
+  Omit<BaseInputProps, "value" | "onChangeText" | "onBlur"> {
+  value?: string;
+  onChangeText?: (text: string) => void;
+  onBlur?: () => void;
+}
+
+/* ------------------------------------------------ */
+/* FormInput Component                              */
+/* ------------------------------------------------ */
+
+export function FormInput<
+  TFieldValues extends FieldValues = FieldValues,
+  TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>,
+>(props: FormInputProps<TFieldValues, TName>) {
+  const {
+    control,
+    name,
+    rules,
+    value,
+    onChangeText,
+    onBlur,
+    errorText,
+    ...rest
+  } = props;
+
+  /* RHF MODE */
+
+  if (control && name) {
+    return (
+      <Controller
+        control={control}
+        name={name}
+        rules={rules}
+        render={({
+          field: { onChange, onBlur: rhfBlur, value },
+          fieldState: { error },
+        }) => (
+          <BaseInput
+            {...rest}
+            value={value ?? ""}
+            onChangeText={onChange}
+            onBlur={rhfBlur}
+            errorText={error?.message}
+          />
+        )}
+      />
+    );
+  }
+
+  /* STANDALONE MODE */
+
+  return (
+    <BaseInput
+      {...rest}
+      value={value}
+      onChangeText={onChangeText}
+      onBlur={onBlur}
+      errorText={errorText}
+    />
+  );
+}
+
+
+export const FormInputSimple = BaseInput 

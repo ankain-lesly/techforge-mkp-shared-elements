@@ -1,14 +1,14 @@
-import useDeviceNetInfo from "@/@package/shared/hooks/useDeviceNetInfo";
 import { Feather } from "@expo/vector-icons";
 import React, { useEffect } from "react";
 import { Animated, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import useDeviceNetInfo from "../../hooks/useDeviceNetInfo";
 
 export default function NetworkStatusBar() {
   const { isConnected } = useDeviceNetInfo();
   const insets = useSafeAreaInsets();
 
-  const slideAnim = React.useRef(new Animated.Value(-50)).current;
+  const slideAnim = React.useRef(new Animated.Value(50)).current;
 
   useEffect(() => {
     if (!isConnected) {
@@ -21,7 +21,7 @@ export default function NetworkStatusBar() {
     } else {
       // Slide out
       Animated.timing(slideAnim, {
-        toValue: -50,
+        toValue: 50,
         duration: 300,
         useNativeDriver: true,
       }).start();
@@ -34,16 +34,16 @@ export default function NetworkStatusBar() {
 
   return (
     <Animated.View
-      className="bg-destructive z-50"
+      className="bg-destructive/20 z-50"
       style={{
-        marginBottom: -barHeight,
+        // marginBottom: -barHeight,
         transform: [{ translateY: slideAnim }],
-        paddingTop: insets.top,
+        paddingBottom: insets.bottom,
       }}>
       <View
-        className="px-4 py-2 flex-row items-center justify-center"
+        className="px-4 pt-1 flex-row items-center justify-center"
         style={{
-          height: barHeight,
+          // height: barHeight,
         }}>
         <Feather name="wifi-off" size={16} color="white" />
         <Text className="text-white font-medium ml-2">No Connections</Text>

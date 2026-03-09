@@ -95,8 +95,9 @@ export default function IssueReportModal({
           multiline
           placeholder="Provide more details about the issue..."
           value={notes}
+          showCharacterCount
+          maxLength={200}
           onChangeText={setNotes}
-          textAlignVertical="top"
         />
       </ScrollView>
 

@@ -102,9 +102,10 @@ export default function UniversalModal({
     //   enableBackdropDismiss={type !== "loading" || enableBackdropDismiss}
     //   enableHaptics={type !== "loading"}
     //   {...props}>
-    <CustomModalWrapper className={`p-2 rounded-3xl ${className}`} contentClassName={contentClassName}>
+    <CustomModalWrapper className={`p-2 rounded-3xl w-full ${className}`} contentClassName={contentClassName}>
 
       {header}
+
       {icon && (
         <View
           className={cn(
@@ -136,13 +137,14 @@ export default function UniversalModal({
               <Button
                 key={index}
                 className={cn(
-                  "max-w-full flex-auto",
+                  "max-w-full flex-1",
                   action.className || variantStyles.className,
                   "bg-card"
                 )}
                 textClassName={cn(
-                  "text-base",
-                  action.textClassName || variantStyles.textClassName
+                  "text-base text-bold",
+                  action.textClassName || variantStyles.textClassName,
+
                 )}
                 size="sm"
                 // variant="outline"

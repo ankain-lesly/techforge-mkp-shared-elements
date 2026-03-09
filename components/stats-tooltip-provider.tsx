@@ -122,7 +122,7 @@ export default function StatsTooltipProvider() {
   // }
 
   return (
-    <View className="absolute bottom-1/4 left-0 z-50 items-center justify-center">
+    <View className="absolute bg-primary p-4 bottom-1/4 left-0 z-50 items-center justify-center">
       {isExpanded && (
         <Animated.View
           className={`border border-l-0 bg-background-secondary border-foreground-muted/30 rounded-ee-2xl rounded-es-2xl py-3 px-0 shadow-xl elevation-8`}

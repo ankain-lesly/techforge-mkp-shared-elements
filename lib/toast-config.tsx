@@ -8,6 +8,7 @@ import {
   View,
 } from "react-native";
 import ToastComp from "react-native-toast-message";
+import { ThemeText } from "../components/ui/theme-text";
 import { useThemeColor } from "../hooks/useThemeColor";
 import { getBoxShadowStyle } from "./styles.util";
 import { cn } from "./utils";
@@ -69,80 +70,41 @@ const CustomToast = ({
     switch (type) {
       case "success":
         return {
-          bgClass: "bg-white dark:bg-background",
+          bgClass: "bg-card",
           iconColor: colors.primary,
           icon: "checkmark-circle",
           borderClass: "border-background-secondary",
         };
       case "error":
         return {
-          bgClass: "bg-white dark:bg-background",
+          bgClass: "bg-card",
           iconColor: colors.destructive,
           icon: "close-circle",
           borderClass: "border-background-secondary",
         };
       case "warning":
         return {
-          bgClass: "bg-white dark:bg-background",
+          bgClass: "bg-card",
           iconColor: colors.foreground,
           icon: "warning",
           borderClass: "border-background-secondary",
         };
       case "info":
         return {
-          bgClass: "bg-white dark:bg-background",
+          bgClass: "bg-card",
           iconColor: colors.foreground,
           icon: "information-circle",
           borderClass: "border-background-secondary",
         };
       default:
         return {
-          bgClass: "bg-white dark:bg-background",
+          bgClass: "bg-card",
           iconColor: colors.foreground,
           icon: "notifications",
           borderClass: "border-border",
         };
     }
   }, [colors, type]);
-  // const getToastConfig = () => {
-  //   switch (type) {
-  //     case "success":
-  //       return {
-  //         backgroundColor: "#10b981",
-  //         iconColor: "white",
-  //         icon: "checkmark-circle",
-  //         borderColor: "#059669",
-  //       };
-  //     case "error":
-  //       return {
-  //         backgroundColor: "#ef4444",
-  //         iconColor: "white",
-  //         icon: "close-circle",
-  //         borderColor: "#dc2626",
-  //       };
-  //     case "warning":
-  //       return {
-  //         backgroundColor: "#f59e0b",
-  //         iconColor: "white",
-  //         icon: "warning",
-  //         borderColor: "#d97706",
-  //       };
-  //     case "info":
-  //       return {
-  //         backgroundColor: "#3b82f6",
-  //         iconColor: "white",
-  //         icon: "information-circle",
-  //         borderColor: "#2563eb",
-  //       };
-  //     default:
-  //       return {
-  //         backgroundColor: colors.background,
-  //         iconColor: colors.foreground,
-  //         icon: "notifications",
-  //         borderColor: colors.border,
-  //       };
-  //   }
-  // };
 
   const config = getToastConfig();
   return (
@@ -185,17 +147,17 @@ const CustomToast = ({
         //  style={{ flex: 1 }}
         >
           {text1 && (
-            <Text
+            <ThemeText
               className={cn(
                 "font-medium text-[15px] text-foreground"
               )}>
               {text1}
-            </Text>
+            </ThemeText>
           )}
           {text2 && (
-            <Text className={cn("text-[14px] leading-[18px] text-foreground-secondary mt-1")}>
+            <ThemeText className={cn("text-[14px] leading-[18px] text-foreground-secondary mt-1")}>
               {text2}
-            </Text>
+            </ThemeText>
           )}
         </View>
 

@@ -1,18 +1,19 @@
 import { useThemeColor } from "@/@package/shared/hooks/useThemeColor";
 import { getBoxShadowStyle } from "@/@package/shared/lib/styles.util";
 import { cn } from "@/@package/shared/lib/utils";
-import { AntDesign, Ionicons } from "@expo/vector-icons";
+import { Feather, Ionicons } from "@expo/vector-icons";
 import { DrawerActions } from "@react-navigation/native";
 import { Href, useNavigation, useRouter } from "expo-router";
 import React from "react";
-import { Text, TouchableOpacity, View, ViewProps } from "react-native";
+import { Pressable, Text, TouchableOpacity, View, ViewProps } from "react-native";
 import {
   NativeSafeAreaViewProps,
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
+import { useNotifications } from "../../stores/notification-store";
+import { BarsIcon } from "../icons";
 import HeaderContainer from "./header-container";
 import { ThemeText } from "./theme-text";
-
 /**
  * Safe area edges for the top of the header
  */
@@ -31,7 +32,7 @@ interface HeaderProps extends ViewProps {
   title?: React.ReactNode;
   subtitle?: string;
   centerTitle?: boolean;
-  contentRight?: React.ReactNode;
+  contentRight?: React.ReactElement;
   showDrawerButton?: boolean; // New prop to control drawer button visibility
   onBack?: () => void;
   backHref?: Href;
@@ -120,7 +121,7 @@ export const CustomHeader: React.FC<HeaderProps> = ({
       style={[{ width: "100%" }, getBoxShadowStyle(elevation), props.style]}
       className={cn(
         "bg-card",
-        showBorder && `border-b border-background-primary`,
+        showBorder && `border-b border-border`,
         sticky && "sticky top-0 z-50",
         className
       )}>
@@ -247,14 +248,15 @@ export const DrawerButton = ({
   return (
     <TouchableOpacity
       onPress={openDrawer}
-      className={cn("flex-row gap-x-2 items-center", className)}>
+      className={cn("flex-row gap-x-4 items-center", className)}>
       {/* {showIcon && <MaterialIcons name="menu" size={24} color={colors.foreground} />} */}
       {/* {showIcon && <Avatar uri={user?.avatarUrl} />} */}
       {showIcon && (
-        <View className="min-h-11 min-w-11 -mx-2__ gap-y-1 bg-background-soft_ rounded-full items-center justify-center relative">
-          <AntDesign name="menu" size={20} color={colors.foreground} />
+        <View className="h-11 w-11 shrink-0 border border-border rounded-xl items-center justify-center relative">
+          <BarsIcon />
         </View>
       )}
+
       {typeof children === "string" || typeof children === "number" ? (
         <ThemeText numberOfLines={1}>{children}</ThemeText>
       ) : (
@@ -263,3 +265,28 @@ export const DrawerButton = ({
     </TouchableOpacity>
   );
 };
+
+
+interface NotificationButtonProps {
+  href: Href
+}
+export const NotificationButton = ({ href }: NotificationButtonProps) => {
+  const router = useRouter()
+  const { colors } = useThemeColor()
+  const { unreadCount } = useNotifications()
+
+  return (
+    <Pressable
+      onPress={() => router.push(href)}
+      className="relative p-2 rounded-lg _bg-background-primary"
+    >
+      {/* <MaterialIcons name="notifications-active" size={24} color={colors.foregroundMuted} /> */}
+      <Feather name="bell" size={22} color={colors.foregroundPrimary} />
+      {unreadCount > 0 && <View className="absolute top-0 right-0 w-2 h-2 bg-destructive/70 rounded-full" />}
+    </Pressable>
+  )
+}
+
+{/* <Pressable onPress={() => router.push("/notifications")} className="relative p-2 rounded-full active:bg-foreground/5 transition-colors">
+            <Feather name="bell" size={22} color={colors.foreground} />
+          </Pressable> */}

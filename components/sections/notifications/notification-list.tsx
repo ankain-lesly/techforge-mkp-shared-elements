@@ -6,7 +6,7 @@ import { useNotifications } from "@/@package/shared/hooks/useNotifications";
 import { useThemeColor } from "@/@package/shared/hooks/useThemeColor";
 import { useMarkAllAsRead } from "@/@package/shared/lib/api/notification.query";
 import type { ANotification } from "@/@package/shared/types/schema";
-import { getNotificationDeepLinkPath } from "@/lib/services/notification-handlers";
+// import { getNotificationDeepLinkPath } from "@/lib/services/notification-handlers";
 import { Feather } from "@expo/vector-icons";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
@@ -48,14 +48,14 @@ export function NotificationList() {
     });
   }, [markAllAsRead, queryClient]);
 
-  const getNotificationPressHandler = useCallback(
-    (notification: ANotification) => {
-      const path = getNotificationDeepLinkPath(notification);
-      if (path) return () => router.push(path);
-      return undefined; // Card will open details modal when onPress is undefined
-    },
-    [router]
-  );
+  // const getNotificationPressHandler = useCallback(
+  //   (notification: ANotification) => {
+  //     const path = getNotificationDeepLinkPath(notification);
+  //     if (path) return () => router.push(path);
+  //     return undefined; // Card will open details modal when onPress is undefined
+  //   },
+  //   [router]
+  // );
 
   type ListEntry =
     | { type: "header"; title: string }
@@ -81,12 +81,12 @@ export function NotificationList() {
           <NotificationCard
             notification={entry.item}
             formatRelativeTime={formatRelativeTime}
-            onPress={getNotificationPressHandler(entry.item)}
+          // onPress={getNotificationPressHandler(entry.item)}
           />
         </View>
       );
     },
-    [formatRelativeTime, getNotificationPressHandler]
+    [formatRelativeTime]
   );
 
   if (isLoading) {

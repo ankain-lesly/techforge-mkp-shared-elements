@@ -21,13 +21,13 @@ import { env } from "@/config/env";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { DefaultTheme, ThemeProvider } from "@react-navigation/native";
 import * as Haptics from "expo-haptics";
+import { StatusBar } from "expo-status-bar";
 import { PressablesConfig } from "pressto";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import Toast from "react-native-toast-message";
 import { Uniwind } from "uniwind";
 import NetworkStatusBar from "../components/common/network-status-bar";
 import { useThemeColor } from "../hooks/useThemeColor";
-import { StatusBar } from "expo-status-bar";
 // Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
 
@@ -100,8 +100,6 @@ export function RootProviders({ children }: { children: ReactNode }) {
                           Haptics.selectionAsync();
                         },
                       }}>
-                      {/* Network Status Bar */}
-                      <NetworkStatusBar />
                       {/* Modal Provider - Must be high in hierarchy */}
                       <LeeModalProvider>
                         {children}
@@ -110,6 +108,8 @@ export function RootProviders({ children }: { children: ReactNode }) {
                         <AppStatsProvider />
                         <StatusBar style="auto" />
                       </LeeModalProvider>
+                      {/* Network Status Bar */}
+                      <NetworkStatusBar />
                       <Toast config={toastConfig} position="bottom" />
                     </PressablesConfig>
                   </ThemeProvider>

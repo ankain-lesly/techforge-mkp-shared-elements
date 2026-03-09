@@ -222,7 +222,7 @@ export const useLeeModal = (): UseGlobalModalReturn => {
         {
           ...options,
           actions,
-          className: options.className + " max-w-sm mx-auto",
+          className: `${options.className} max-w-sm_ mx-auto`,
           type: "alert",
           visible: true,
           onClose: () => hideModal(modalId),
@@ -251,7 +251,7 @@ export const useLeeModal = (): UseGlobalModalReturn => {
         {
           ...options,
           actions,
-          className: options.className + " _w-sm mx-auto",
+          className: `${options.className} max-w-sm_ mx-auto`,
           type: "confirm",
           visible: true,
           // onClose: () => {
@@ -279,7 +279,7 @@ export const useLeeModal = (): UseGlobalModalReturn => {
         {
           ...options,
           actions,
-          className: options.className + " max-w-sm mx-auto",
+          className: `${options.className} max-w-sm_ mx-auto`,
           type: "success",
           autoClose: options.autoClose, // Default to true
           autoCloseTime: options.autoCloseTime || 3000,
@@ -309,7 +309,7 @@ export const useLeeModal = (): UseGlobalModalReturn => {
         {
           ...options,
           actions,
-          className: options.className + " max-w-sm mx-auto",
+          className: `${options.className} max-w-sm_ mx-auto`,
           type: "error",
           visible: true,
           onClose: () => hideModal(modalId),

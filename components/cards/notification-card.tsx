@@ -250,6 +250,16 @@ export const NotificationCard = React.memo(
       }
     }, [notification, onPress, modal, markAsReadMutation]);
 
+    // const getNotificationPressHandler = useCallback(
+    //   (notification: ANotification) => {
+    //     const path = getNotificationDeepLinkPath(notification);
+    //     if (path) return () => router.push(path);
+    //     return undefined; // Card will open details modal when onPress is undefined
+    //   },
+    //   [router]
+    // );
+
+
     return (
       <Animated.View style={animatedCardStyle}>
         <ReanimatedSwipeable
