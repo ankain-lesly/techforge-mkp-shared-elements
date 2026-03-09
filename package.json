@@ -1,0 +1,6 @@
+{
+  "name": "@package/shared",
+  "private": true,
+  "main": "index.ts",
+  "types": "index.ts"
+}
