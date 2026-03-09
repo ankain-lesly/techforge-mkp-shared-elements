@@ -117,22 +117,22 @@ export function LocationInput({
   if (!value && !isLoading && !isLocationError) {
     return (
       <View className={cn("", className)}>
-        <View className="bg-light-soft rounded-2xl border border-dark/10 p-4">
-          <Text className="text-dark font-bold fx__nt-raleway-bold mb-2 text-lg">
+        <View className="bg-background-primary rounded-2xl border border-foreground/10 p-4">
+          <Text className="text-foreground font-bold fx__nt-raleway-bold mb-2 text-lg">
             Enable Location Access
           </Text>
-          <Text className="text-dark-soft mb-4">
+          <Text className="text-foreground-primary mb-4">
             We need your location to provide accurate delivery addresses.
           </Text>
           <Button
             text="Detect My Location"
             onPress={getCurrentLocation}
             disabled={disabled || isLoading}
-            className="bg-dark"
-            textClassName="text-light"
+            className="bg-foreground"
+            textClassName="text-background"
           />
         </View>
-        {error && <Text className="text-sm text-danger mt-1">{error}</Text>}
+        {error && <Text className="text-sm text-destructive mt-1">{error}</Text>}
       </View>
     );
   }
@@ -141,9 +141,9 @@ export function LocationInput({
   if (isLoading) {
     return (
       <View className={cn("", className)}>
-        <View className="bg-light-soft rounded-2xl border border-dark/10 p-4 items-center justify-center min-h-[120px]">
-          <ActivityIndicator size="large" color={colors.theme} />
-          <Text className="text-dark-soft mt-3">Detecting Location...</Text>
+        <View className="bg-background-primary rounded-2xl border border-foreground/10 p-4 items-center justify-center min-h-[120px]">
+          <ActivityIndicator size="large" color={colors.primary} />
+          <Text className="text-foreground-primary mt-3">Detecting Location...</Text>
         </View>
       </View>
     );
@@ -153,11 +153,11 @@ export function LocationInput({
   if (isLocationError) {
     return (
       <View className={cn("", className)}>
-        <View className="bg-light-soft rounded-2xl border border-red-500/30 p-4">
-          <Text className="text-dark font-bold fx__nt-raleway-bold mb-2">
+        <View className="bg-background-primary rounded-2xl border border-red-500/30 p-4">
+          <Text className="text-foreground font-bold fx__nt-raleway-bold mb-2">
             Location Detection Failed
           </Text>
-          <Text className="text-dark-soft text-sm mb-4">
+          <Text className="text-foreground-primary text-sm mb-4">
             We couldn&apos;t detect your location. Please ensure location
             services are enabled and try again.
           </Text>
@@ -167,12 +167,12 @@ export function LocationInput({
               text="Try Again"
               onPress={getCurrentLocation}
               disabled={disabled}
-              className="bg-dark"
-              textClassName="text-light"
+              className="bg-foreground"
+              textClassName="text-background"
             />
           </View>
         </View>
-        {error && <Text className="text-sm text-danger mt-1">{error}</Text>}
+        {error && <Text className="text-sm text-destructive mt-1">{error}</Text>}
       </View>
     );
   }
@@ -181,9 +181,9 @@ export function LocationInput({
   if (value) {
     return (
       <View className={cn("", className)}>
-        <View className="bg-light-soft rounded-2xl border border-dark/10 p-4">
+        <View className="bg-background-primary rounded-2xl border border-foreground/10 p-4">
           <View className="flex-row gap-2 items-center justify-between mb-3">
-            <Text className="text-dark text-xl font-semibold fx__nt-raleway-semibold">
+            <Text className="text-foreground text-xl font-semibold fx__nt-raleway-semibold">
               {value.address ? "Address Details" : "Detected Location"}
             </Text>
             <Button
@@ -196,34 +196,34 @@ export function LocationInput({
           </View>
 
           {/* Map placeholder */}
-          {/* <View className="bg-light rounded-xl border border-dark/10 h-40 items-center justify-center mb-3">
-            <Feather name="map" size={32} color={colors.darkSoft} />
-            <Text className="text-dark-soft text-sm mt-2">Map preview</Text>
-            <Text className="text-dark-soft text-xs mt-1">
+          {/* <View className="bg-background rounded-xl border border-foreground/10 h-40 items-center justify-center mb-3">
+            <Feather name="map" size={32} color={colors.foregroundPrimary} />
+            <Text className="text-foreground-primary text-sm mt-2">Map preview</Text>
+            <Text className="text-foreground-primary text-xs mt-1">
               {value.lat.toFixed(6)}, {value.lng.toFixed(6)}
             </Text>
           </View> */}
 
           {value.address && (
             <View className="flex-row gap-2 mb">
-              <Text className="text-dark-soft text-xl mb-3">
+              <Text className="text-foreground-primary text-xl mb-3">
                 {value.address}
               </Text>
             </View>
           )}
 
-          {/* <Text className="text-dark font-semibold fx__nt-raleway-semibold mb-1">Address</Text>
-          <Text className="text-dark-soft text-sm mb-3">{value.address}</Text> */}
-          {/* <Text className="text-dark-soft text-xs mt-1">
+          {/* <Text className="text-foreground font-semibold fx__nt-raleway-semibold mb-1">Address</Text>
+          <Text className="text-foreground-primary text-sm mb-3">{value.address}</Text> */}
+          {/* <Text className="text-foreground-primary text-xs mt-1">
             {value.lat.toFixed(6)}, {value.lng.toFixed(6)}
           </Text> */}
           {value.accuracy > 0 && (
-            <Text className="text-dark-soft text-xs mb-3">
+            <Text className="text-foreground-primary text-xs mb-3">
               Accuracy: ±{Math.round(value.accuracy)}m
             </Text>
           )}
         </View>
-        {error && <Text className="text-sm text-danger mt-1">{error}</Text>}
+        {error && <Text className="text-sm text-destructive mt-1">{error}</Text>}
       </View>
     );
   }

@@ -3,7 +3,7 @@ import { CustomModalWrapper } from "@/@package/shared/components/ui/custom-modal
 import { cn } from "@/@package/shared/lib/utils";
 import { CustomModalProps } from "@/@package/shared/types/modal";
 import { Ionicons } from "@expo/vector-icons";
-import React from "react";
+import { ReactNode, useEffect } from "react";
 import { Text, View } from "react-native";
 
 export interface ModalAction {
@@ -11,7 +11,7 @@ export interface ModalAction {
   onPress: () => void;
   className?: string;
   textClassName?: string;
-  variant?: "primary" | "secondary" | "danger" | "success";
+  variant?: "primary" | "secondary" | "destructive" | "success";
 }
 
 export interface UniversalModalProps extends Omit<
@@ -21,6 +21,7 @@ export interface UniversalModalProps extends Omit<
   title?: string | React.ReactNode;
   message?: string | React.ReactNode;
   icon?: keyof typeof Ionicons.glyphMap;
+  header?: ReactNode
   iconClassName?: string;
   iconContainerClassName?: string;
   actions: ModalAction[];
@@ -33,8 +34,11 @@ export default function UniversalModal({
   title,
   message,
   icon,
-  iconClassName = "text-dark-soft",
-  iconContainerClassName = "bg-light-soft",
+  header,
+  iconClassName = "text-foreground-primary",
+  iconContainerClassName = "bg-background-primary",
+  className,
+  contentClassName,
   actions,
   type = "confirm",
   visible,
@@ -47,7 +51,7 @@ export default function UniversalModal({
   ...props
 }: UniversalModalProps) {
   // Handle auto-close for success modals
-  React.useEffect(() => {
+  useEffect(() => {
     if (autoClose && visible && type === "success") {
       const timer = setTimeout(() => {
         onClose?.();
@@ -61,30 +65,30 @@ export default function UniversalModal({
     variant: ModalAction["variant"] = "primary"
   ) => {
     switch (variant) {
-      case "danger":
+      case "destructive":
         return {
           className:
-            "flex-1 rounded-full bg-transparent_ bg-danger active:bg-danger/20",
+            "flex-1_ rounded-full bg-transparent_ bg-destructive active:bg-destructive/20",
           textClassName: "text-white",
         };
       case "success":
         return {
           className:
-            "flex-1 rounded-full bg-transparent_ bg-success active:bg-success/20",
+            "flex-1_ rounded-full bg-transparent_ bg-success active:bg-success/20",
           textClassName: "text-white",
         };
       case "secondary":
         return {
           className:
-            "flex-1 rounded-full bg-transparent_bg-dark-soft/20 active:bg-dark-soft/20",
-          textClassName: "text-dark-soft",
+            "flex-1_ rounded-full bg-transparent_bg-foreground-primary/20 active:bg-foreground-primary/20",
+          textClassName: "text-foreground-primary",
         };
       case "primary":
       default:
         return {
           className:
-            "flex-1 rounded-full bg-transparent_ bg-theme active:bg-theme/20",
-          textClassName: "text-white",
+            "flex-1_ rounded-full bg-transparent_bg-primary active:bg-primary/20",
+          textClassName: "text-primary",
         };
     }
   };
@@ -98,7 +102,9 @@ export default function UniversalModal({
     //   enableBackdropDismiss={type !== "loading" || enableBackdropDismiss}
     //   enableHaptics={type !== "loading"}
     //   {...props}>
-    <CustomModalWrapper>
+    <CustomModalWrapper className={`p-2 rounded-3xl ${className}`} contentClassName={contentClassName}>
+
+      {header}
       {icon && (
         <View
           className={cn(
@@ -111,19 +117,19 @@ export default function UniversalModal({
 
       {title != null &&
         (typeof title === "string" || typeof title === "number" ? (
-          <Text className="text-lg font-semibold text-dark mb-2">{title}</Text>
+          <Text className="text-xl font-semibold text-foreground mb-2">{title}</Text>
         ) : (
           <View className="w-full mb-2">{title}</View>
         ))}
       {message != null &&
         (typeof message === "string" || typeof message === "number" ? (
-          <Text className="text-dark-soft text-base leading-5">{message}</Text>
+          <Text className="text-foreground-primary text-base leading-5">{message}</Text>
         ) : (
           <View className="w-full mb-2">{message}</View>
         ))}
 
       {!!actions.length && (
-        <View className="flex-row justify-between gap-2 flex-wrap mt-4">
+        <View className="flex-row justify-end gap-2 flex-wrap mt-6">
           {actions.map((action, index) => {
             const variantStyles = getActionVariantStyles(action.variant);
             return (
@@ -131,7 +137,8 @@ export default function UniversalModal({
                 key={index}
                 className={cn(
                   "max-w-full flex-auto",
-                  action.className || variantStyles.className
+                  action.className || variantStyles.className,
+                  "bg-card"
                 )}
                 textClassName={cn(
                   "text-base",

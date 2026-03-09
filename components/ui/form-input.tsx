@@ -19,11 +19,11 @@ export interface FormInputProps<
   placeholder?: string;
   disabled?: boolean;
   keyboardType?:
-    | "default"
-    | "email-address"
-    | "numeric"
-    | "phone-pad"
-    | "decimal-pad";
+  | "default"
+  | "email-address"
+  | "numeric"
+  | "phone-pad"
+  | "decimal-pad";
   multiline?: boolean;
   numberOfLines?: number;
   leftIcon?: keyof typeof Feather.glyphMap;
@@ -62,7 +62,7 @@ export function FormInput<
   return (
     <View className={cn("", className)}>
       {label && (
-        <Text className="text-md font-medium text-dark mb-2">{label}</Text>
+        <Text className="text-md_ font-semibold text-foreground mb-2">{label}</Text>
       )}
       <Controller
         control={control}
@@ -77,7 +77,7 @@ export function FormInput<
             <View className="relative">
               {leftIcon && (
                 <View className="absolute left-4 top-1/2 -translate-y-1/2 z-10">
-                  <Feather name={leftIcon} size={20} color={colors.darkSoft} />
+                  <Feather name={leftIcon} size={20} color={colors.foregroundPrimary} />
                 </View>
               )}
 
@@ -86,7 +86,7 @@ export function FormInput<
                 onChangeText={onChange}
                 onBlur={onBlur}
                 placeholder={placeholder}
-                placeholderTextColor={colors.muted}
+                placeholderTextColor={colors.foregroundMuted}
                 editable={!disabled}
                 keyboardType={keyboardType}
                 multiline={multiline}
@@ -94,12 +94,12 @@ export function FormInput<
                 secureTextEntry={secureTextEntry}
                 autoCapitalize={autoCapitalize}
                 className={cn(
-                  "border-2 rounded-lg text-dark text-base bg-light",
-                  "focus:border-dark",
+                  "border-2 rounded-2xl text-foreground text-base bg-background",
+                  "focus:border-foreground-muted/50",
                   leftIcon ? "pl-12" : "pl-4",
                   rightIcon ? "pr-12" : "pr-4",
-                  multiline ? "py-3" : "py-3",
-                  error ? "border-red-500" : "border-dark/40",
+                  multiline ? "py-4" : "py-4",
+                  error ? "border-destructive" : "border-border",
                   disabled && "opacity-50",
                   inputClassName
                 )}
@@ -110,12 +110,14 @@ export function FormInput<
                   onPress={onRightIconPress}
                   className="absolute right-4 top-1/2 -translate-y-1/2 z-10"
                   hitSlop={8}>
-                  <Feather name={rightIcon} size={20} color={colors.darkSoft} />
+                  <Feather name={rightIcon} size={20} color={colors.foregroundPrimary} />
                 </Pressable>
               )}
             </View>
             {error && (
-              <Text className="text-sm text-red-500 mt-1">{error.message}</Text>
+              <Text className="text-sm text-destructive mt-1" selectable>
+                {error.message}
+              </Text>
             )}
           </View>
         )}
@@ -135,11 +137,11 @@ export interface FormInputSimpleProps extends TextInputProps {
   placeholder?: string;
   disabled?: boolean;
   keyboardType?:
-    | "default"
-    | "email-address"
-    | "numeric"
-    | "phone-pad"
-    | "decimal-pad";
+  | "default"
+  | "email-address"
+  | "numeric"
+  | "phone-pad"
+  | "decimal-pad";
   multiline?: boolean;
   numberOfLines?: number;
   leftIcon?: keyof typeof Feather.glyphMap;
@@ -177,13 +179,13 @@ export function FormInputSimple({
   return (
     <View className={cn("", className)}>
       {label && (
-        <Text className="text-md font-medium text-dark mb-2">{label}</Text>
+        <Text className="text-md_ font-semibold text-foreground mb-2">{label}</Text>
       )}
       <View>
         <View className="relative">
           {leftIcon && (
             <View className="absolute left-4 top-1/2 -translate-y-1/2 z-10">
-              <Feather name={leftIcon} size={20} color={colors.darkSoft} />
+              <Feather name={leftIcon} size={20} color={colors.foregroundPrimary} />
             </View>
           )}
 
@@ -192,7 +194,7 @@ export function FormInputSimple({
             onChangeText={onChangeText}
             onBlur={onBlur}
             placeholder={placeholder}
-            placeholderTextColor={colors.muted}
+            placeholderTextColor={colors.foregroundMuted}
             editable={!disabled}
             keyboardType={keyboardType}
             multiline={multiline}
@@ -200,12 +202,11 @@ export function FormInputSimple({
             secureTextEntry={secureTextEntry}
             autoCapitalize={autoCapitalize}
             className={cn(
-              "border-2 rounded-lg text-dark text-base bg-light",
-              "focus:border-dark",
+              "border-2 border-border rounded-2xl text-foreground text-base_ bg-background",
+              "focus:border-foreground-muted/50",
               leftIcon ? "pl-12" : "pl-4",
               rightIcon ? "pr-12" : "pr-4",
-              multiline ? "py-3" : "py-3",
-              errorText ? "border-red-500" : "border-dark/40",
+              multiline ? "py-4" : "py-4",
               disabled && "opacity-50",
               inputClassName
             )}
@@ -217,12 +218,14 @@ export function FormInputSimple({
               onPress={onRightIconPress}
               className="absolute right-4 top-1/2 -translate-y-1/2 z-10"
               hitSlop={8}>
-              <Feather name={rightIcon} size={20} color={colors.darkSoft} />
+              <Feather name={rightIcon} size={20} color={colors.foregroundPrimary} />
             </Pressable>
           )}
         </View>
         {errorText && (
-          <Text className="text-sm text-red-500 mt-1">{errorText}</Text>
+          <Text className="text-sm text-destructive mt-1" selectable>
+            {errorText}
+          </Text>
         )}
       </View>
     </View>

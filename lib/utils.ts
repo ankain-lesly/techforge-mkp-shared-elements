@@ -8,8 +8,10 @@ import {
   isYesterday,
 } from "date-fns";
 import { twMerge } from "tailwind-merge";
-import { useResolveClassNames } from "uniwind";
-import { Category, Vendor } from "../types/schema";
+import { ThemeColorsMap } from "../constants/colors";
+import { useThemeColor } from "../hooks/useThemeColor";
+import { Address, Category, Vendor } from "../types/schema";
+import { getBoxShadowStyle } from "./styles.util";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -35,8 +37,24 @@ export const a_thousandth = (value: number | string, toFixed?: boolean) => {
   }
 };
 
-export const formatDate = (date: string | Date) => {
+export interface FormatDateOptions {
+  time?: boolean;
+}
+
+/**
+ * Format a date
+ * @param date
+ * @param options
+ * @returns
+ */
+export const formatDate = (
+  date: string | Date,
+  options: FormatDateOptions = {
+    time: true,
+  },
+) => {
   try {
+    if (!date) return "";
     const parsedDate = typeof date === "string" ? new Date(date) : date;
 
     if (isNaN(parsedDate.getTime())) throw new Error("Invalid date");
@@ -69,26 +87,71 @@ export const formatDate = (date: string | Date) => {
     }
 
     // 5️⃣ OLDER — Clean and concise
-    return format(parsedDate, "MMM dd, hh:mm a"); // “Jan 12, 04:10 PM”
+    return format(
+      parsedDate,
+      options?.time ? "MMM dd, hh:mm a" : "MMM dd, yyyy",
+    ); // “Jan 12, 04:10 PM”
   } catch (err) {
     console.error("Error formatting date:", err);
     return "";
   }
 };
 
-// Get time ago
-export const getTimeAgo = (date: string) => {
-  const timestamp = new Date(date);
-  const now = new Date();
-  const diff = now.getTime() - timestamp.getTime();
-  const minutes = Math.floor(diff / (1000 * 60));
-  const hours = Math.floor(diff / (1000 * 60 * 60));
-  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+/**
+ * Formats time to 12-hour format with AM/PM (e.g., "10:30 AM")
+ * @param date
+ * @returns
+ */
+export const formatTime = (date: string | Date) => {
+  try {
+    const parsedDate = typeof date === "string" ? new Date(date) : date;
 
-  if (minutes < 60) return `${minutes}m ago`;
-  if (hours < 24) return `${hours}h ago`;
-  return `${days}d ago`;
+    if (isNaN(parsedDate.getTime())) throw new Error("Invalid date");
+
+    // 5️⃣ OLDER — Clean and concise
+    return parsedDate.toLocaleTimeString("en-US", {
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true,
+    });
+  } catch (err) {
+    console.error("Error formatting date:", err);
+    return "";
+  }
 };
+/** Format relative time ago
+ * @param dateString - The date string to format
+ * @returns The formatted time string (e.g. "10:30 AM")
+ */
+export function getTimeAgo(dateString: string): string {
+  const date = new Date(dateString);
+  if (Number.isNaN(date.getTime()) || Number.isNaN(date.valueOf())) return "";
+  const now = new Date();
+  const diffMs = now.getTime() - date.getTime();
+  const diffMins = Math.floor(diffMs / 60000);
+  const diffHours = Math.floor(diffMins / 60);
+  const diffDays = Math.floor(diffHours / 24);
+
+  if (diffMins < 1) return "Just now";
+  if (diffMins < 60) return `${diffMins}m ago`;
+  if (diffHours < 24) return `${diffHours}h ago`;
+  if (diffDays < 7) return `${diffDays}d ago`;
+
+  // return date.toLocaleDateString("en-US", {
+  //   month: "short",
+  //   day: "numeric",
+  // });
+
+  return formatDate(date);
+}
+
+/** Format delivery date for UI
+ * @param iso - The ISO string to format
+ * @returns The formatted date string (e.g. "Feb 26, 2026")
+ */
+export function formatDeliveryDate(iso: string): string {
+  return formatDate(iso, { time: false });
+}
 
 /**
  * Calculate percentage split (commission or addition)
@@ -100,7 +163,7 @@ export const getTimeAgo = (date: string) => {
 export function calculatePercentageSplit(
   baseAmount: number,
   percentage: number,
-  type: "commission" | "addition" = "commission"
+  type: "commission" | "addition" = "commission",
 ): {
   commission: number;
   balance: number;
@@ -138,7 +201,7 @@ export function log(...data: unknown[]) {
             d,
             (key, value) =>
               value === "[Circular Reference]" ? "[Circular]" : value,
-            2
+            2,
           );
         } catch (e: any) {
           return `[Error stringifying: ${e.message}]`;
@@ -179,13 +242,9 @@ export function calculateGeoCenter(points: any[]): any {
 }
 
 export const useBottomSheetStyles = () => {
-  const resolve = useResolveClassNames("bg-light border-muted text-dark");
+  const { colors } = useThemeColor();
 
-  return getBottomSheetStyles({
-    light: resolve.backgroundColor as any,
-    dark: resolve.color as any,
-    muted: resolve.borderColor as any,
-  });
+  return getBottomSheetStyles(colors);
 };
 
 /**
@@ -201,30 +260,16 @@ export const useBottomSheetStyles = () => {
  * handleIndicatorStyle: import('react-native').ViewStyle,
  * }} The style objects for the bottom sheet.
  */
-export const getBottomSheetStyles = (colors: {
-  light: string;
-  dark: string;
-  muted: string;
-}) => {
+export const getBottomSheetStyles = (colors: ThemeColorsMap) => {
   // const colors = themeColors[theme];
 
   return {
     backgroundStyle: {
-      backgroundColor: colors.light,
-      // Add a subtle shadow for a sense of elevation.
-      // The shadow properties are for iOS.
-      shadowColor: colors.dark,
-      shadowOffset: { width: 0, height: -2 },
-      shadowOpacity: 0.1,
-      shadowRadius: 5,
-      // The elevation property is for Android.
-      elevation: 5,
-      // You can also add a border at the top if you like.
-      // borderTopWidth: 1,
-      // borderTopColor: colors.muted,
+      backgroundColor: colors.background,
+      ...getBoxShadowStyle(5),
     },
     handleStyle: {
-      backgroundColor: colors.light,
+      backgroundColor: colors.background,
       borderTopLeftRadius: 10,
       borderTopRightRadius: 10,
       // You can add padding to the handle area if needed.
@@ -232,7 +277,7 @@ export const getBottomSheetStyles = (colors: {
       paddingBottom: 10,
     },
     handleIndicatorStyle: {
-      backgroundColor: colors.muted,
+      backgroundColor: colors.foregroundMuted,
       // Customize the size of the handle indicator.
       // width: 40,
       // height: 5,
@@ -259,6 +304,13 @@ export function toQueryParams(params: object) {
     // If the value is an array, append each item
     if (Array.isArray(value)) {
       value.forEach((item) => queryParams.append(key, item));
+    } else if (typeof value === "object") {
+      for (const operator in value) {
+        queryParams.append(
+          `${key}[${operator}]`,
+          String(value[operator as keyof typeof value]),
+        );
+      }
     } else {
       // Otherwise, append the key-value pair
       queryParams.append(key, value.toString());
@@ -321,7 +373,7 @@ export function isVendorOpen(vendor: Vendor): boolean {
 
   // Get today's schedule
   const todayHours = vendor?.settings?.businessHours?.find(
-    (d) => d.day === today
+    (d) => d.day === today,
   );
 
   if (!todayHours) {
@@ -354,7 +406,7 @@ export function estimateTravelTimeLabel(
   lon1: number,
   lat2: number,
   lon2: number,
-  avgSpeedKmh: number = 40
+  avgSpeedKmh: number = 40,
 ): string {
   const toRad = (deg: number) => (deg * Math.PI) / 180;
 
@@ -384,7 +436,7 @@ type TravelMode = "walk" | "bike" | "car";
 
 export function estimateTravelTime(
   distanceInKm: number,
-  mode: TravelMode = "walk"
+  mode: TravelMode = "walk",
 ): string {
   const speeds: Record<TravelMode, number> = {
     walk: 5,
@@ -425,3 +477,135 @@ export const getSecureURI = (url?: string) => {
 
   return url;
 };
+
+/**
+ * React Native file descriptor — use this shape when appending "files" to FormData on mobile.
+ * FormData.append(key, { uri, name, type }) is required; File/Blob are not available in RN.
+ */
+export interface RNFileDescriptor {
+  uri: string;
+  name?: string;
+  type?: string;
+}
+
+function isRNFileDescriptor(value: unknown): value is RNFileDescriptor {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "uri" in value &&
+    typeof (value as RNFileDescriptor).uri === "string"
+  );
+}
+
+/**
+ * Build FormData from a plain object. Mobile-friendly: accepts RN file descriptors
+ * { uri, name?, type? } and arrays of them (no File/FileList). Use for multipart uploads.
+ */
+export function convertObjectToFormData(
+  data: Record<string, any>,
+  options?: { maxFiles?: number },
+): FormData {
+  const formData = new FormData();
+  const maxFiles = options?.maxFiles ?? 3;
+
+  for (const key in data) {
+    if (!Object.prototype.hasOwnProperty.call(data, key)) continue;
+    const value = data[key];
+
+    if (value == null) continue;
+
+    if (Array.isArray(value)) {
+      const limit = key.toLowerCase().includes("image")
+        ? maxFiles
+        : value.length;
+      for (let i = 0; i < Math.min(value.length, limit); i++) {
+        const item = value[i];
+        if (isRNFileDescriptor(item)) {
+          formData.append(key, {
+            uri: item.uri,
+            name: item.name ?? `file_${i}.jpg`,
+            type: item.type ?? "image/jpeg",
+          } as unknown as File);
+        } else if (item != null) {
+          formData.append(key, String(item));
+        }
+      }
+    } else if (isRNFileDescriptor(value)) {
+      formData.append(key, {
+        uri: value.uri,
+        name: value.name ?? "file.jpg",
+        type: value.type ?? "image/jpeg",
+      } as unknown as File);
+    } else if (typeof value === "object") {
+      formData.append(key, JSON.stringify(value));
+    } else if (typeof value === "boolean") {
+      formData.append(key, value ? "true" : "false");
+    } else {
+      formData.append(key, String(value));
+    }
+  }
+
+  return formData;
+}
+
+/**
+ * Pads a number with a 0 if it is less than 10.
+ * @param value - The number to pad.
+ * @returns The padded number.
+ */
+export const pad0 = (value: number) => (value > 9 ? `${value}` : `0${value}`);
+
+// Format Full Address
+export function formatFullAddress(address?: Partial<Address>): string {
+  if (!address) return "No address found";
+
+  const parts = [
+    address.town,
+    address.street,
+    address.city,
+    address.state,
+    address.country,
+    address.postalCode,
+  ];
+
+  // Filter out empty/undefined parts and join with commas
+  return parts.filter(Boolean).join(", ");
+}
+
+/**
+ * Deeply compares two objects for equality.
+ * @param a - The first object to compare.
+ * @param b - The second object to compare.
+ * @returns True if the objects are equal, false otherwise.
+ */
+export function isEqual(a: any, b: any): boolean {
+  // Same reference or primitive equality
+  if (a === b) return true;
+
+  // If either is null or not an object → not equal
+  if (
+    a === null ||
+    b === null ||
+    typeof a !== "object" ||
+    typeof b !== "object"
+  ) {
+    return false;
+  }
+
+  // Handle arrays
+  if (Array.isArray(a) !== Array.isArray(b)) return false;
+
+  // Compare object keys
+  const keysA = Object.keys(a);
+  const keysB = Object.keys(b);
+
+  if (keysA.length !== keysB.length) return false;
+
+  for (const key of keysA) {
+    if (!keysB.includes(key)) return false;
+
+    if (!isEqual(a[key], b[key])) return false;
+  }
+
+  return true;
+}

@@ -1,6 +1,7 @@
-import { apiClient } from "@/@package/shared/lib/api/utils/axios-instance";
+import { apiClient } from "./axios-instance";
 import { API_REQUEST_METHOD, ApiResponse, PaginatedResponse } from "@/@package/shared/types";
 import { AxiosRequestConfig, type AxiosResponse } from "axios";
+import { log } from "../../utils";
 
 // CODE: token
 export let fetchToken: string;
@@ -76,14 +77,18 @@ export const makeUploadRequest = async <T>(
   data: FormData,
   onUploadProgress?: (progressEvent: any) => void
 ): Promise<T> => {
-  const response: AxiosResponse<T> = await apiClient.request({
+  const response: AxiosResponse<ApiResponse<T>> = await apiClient.request({
     method,
     url,
     data,
     headers: {
       "Content-Type": "multipart/form-data",
+      Authorization: `Bearer ${fetchToken}`,
     },
     onUploadProgress,
   });
-  return response.data;
+  return response.data.data;
 };
+
+// https://techforge-mkp-backend.vercel.app/api/v1/files/upload
+// https://techforge-mkp-backend.vercel.app/api/v1/healthz

@@ -1,5 +1,5 @@
 import { useThemeColor } from "@/@package/shared/hooks/useThemeColor";
-import { shadowElevationStyles } from "@/@package/shared/lib/styles.util";
+import { getBoxShadowStyle } from "@/@package/shared/lib/styles.util";
 import { Feather } from "@expo/vector-icons";
 import { Text, TouchableOpacity, View } from "react-native";
 import { CustomModalWrapper } from "../ui/custom-modal";
@@ -48,7 +48,7 @@ const ThemeModal = ({ onClose }: LeeModalProps) => {
   ];
 
   const handleThemeSelect = (themeId: ThemeOption['id']) => {
-    setTheme(themeId as any);
+    setTheme(themeId);
     onClose?.();
   };
 
@@ -62,30 +62,30 @@ const ThemeModal = ({ onClose }: LeeModalProps) => {
           // shadowElevationStyles[isSelected ? 2 : 1],
           {
             borderWidth: 2,
-            borderColor: isSelected ? colors.dark : colors.lightSoft,
+            borderColor: isSelected ? colors.foreground : colors.backgroundPrimary,
           }
         ]}
-        className={`rounded-2xl p-4 mb-3 gap-x-4 ${isSelected ? "bg-dark" : "bg-light"
+        className={`rounded-2xl p-4 mb-3 gap-x-4 ${isSelected ? "bg-foreground" : "bg-background"
           }`}>
         <View className="flex-row items-center gap-x-4">
           <Feather
             name={option.icon}
             size={20}
-            color={isSelected ? colors.theme : colors.dark}
+            color={isSelected ? colors.primary : colors.foreground}
           />
 
           <View className="flex-1">
             <View className="flex-row items-center justify-between">
-              <Text className={`text-lg font-semibold ${isSelected ? "text-light" : "text-dark"}`}>
+              <Text className={`text-lg font-semibold ${isSelected ? "text-background" : "text-foreground"}`}>
                 {option.title}
               </Text>
               {isSelected && (
-                <View className="w-6 h-6 bg-theme rounded-full items-center justify-center">
+                <View className="w-6 h-6 bg-primary rounded-full items-center justify-center">
                   <Feather name="check" size={16} color="white" />
                 </View>
               )}
             </View>
-            <Text className={`text-sm mt-1 ${isSelected ? "text-light" : "text-muted"}`}>
+            <Text className={`text-sm mt-1 ${isSelected ? "text-background" : "text-foreground-muted"}`}>
               {option.subtitle}
             </Text>
           </View>
@@ -100,8 +100,8 @@ const ThemeModal = ({ onClose }: LeeModalProps) => {
       {/* Header */}
       <View className="flex-row items-center mb-6">
         <View className="flex-1">
-          <Text className="text-xl font-bold text-dark">Choose Theme</Text>
-          <Text className="text-sm text-muted mt-1">
+          <Text className="text-xl font-bold text-foreground">Choose Theme</Text>
+          <Text className="text-sm text-foreground-muted mt-1">
             Select your preferred app appearance
           </Text>
         </View>
@@ -116,21 +116,21 @@ const ThemeModal = ({ onClose }: LeeModalProps) => {
 
       {/* Quick Toggle */}
       <View
-        style={shadowElevationStyles[1]}
-        className="bg-light-soft rounded-xl p-4">
+        style={getBoxShadowStyle(1)}
+        className="bg-background-primary rounded-xl p-4">
         <View className="flex-row items-center justify-between">
           <View className="flex-1">
-            <Text className="text-base font-medium text-dark">
+            <Text className="text-base font-medium text-foreground">
               Quick Toggle
             </Text>
-            <Text className="text-sm text-muted mt-1">
+            <Text className="text-sm text-foreground-muted mt-1">
               Switch between light and dark
             </Text>
           </View>
           <TouchableOpacity
             onPress={toggleTheme}
-            style={shadowElevationStyles[1]}
-            className="bg-theme rounded-full p-3">
+            style={getBoxShadowStyle(1)}
+            className="bg-primary rounded-full p-3">
             <Feather
               name={theme === "dark" ? "sun" : "moon"}
               size={20}

@@ -1,5 +1,5 @@
 import { useThemeColor } from "@/@package/shared/hooks/useThemeColor";
-import { shadowElevationStyles } from "@/@package/shared/lib/styles.util";
+import { getBoxShadowStyle } from "@/@package/shared/lib/styles.util";
 import { cn } from "@/@package/shared/lib/utils";
 import { AntDesign, Ionicons } from "@expo/vector-icons";
 import { DrawerActions } from "@react-navigation/native";
@@ -42,7 +42,7 @@ interface HeaderProps extends ViewProps {
 
   /**
    * Background color (Tailwind color class)
-   * @default "bg-light"
+   * @default "bg-background"
    */
   backgroundColor?: string;
 
@@ -68,6 +68,7 @@ interface HeaderProps extends ViewProps {
    * Elevation level (shadow) for the header
    * @default 0
    */
+  /** Shadow depth (uses boxShadow per building-native-ui). @default 1 */
   elevation?: 0 | 1 | 2 | 3 | 4 | 5;
 }
 
@@ -100,12 +101,12 @@ export const CustomHeader: React.FC<HeaderProps> = ({
     if (onBack) {
       onBack();
     } else if (backHref) {
-      router.push(backHref as any);
+      router.push(backHref);
     } else {
       if (router.canGoBack()) {
         router.back();
       } else {
-        router.push("/home");
+        router.push("/");
       }
     }
   };
@@ -116,16 +117,10 @@ export const CustomHeader: React.FC<HeaderProps> = ({
     <View
       {...props}
       accessibilityRole="header"
-      style={[
-        {
-          width: "100%",
-          ...shadowElevationStyles[elevation],
-        },
-        props.style,
-      ]}
+      style={[{ width: "100%" }, getBoxShadowStyle(elevation), props.style]}
       className={cn(
-        "bg-light",
-        showBorder && `border-b border-light-soft`,
+        "bg-card",
+        showBorder && `border-b border-background-primary`,
         sticky && "sticky top-0 z-50",
         className
       )}>
@@ -143,11 +138,11 @@ export const CustomHeader: React.FC<HeaderProps> = ({
         <HeaderContainer noBackground className="px-0 py-0">
           <TouchableOpacity
             onPress={handleOnlineToggle}
-            className={`flex-1 p-2 items-center ${"bg-danger-soft"
+            className={`flex-1 p-2 items-center ${"bg-destructive-primary"
               }`}>
             <View className="flex-row items-center mb-2">
               <View
-                className={`w-3 h-3 rounded-full mr-2 bg-theme`}
+                className={`w-3 h-3 rounded-full mr-2 bg-primary`}
               />
               <Text
                 className={`font-semibold text-lg
@@ -173,8 +168,11 @@ export const CustomHeader: React.FC<HeaderProps> = ({
         {(isBack || contentLeft) && (
           <View className="flex-row items-center _min-w-[20%]">
             {isBack && (
-              <TouchableOpacity onPress={handleBack} className="p-2 -mx-2_">
-                <Ionicons name="arrow-back" size={20} color={colors.dark} />
+              <TouchableOpacity
+                onPress={handleBack}
+                className="p-2 -mx-2_ min-h-11 min-w-11 items-center justify-center"
+                accessibilityLabel="Go back">
+                <Ionicons name="arrow-back" size={20} color={colors.foreground} />
               </TouchableOpacity>
             )}
             {contentLeft && contentLeft}
@@ -187,14 +185,14 @@ export const CustomHeader: React.FC<HeaderProps> = ({
             className={`flex-1 justify-center ${centerTitle ? "items-center" : ""}`}>
             {title && (
               <Text
-                className={`text-dark-soft ${subtitle ? "mb-[-4px]" : ""}`}
+                className={`text-foreground-primary ${subtitle ? "mb-[-4px]" : ""}`}
                 style={{ fontSize: 20 }}
                 numberOfLines={1}>
                 {title}
               </Text>
             )}
             {subtitle && (
-              <Text className="text-base text-muted" numberOfLines={1}>
+              <Text className="text-base text-foreground-muted" numberOfLines={1}>
                 {subtitle}
               </Text>
             )}
@@ -210,11 +208,11 @@ export const CustomHeader: React.FC<HeaderProps> = ({
         <HeaderContainer noBackground className="px-6">
           <View className={`flex-1 `}>
             {title && (
-              <Text className={`text-4xl font-normal text-dark-soft`}>
+              <Text className={`text-4xl font-normal text-foreground-primary`}>
                 {title}
               </Text>
             )}
-            {subtitle && <Text className="text-lg text-muted">{subtitle}</Text>}
+            {subtitle && <Text className="text-lg text-foreground-muted">{subtitle}</Text>}
           </View>
         </HeaderContainer>
       )}
@@ -228,6 +226,7 @@ export const CustomHeader: React.FC<HeaderProps> = ({
 interface DrawerButtonProps {
   children?: React.ReactNode;
   showIcon?: boolean;
+  className?: string;
 }
 
 /**
@@ -236,6 +235,7 @@ interface DrawerButtonProps {
 export const DrawerButton = ({
   children,
   showIcon = true,
+  className,
 }: DrawerButtonProps) => {
   const navigation = useNavigation();
   const openDrawer = () => {
@@ -247,14 +247,12 @@ export const DrawerButton = ({
   return (
     <TouchableOpacity
       onPress={openDrawer}
-      className="flex-row gap-x-2 items-center">
-      {/* {showIcon && <MaterialIcons name="menu" size={24} color={colors.dark} />} */}
+      className={cn("flex-row gap-x-2 items-center", className)}>
+      {/* {showIcon && <MaterialIcons name="menu" size={24} color={colors.foreground} />} */}
       {/* {showIcon && <Avatar uri={user?.avatarUrl} />} */}
       {showIcon && (
-        <View className="w-12 h-12 -mx-2__ gap-y-1 bg-light-soft_ rounded-full items-center justify-center relative">
-          {/* <Ionicons name="grid-outline" size={20} color={colors.dark} /> */}
-
-          <AntDesign name="menu" size={20} color={colors.dark} />
+        <View className="min-h-11 min-w-11 -mx-2__ gap-y-1 bg-background-soft_ rounded-full items-center justify-center relative">
+          <AntDesign name="menu" size={20} color={colors.foreground} />
         </View>
       )}
       {typeof children === "string" || typeof children === "number" ? (

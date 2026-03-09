@@ -38,8 +38,8 @@ export default function ErrorModal({
         footer={
           <CustomModalFooter className={`flex flex-row justify-between gap-6`}>
             <Button
-              className={`flex-1 rounded-full bg-light-soft active:bg-muted/20`}
-              textClassName="text-dark"
+              className={`flex-1 rounded-full bg-background-primary active:bg-foreground-muted/20`}
+              textClassName="text-foreground"
               size="md"
               onPress={onClose}
               text="Cancel"
@@ -47,7 +47,7 @@ export default function ErrorModal({
 
             {onRetry && (
               <Button
-                className={`flex-1 rounded-full bg-danger active:bg-theme/20`}
+                className={`flex-1 rounded-full bg-destructive active:bg-primary/20`}
                 textClassName="text-white"
                 size="md"
                 onPress={onRetry}
@@ -59,14 +59,14 @@ export default function ErrorModal({
         <View className="">
           {/* Error Icon */}
           <View className="items-center mb-2">
-            <View className="w-20 h-20 rounded-full bg-danger/20 items-center justify-center">
+            <View className="w-20 h-20 rounded-full bg-destructive/20 items-center justify-center">
               <Feather name="alert-triangle" size={40} color="#EF4444" />
             </View>
           </View>
 
           {/* Title */}
           {title && (
-            <Text className="text-xl font-bold text-dark-soft text-center mb-2">
+            <Text className="text-xl font-bold text-foreground-primary text-center mb-2">
               {title}
             </Text>
           )}
@@ -75,7 +75,7 @@ export default function ErrorModal({
           <Text
             // animation="fadeInUp"
             // delay={500}
-            className={`text-dark-soft text-center ${!title ? "text-base_" : "text-_"}`}>
+            className={`text-foreground-primary text-center ${!title ? "text-base_" : "text-_"}`}>
             {message}
           </Text>
         </View>

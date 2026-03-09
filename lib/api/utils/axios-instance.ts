@@ -94,7 +94,12 @@ apiClient.interceptors.response.use(
 
     return response;
   },
-  async (error: AxiosError) => {
+  async (err: AxiosError<any>) => {
+    const error = {
+      ...err,
+      _message: err.message,
+      message: err.response?.data?.message || err.message,
+    }
     const originalRequest = error.config as any;
 
     if (SHOULD_LOG) {

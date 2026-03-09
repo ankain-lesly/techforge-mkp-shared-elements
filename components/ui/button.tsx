@@ -1,15 +1,16 @@
 import { cn } from "@/@package/shared/lib/utils";
 import { Feather } from "@expo/vector-icons";
+import * as Haptics from "expo-haptics";
 import React from "react";
-import { ActivityIndicator, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Platform, Text, TouchableOpacity } from "react-native";
 import { useThemeColor } from "../../hooks/useThemeColor";
 
 // Define the props interface for the Button component
 type ButtonSizes = "xs" | "sm" | "md" | "lg";
-type ButtonVariants = "primary" | "secondary" | "danger" | "outline" | "ghost";
+export type ButtonVariants = "theme" | "primary" | "secondary" | "destructive" | "outline" | "ghost";
 
 type IconType = keyof typeof Feather.glyphMap;
-interface ButtonProps {
+export interface ButtonProps {
   onPress?: (e: any) => void;
   text?: string;
   children?: React.ReactElement;
@@ -18,6 +19,8 @@ interface ButtonProps {
   isLoading?: boolean;
   disabled?: boolean;
   disableLoadingActivity?: boolean;
+  /** Haptic feedback on press (expo-haptics). Default true. No-op on web. */
+  enableHaptics?: boolean;
   className?: string;
   textClassName?: string;
   leftIcon?: React.ReactElement | IconType;
@@ -33,40 +36,50 @@ const Button: React.FC<ButtonProps> = ({
   isLoading = false,
   disabled = false,
   disableLoadingActivity = false,
+  enableHaptics = true,
   className = "",
   textClassName = "",
   leftIcon,
   rightIcon,
 }) => {
-  // Base styles for the button
   const { colors } = useThemeColor();
+
+  const handlePress = (e: any) => {
+    if (enableHaptics && Platform.OS !== "web") {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
+    onPress?.(e);
+  };
   const baseButtonStyles =
-    "items-center flex-row rounded-2xl px-8 gap-x-2 items-center justify-center _active:bg-dark-deep/20";
+    "items-center flex-row rounded-2xl px-8 gap-x-2 items-center justify-center _active:bg-foreground-secondary/20";
   const baseTextStyles = "font-semibold";
 
   // Variant-specific styles
   const variantStyles: Record<ButtonVariants, string> = {
-    primary: "bg-dark",
-    secondary: "bg-light-soft",
-    danger: "bg-danger",
-    outline: "border border-dark/60 bg-transparent",
-    ghost: "bg-transparent",
+    theme: disabled ? "bg-primary/60" : "bg-primary",
+    primary: disabled ? "bg-foreground/60" : "bg-foreground",
+    secondary: disabled ? "bg-background-primary/60" : "bg-background-primary",
+    destructive: disabled ? "bg-destructive/60" : "bg-destructive",
+    ghost: disabled ? "bg-transparent/60" : "bg-transparent",
+    outline: `border-2 border-border bg-transparent ${disabled && "opacity-50"}`,
   };
   // Variant-specific styles
   const iconColors: Record<ButtonVariants, string> = {
-    primary: colors.light,
-    secondary: colors.lightSoft,
-    danger: "#ffffff",
-    outline: colors.darkSoft,
-    ghost: colors.dark,
+    theme: "#ffffff",
+    primary: colors.background,
+    secondary: colors.foregroundPrimary,
+    destructive: "#ffffff",
+    outline: colors.foregroundMuted,
+    ghost: colors.foregroundMuted,
   };
 
   const variantTextColors: Record<ButtonVariants, string> = {
-    primary: "text-light",
-    secondary: "text-dark",
-    danger: "text-dark",
-    outline: "text-dark",
-    ghost: "text-dark",
+    theme: "text-white",
+    primary: "text-background",
+    secondary: "text-foreground",
+    destructive: "text-white",
+    outline: "text-foreground-muted",
+    ghost: "text-foreground-muted",
   };
 
   // Size-specific styles
@@ -74,7 +87,7 @@ const Button: React.FC<ButtonProps> = ({
     xs: "h-8 _py-2 px-4",
     sm: "h-10 _py-2 px-4",
     md: "h-12 _py-3 px-6",
-    lg: "h-12 _py-4 px-8",
+    lg: "h-14 _py-4 px-8",
   };
 
   const sizeTextStyles: Record<ButtonSizes, string> = {
@@ -85,15 +98,15 @@ const Button: React.FC<ButtonProps> = ({
   };
 
   // Disabled styles
-  const disabledButtonStyles = "opacity-50";
-  const disabledTextColors = "text-gray-400";
+  // const disabledButtonStyles = "opacity-80";
+  // const disabledTextColors = "";
 
   // Combine all styles
   const buttonClasses = [
     baseButtonStyles,
     variantStyles[variant],
     sizeStyles[size],
-    isLoading || disabled ? disabledButtonStyles : "",
+    // isLoading || disabled ? disabledButtonStyles : "",
     className,
   ]
     .filter(Boolean)
@@ -104,7 +117,7 @@ const Button: React.FC<ButtonProps> = ({
     baseTextStyles,
     variantTextColors[variant],
     sizeTextStyles[size],
-    isLoading || disabled ? disabledTextColors : "",
+    // isLoading || disabled ? disabledTextColors : "",
     textClassName,
   ]
     .filter(Boolean)
@@ -121,14 +134,14 @@ const Button: React.FC<ButtonProps> = ({
   };
   return (
     <TouchableOpacity
-      onPress={onPress}
+      onPress={handlePress}
       className={cn(buttonClasses)}
       disabled={isLoading || disabled}
       activeOpacity={0.7}>
       {isLoading && !disableLoadingActivity ? (
-        <View className="flex-row items-center justify-center size-8 bg-light rounded-full">
-          <ActivityIndicator color={colors.darkSoft} size="small" />
-        </View>
+        // <View className="flex-row items-center justify-center size-8 bg-background rounded-full">
+        <ActivityIndicator color={iconColors[variant]} size="small" />
+        // </View>
       ) : children ? (
         typeof children === "string" || typeof children === "number" ? (
           <Text className={cn(textClasses)} numberOfLines={1}>
@@ -140,9 +153,11 @@ const Button: React.FC<ButtonProps> = ({
       ) : (
         <>
           {leftIcon && renderIcon(leftIcon)}
-          <Text className={cn(textClasses)} numberOfLines={1}>
-            {text}
-          </Text>
+          {text && (
+            <Text className={cn(textClasses)} numberOfLines={1}>
+              {text}
+            </Text>
+          )}
           {rightIcon && renderIcon(rightIcon)}
         </>
       )}

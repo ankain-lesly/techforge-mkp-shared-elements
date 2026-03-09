@@ -7,18 +7,18 @@ import { SkeletonUI } from "./skeleton-ui";
 
 export function PageLoader({ onRetry, isError }: any) {
   return (
-    <SafeAreaView className="flex-1 py-8 px-4 bg-light gap-x-4 items-center justify-between">
+    <SafeAreaView className="flex-1 py-8 px-4 bg-background gap-x-4 items-center justify-between">
       <View className="w-full">
         {/* Header */}
         <View className="mb-4">
           <View className="flex-row justify-between items-center mmb-8">
             <TouchableOpacity
               onPress={() => router.back()}
-              className="bg-light p-3 rounded-full issue__shadow-lg">
+              className="bg-background p-3 rounded-full issue__shadow-lg">
               <Ionicons name="arrow-back" size={24} color={"#444"} />
             </TouchableOpacity>
             <TouchableOpacity
-              className="bg-light_ p-3 rounded-full issue__shadow-lg"
+              className="bg-background p-3 rounded-full issue__shadow-lg"
               onPress={() => onRetry()}>
               <Ionicons name="refresh" size={24} color={"#444"} />
             </TouchableOpacity>

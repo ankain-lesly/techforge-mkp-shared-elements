@@ -1,4 +1,4 @@
-import { shadowElevationStyles } from "@/@package/shared/lib/styles.util";
+import { getBoxShadowStyle } from "@/@package/shared/lib/styles.util";
 import { cn } from "@/@package/shared/lib/utils";
 import React from "react";
 import { View, ViewProps } from "react-native";
@@ -26,13 +26,10 @@ export default function HeaderContainer({
   const insets = useSafeAreaInsets();
   return (
     <View
-      style={[
-        shadowElevationStyles[elevation],
-        props.style,
-      ]}
+      style={[getBoxShadowStyle(elevation), props.style]}
       className={cn(
         "px-4 py-3",
-        !noBackground && "bg-light",
+        !noBackground && "bg-background",
         showBorder && `border-b border-border/50`,
         className
       )}

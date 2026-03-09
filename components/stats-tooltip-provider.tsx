@@ -13,8 +13,8 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { useResolveClassNames } from 'uniwind';
-import ThemeSwitch from "../../../components/common/theme-switch";
 import { useWebSocket } from "../providers/websocket-provider";
+import ThemeSwitch from "./common/theme-switch";
 
 // storage key for the expand state
 const STATS_EXPAND_STATE_KEY = "app:stats:isExpanded";
@@ -24,8 +24,8 @@ export default function StatsTooltipProvider() {
   const { isConnected } = useWebSocket();
 
   const [isExpanded, setIsExpanded] = useState<boolean | null>(null);
-  // const styleClrLight = useResolveClassNames("text-light")
-  const styleClrDark = useResolveClassNames("text-dark")
+  // const styleClrLight = useResolveClassNames("text-background")
+  const styleClrDark = useResolveClassNames("text-foreground")
 
   // Animation values
   const expandAnimation = useSharedValue(1);
@@ -125,7 +125,7 @@ export default function StatsTooltipProvider() {
     <View className="absolute bottom-1/4 left-0 z-50 items-center justify-center">
       {isExpanded && (
         <Animated.View
-          className={`border border-l-0 bg-light-deep border-muted/30 rounded-ee-2xl rounded-es-2xl py-3 px-0 shadow-xl elevation-8`}
+          className={`border border-l-0 bg-background-secondary border-foreground-muted/30 rounded-ee-2xl rounded-es-2xl py-3 px-0 shadow-xl elevation-8`}
           style={containerStyle}
         >
           <Animated.View
@@ -134,7 +134,7 @@ export default function StatsTooltipProvider() {
           >
             {/* App Health Status */}
             <TouchableOpacity
-              className={`w-10 h-10 rounded-full items-center justify-center ${!data ? "bg-danger" : 'bg-success'}`}
+              className={`w-10 h-10 rounded-full items-center justify-center ${!data ? "bg-destructive" : 'bg-success'}`}
               onPress={() => refetch()}
               activeOpacity={0.8}
             >
@@ -151,7 +151,7 @@ export default function StatsTooltipProvider() {
 
             {/* WebSocket Status */}
             <View
-              className={`w-10 h-10 rounded-full ${isConnected ? "bg-success" : "bg-danger"} items-center justify-center`}
+              className={`w-10 h-10 rounded-full ${isConnected ? "bg-success" : "bg-destructive"} items-center justify-center`}
             >
               <Feather
                 name={isConnected ? "wifi" : "wifi-off"}
@@ -181,7 +181,7 @@ export default function StatsTooltipProvider() {
       {!isExpanded && (
         <TouchableOpacity onPress={handleToggle} activeOpacity={0.8}>
           <Animated.View
-            className={`items-center justify-center h-15 px-2.5 py-2.5 border border-l-0 bg-light-soft border-muted/30 rounded-ee-full rounded-es-full shadow-xl elevation-8`}
+            className={`items-center justify-center h-15 px-2.5 py-2.5 border border-l-0 bg-background-primary border-foreground-muted/30 rounded-ee-full rounded-es-full shadow-xl elevation-8`}
           >
             <Feather name="more-vertical" size={20} style={styleClrDark} />
           </Animated.View>

@@ -43,7 +43,7 @@ export function FormSelect<
   return (
     <View className={cn("", className)}>
       {label && (
-        <Text className="text-md font-medium text-dark mb-2">{label}</Text>
+        <Text className="text-md font-medium text-foreground mb-2">{label}</Text>
       )}
       <Controller
         control={control}
@@ -54,8 +54,8 @@ export function FormSelect<
           <View>
             <View
               className={cn(
-                "border rounded-xl bg-light-soft",
-                error ? "border-red-500" : "border-dark/10",
+                "border rounded-xl bg-background-primary",
+                error ? "border-destructive" : "border-border",
                 disabled && "opacity-50",
               )}
             >
@@ -64,7 +64,7 @@ export function FormSelect<
                 onValueChange={onChange}
                 enabled={!disabled}
                 style={{
-                  color: colors.dark,
+                  color: colors.foreground,
                 }}
               >
                 {placeholder && (
@@ -81,7 +81,7 @@ export function FormSelect<
               </Picker>
             </View>
             {error && (
-              <Text className="text-sm text-red-500 mt-1">{error.message}</Text>
+              <Text className="text-sm text-destructive mt-1">{error.message}</Text>
             )}
           </View>
         )}

@@ -9,6 +9,7 @@ import {
 } from "react-native";
 import ToastComp from "react-native-toast-message";
 import { useThemeColor } from "../hooks/useThemeColor";
+import { getBoxShadowStyle } from "./styles.util";
 import { cn } from "./utils";
 
 // Custom Toast Component with smooth animations
@@ -68,36 +69,36 @@ const CustomToast = ({
     switch (type) {
       case "success":
         return {
-          bgClass: "bg-light-soft",
-          iconColor: colors.theme,
+          bgClass: "bg-white dark:bg-background",
+          iconColor: colors.primary,
           icon: "checkmark-circle",
-          borderClass: "border-light-deep",
+          borderClass: "border-background-secondary",
         };
       case "error":
         return {
-          bgClass: "bg-light-soft",
-          iconColor: colors.danger,
+          bgClass: "bg-white dark:bg-background",
+          iconColor: colors.destructive,
           icon: "close-circle",
-          borderClass: "border-light-deep",
+          borderClass: "border-background-secondary",
         };
       case "warning":
         return {
-          bgClass: "bg-light-soft",
-          iconColor: colors.dark,
+          bgClass: "bg-white dark:bg-background",
+          iconColor: colors.foreground,
           icon: "warning",
-          borderClass: "border-light-deep",
+          borderClass: "border-background-secondary",
         };
       case "info":
         return {
-          bgClass: "bg-light-soft",
-          iconColor: colors.dark,
+          bgClass: "bg-white dark:bg-background",
+          iconColor: colors.foreground,
           icon: "information-circle",
-          borderClass: "border-light-deep",
+          borderClass: "border-background-secondary",
         };
       default:
         return {
-          bgClass: "bg-light-soft",
-          iconColor: colors.dark,
+          bgClass: "bg-white dark:bg-background",
+          iconColor: colors.foreground,
           icon: "notifications",
           borderClass: "border-border",
         };
@@ -151,24 +152,19 @@ const CustomToast = ({
         transform: [{ translateY: slideAnim }],
         marginHorizontal: 20,
         marginBottom: 10,
-        zIndex: 100002,
+        zIndex: 100050,
       }}>
       <TouchableOpacity
         onPress={onPress}
         activeOpacity={0.9}
         className={cn(
-          "rounded-xl px-4 py-2 flex-row items-center shadow-md bg-theme",
+          "rounded-xl px-4 py-2 flex-row items-center shadow-sm bg-primary border",
           config.bgClass,
           config.borderClass
         )}
         style={{
-          shadowColor: "#000",
-          shadowOffset: { width: 0, height: 4 },
-          shadowOpacity: 0.15,
-          shadowRadius: 8,
-          elevation: 8,
-          borderWidth: 1,
-          // minHeight: 40,
+          // ...getBoxShadowStyle(5),
+          // borderWidth: 1,
         }}>
         {/* Icon */}
         <View
@@ -191,16 +187,13 @@ const CustomToast = ({
           {text1 && (
             <Text
               className={cn(
-                text2
-                  ? "font-semibold text-base mb-1"
-                  : "font-medium text-[15px]",
-                "text-dark"
+                "font-medium text-[15px] text-foreground"
               )}>
               {text1}
             </Text>
           )}
           {text2 && (
-            <Text className={cn("text-[14px] leading-[18px] text-dark-deep")}>
+            <Text className={cn("text-[14px] leading-[18px] text-foreground-secondary mt-1")}>
               {text2}
             </Text>
           )}
@@ -316,11 +309,7 @@ export const LoadingToast = ({
           padding: 16,
           flexDirection: "row",
           alignItems: "center",
-          shadowColor: "#000",
-          shadowOffset: { width: 0, height: 4 },
-          shadowOpacity: 0.15,
-          shadowRadius: 8,
-          elevation: 8,
+          ...getBoxShadowStyle(5),
           borderWidth: 1,
           borderColor: "#4f46e5",
           minHeight: 60,
@@ -384,53 +373,58 @@ export const toastConfig = {
 
 // Helper functions for easy toast usage
 export const showToast = {
-  success: (title: string, message?: string, config?: Partial<ToastConfig>) => {
+  // success: (title: string, _message?: string, config?: Partial<ToastConfig>) => {
+  success: (title: string, config?: Partial<ToastConfig>) => {
     const mergedConfig = { ...defaultToastConfigs.success, ...config };
 
     ToastComp.show({
       type: "success",
       text1: title,
-      text2: message,
+      // text2: message,
       ...mergedConfig,
     });
   },
 
-  error: (title: string, message?: string, config?: Partial<ToastConfig>) => {
+  // error: (title: string, _message?: string, config?: Partial<ToastConfig>) => {
+  error: (title: string, config?: Partial<ToastConfig>) => {
     const mergedConfig = { ...defaultToastConfigs.error, ...config };
     ToastComp.show({
       type: "error",
       text1: title,
-      text2: message,
+      // text2: message,
       ...mergedConfig,
     });
   },
 
-  warning: (title: string, message?: string, config?: Partial<ToastConfig>) => {
+  // warning: (title: string, _message?: string, config?: Partial<ToastConfig>) => {
+  warning: (title: string, config?: Partial<ToastConfig>) => {
     const mergedConfig = { ...defaultToastConfigs.warning, ...config };
     ToastComp.show({
       type: "warning",
       text1: title,
-      text2: message,
+      // text2: message,
       ...mergedConfig,
     });
   },
 
-  info: (title: string, message?: string, config?: Partial<ToastConfig>) => {
+  // info: (title: string, _message?: string, config?: Partial<ToastConfig>) => {
+  info: (title: string, config?: Partial<ToastConfig>) => {
     const mergedConfig = { ...defaultToastConfigs.info, ...config };
     ToastComp.show({
       type: "info",
       text1: title,
-      text2: message,
+      // text2: message,
       ...mergedConfig,
     });
   },
 
-  loading: (title: string, message?: string, config?: Partial<ToastConfig>) => {
+  // loading: (title: string, _message?: string, config?: Partial<ToastConfig>) => {
+  loading: (title: string, config?: Partial<ToastConfig>) => {
     const mergedConfig = { ...defaultToastConfigs.loading, ...config };
     ToastComp.show({
       type: "loading",
       text1: title,
-      text2: message,
+      // text2: message,
       ...mergedConfig,
     });
   },
@@ -451,11 +445,14 @@ export const toast = (
 ) => {
   switch (type) {
     case "success":
-      return showToast.success(message, undefined, config);
+      // return showToast.success(message, undefined, config);
+      return showToast.success(message, config);
     case "error":
-      return showToast.error(message, undefined, config);
+      // return showToast.error(message, undefined, config);
+      return showToast.error(message, config);
     case "warning":
-      return showToast.warning(message, undefined, config);
+      // return showToast.warning(message, undefined, config);
+      return showToast.warning(message, config);
     case "info":
     default:
       return showToast.info(message);

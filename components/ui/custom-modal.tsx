@@ -30,6 +30,7 @@ export function CustomModal({
   preventDismiss = false,
   enableHaptics = true,
   blurIntensity = 20,
+  blurTint,
   className = "",
   backdropClassName = "",
   customBackdrop: CustomBackdrop,
@@ -39,6 +40,7 @@ export function CustomModal({
   topInsets = true,
   bottomInsets = true,
 }: CustomModalProps) {
+  const resolvedBlurTint = blurTint ?? (Platform.OS === "ios" ? "systemMaterial" : undefined);
   const insets = useSafeAreaInsets();
 
   const opacity = useSharedValue(0);
@@ -160,17 +162,20 @@ export function CustomModal({
       }}>
       {/* Modal Backdrop */}
       <BackdropComponent
-        // style={{ zIndex: 100000 }}
         onPress={handleBackdropPress}
         className={backdropClassName}
         blurIntensity={blurIntensity}
+        blurTint={resolvedBlurTint}
       />
       {/* Modal Content */}
       {/* <View
         className={`absolute inset-0 ${getPositionClasses()} pointer-events-none z-50`}> */}
       <Animated.View
-        // onPress={handleContentPress}
-        style={[contentStyle, { zIndex: 100000 }]}
+        style={[
+          contentStyle,
+          { zIndex: 100000 },
+          Platform.OS === "ios" && { borderCurve: "continuous" as const },
+        ]}
         className={cn(`pointer-events-auto px-6`, className)}>
         {children}
       </Animated.View>
@@ -181,27 +186,31 @@ export function CustomModal({
 
 // Custom Modal Backdrop
 
+type DefaultBackdropProps = {
+  onPress: () => void;
+  className?: string;
+  blurIntensity?: number;
+  blurTint?: CustomModalProps["blurTint"];
+};
+
 export const DefaultBackdrop = ({
   className,
   onPress,
   blurIntensity = 20,
+  blurTint = "systemMaterial",
   ...props
-}: any) => (
-  <AnimatedPressable
-    {...props}
-    className={`absolute inset-0`}
-    // style={{ zIndex: 10000000000 }}
-    onPress={onPress}>
+}: DefaultBackdropProps) => (
+  <AnimatedPressable {...props} className="absolute inset-0" onPress={onPress}>
     {Platform.OS === "ios" ? (
       <BlurView
         intensity={blurIntensity}
-        className={cn("absolute inset-0 bg-black/50", className)}
-        // style={{ backgroundColor: "rgba(0, 0, 0, 0.3)" }}
+        tint={blurTint}
+        className={cn("absolute inset-0", className)}
       />
     ) : (
       <View
         className={cn("absolute inset-0 bg-black/60", className)}
-        // style={{ backgroundColor: "rgba(0, 0, 0, 0.5)" }}
+      // style={{ backgroundColor: "rgba(0, 0, 0, 0.5)" }}
       />
     )}
   </AnimatedPressable>
@@ -214,20 +223,22 @@ interface WrapperProps extends ViewProps {
   footer?: ReactNode;
 }
 
-// Custom Modal Wrapper
+// Custom Modal Wrapper (borderCurve: continuous for native look per building-native-ui)
 export const CustomModalWrapper = ({
   className,
   contentClassName,
   children,
   footer,
+  style,
   ...props
 }: WrapperProps) => {
   return (
     <View
       className={cn(
-        "bg-light dark:bg-dark-soft rounded-2xl issue__shadow-lg ring-2 ring-blue-300/10 border border-dark/10",
+        "bg-background dark:bg-background-primary rounded-2xl issue__shadow-lg ring-2 ring-blue-300/10 border border-foreground/10",
         className
       )}
+      style={[Platform.OS === "ios" && { borderCurve: "continuous" as const }, style]}
       {...props}>
       <View className={cn("px-6 py-6", contentClassName)}>{children}</View>
       {footer}
@@ -238,19 +249,21 @@ export const CustomModalWrapper = ({
 interface CustomModalFooterProps extends ViewProps {
   children: ReactNode;
 }
-// Custom Modal Wrapper
+// Custom Modal Footer (borderCurve: continuous for native look)
 export const CustomModalFooter = ({
   className,
   children,
+  style,
   ...props
 }: CustomModalFooterProps) => {
   return (
     <View
       {...props}
       className={cn(
-        "px-6 py-4 border-t bg-light-soft rounded-b-2xl border-dark/10 flex-row gap-3 items-center",
+        "px-6 py-4 border-t bg-background-primary rounded-b-2xl border-foreground/10 flex-row gap-3 items-center",
         className
-      )}>
+      )}
+      style={[Platform.OS === "ios" && { borderCurve: "continuous" as const }, style]}>
       {children}
     </View>
   );

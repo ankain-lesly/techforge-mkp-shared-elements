@@ -138,8 +138,8 @@ export const LeeModalProvider: React.FC<ModalProviderProps> = ({ children }) => 
           //     </Modal>
         );
       })}
-      {/* <View className="px-4 py-1 bg-dark" style={{ marginBottom: 30 }}>
-        <Text className="text-light text-center">Modals: {modals.length}</Text>
+      {/* <View className="px-4 py-1 bg-foreground" style={{ marginBottom: 30 }}>
+        <Text className="text-background text-center">Modals: {modals.length}</Text>
       </View> */}
     </ModalContext.Provider>
   );

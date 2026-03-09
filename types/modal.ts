@@ -1,3 +1,4 @@
+
 export interface CustomModalProps {
   visible?: boolean;
   onClose?: () => void;
@@ -10,6 +11,7 @@ export interface CustomModalProps {
   enableHaptics?: boolean;
   blurIntensity?: number;
   className?: string;
+  contentClassName?: string;
   backdropClassName?: string;
   autoClose?: boolean;
   autoCloseTime?: number;
@@ -27,6 +29,7 @@ export interface CustomModalProps {
   // hasTextInput?: boolean;
   // keyboardHeight?: number;
   // isKeyboardVisible?: boolean;
+  blurTint?: "light" | "dark" | "default" | "systemMaterial" | "systemThinMaterial" | "systemUltraThinMaterial" | "systemThickMaterial" | "systemChromeMaterial" | "prominent" | "extraLight";
 }
 
 type BackdropProps = React.ComponentType<{

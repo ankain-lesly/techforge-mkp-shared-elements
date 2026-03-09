@@ -38,12 +38,12 @@ export const CustomInput: React.FC<CustomInputProps> = ({
   const { colors } = useThemeColor();
   const getInputClasses = () => {
     const baseClasses =
-      "border rounded-xl text-dark-soft text-lg focus:border-theme bg-light-soft ";
+      "border rounded-xl text-foreground-primary text-lg focus:border-primary bg-background-primary ";
     const stateClasses = error
       ? "border-red-500"
       : disabled
-        ? "border-dark-soft/50 bg-dark-deep"
-        : "border-dark-deep/50";
+        ? "border-foreground-primary/50 bg-foreground-secondary"
+        : "border-foreground-secondary/50";
 
     const paddingClasses =
       leftIcon || rightIcon || showPasswordToggle
@@ -56,13 +56,13 @@ export const CustomInput: React.FC<CustomInputProps> = ({
   return (
     <View className="">
       {label && (
-        <Text className="text-md font-medium text-dark mb-2">{label}</Text>
+        <Text className="text-md font-medium text-foreground mb-2">{label}</Text>
       )}
       <View className="relative">
         {/* Left Icon */}
         {leftIcon && (
-          <View className="absolute left-4 top-1/2 -translate-y-1/2 z-10 text-dark-soft">
-            <Feather name={leftIcon} size={20} color={colors.dark_soft} />
+          <View className="absolute left-4 top-1/2 -translate-y-1/2 z-10 text-foreground-primary">
+            <Feather name={leftIcon} size={20} color={colors.foregroundPrimary} />
           </View>
         )}
 
@@ -75,7 +75,7 @@ export const CustomInput: React.FC<CustomInputProps> = ({
           editable={!disabled}
           secureTextEntry={secureTextEntry}
           keyboardType={keyboardType}
-          placeholderTextColor={colors.dark_soft}
+          placeholderTextColor={colors.foregroundPrimary}
         />
 
         {/* Right Icon or Password Toggle */}
@@ -89,11 +89,11 @@ export const CustomInput: React.FC<CustomInputProps> = ({
                 <Feather
                   name={secureTextEntry ? "eye-off" : "eye"}
                   size={20}
-                  color={colors.dark_soft}
+                  color={colors.foregroundPrimary}
                 />
               </TouchableOpacity>
             ) : (
-              <Feather name={rightIcon} size={20} color={colors.dark_soft} />
+              <Feather name={rightIcon} size={20} color={colors.foregroundPrimary} />
             )}
           </View>
         )}

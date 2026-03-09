@@ -1,5 +1,6 @@
 import { Badge } from "@/@package/shared/components/badge";
 import { useLeeModal } from "@/@package/shared/components/modal/core/lee-modal-hook";
+import { NotificationDetailsModal } from "@/@package/shared/components/modal/notification-details-modal";
 import { ThemeText } from "@/@package/shared/components/ui/theme-text";
 import { useThemeColor } from "@/@package/shared/hooks/useThemeColor";
 import {
@@ -13,7 +14,6 @@ import {
 } from "@/@package/shared/lib/notification-utils";
 import { cn } from "@/@package/shared/lib/utils";
 import type { ANotification } from "@/@package/shared/types/schema";
-import { NotificationDetailsModal } from "@/components/modal/notification-details-modal";
 import { Feather, Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import React, { useCallback, useRef } from "react";
@@ -73,7 +73,7 @@ const LeftAction = (prog: SharedValue<number>, drag: SharedValue<number>) => {
   });
 
   return (
-    <Animated.View className="bg-theme flex-1 justify-center items-start">
+    <Animated.View className="bg-primary flex-1 justify-center items-start">
       <Animated.View
         className="flex-row items-center justify-center h-full w-14"
         style={iconStyleAnimation}>
@@ -118,7 +118,7 @@ const RightAction = (prog: SharedValue<number>, drag: SharedValue<number>) => {
   });
 
   return (
-    <Animated.View className="bg-danger flex-1 justify-center items-end">
+    <Animated.View className="bg-destructive flex-1 justify-center items-end">
       <Animated.View
         className="flex-row items-center justify-center h-full w-14"
         style={iconStyleAnimation}>
@@ -239,10 +239,7 @@ export const NotificationCard = React.memo(
         // Open details modal
         modal.show({
           component: NotificationDetailsModal,
-          position: "bottom",
-          animationType: "slide",
-          className: "px-0",
-          bottomInsets: false,
+          presentation: "bottomFullScreen",
           data: { notification },
         });
 
@@ -266,8 +263,8 @@ export const NotificationCard = React.memo(
           <Pressable
             onPress={handlePress}
             className={cn(
-              "bg-light-soft/80 rounded-lg _border py-4 px-4"
-              // !isRead && "border-theme/30"
+              "bg-background-primary/80 rounded-lg _border py-4 px-4"
+              // !isRead && "border-primary/30"
             )}>
             <View className="flex-row gap-3">
               {/* Icon */}
@@ -278,7 +275,7 @@ export const NotificationCard = React.memo(
                   name={typeConfig.icon}
                   size={20}
                   color={typeConfig.bgColor}
-                  // color={colors.dark}
+                // color={colors.foreground}
                 />
               </View>
 
@@ -289,7 +286,7 @@ export const NotificationCard = React.memo(
                   <ThemeText
                     className={cn(
                       "text-base flex-1 mr-2",
-                      !isRead ? "text-dark font-bold" : "text-muted"
+                      !isRead ? "text-foreground font-bold" : "text-foreground-muted"
                     )}
                     numberOfLines={1}>
                     {subtitle}
@@ -298,13 +295,13 @@ export const NotificationCard = React.memo(
                     <ThemeText
                       className={cn(
                         "text-xs uppercase",
-                        !isRead ? "text-dark-soft" : "text-muted"
+                        !isRead ? "text-foreground-primary" : "text-foreground-muted"
                       )}>
                       {timeText}
                     </ThemeText>
 
                     {!isRead && (
-                      <View className="w-2 h-2 rounded-full bg-theme" />
+                      <View className="w-2 h-2 rounded-full bg-primary" />
                     )}
                   </View>
                 </View>
@@ -315,14 +312,14 @@ export const NotificationCard = React.memo(
                     <ThemeText
                       className={cn(
                         "text-base",
-                        !isRead ? "text-dark font-bold" : "text-muted"
+                        !isRead ? "text-foreground font-bold" : "text-foreground-muted"
                       )}
                       numberOfLines={1}>
                       {notification.title}
                     </ThemeText>
                     {/* Snippet (description/message) */}
                     <ThemeText
-                      className="text-muted text-sm mt-1"
+                      className="text-foreground-muted text-sm mt-1"
                       numberOfLines={1}>
                       {notification.message}
                     </ThemeText>

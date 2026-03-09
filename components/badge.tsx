@@ -21,11 +21,11 @@ interface BadgeProps extends TextProps {
 }
 
 const badgeVariants: Record<BadgeVariant, string> = {
-  default: "bg-theme text-light hover:bg-theme/90",
-  secondary: "bg-theme-secondary text-light hover:bg-theme-secondary/90",
-  success: "bg-success text-light hover:bg-success/90",
-  destructive: "bg-danger text-light hover:bg-danger/90",
-  warning: "bg-warning text-light hover:bg-warning/90",
+  default: "bg-primary text-background hover:bg-primary/90",
+  secondary: "bg-secondary text-background hover:bg-secondary/90",
+  success: "bg-success text-background hover:bg-success/90",
+  destructive: "bg-destructive text-background hover:bg-destructive/90",
+  warning: "bg-warning text-background hover:bg-warning/90",
   outline: "border border-border text-foreground bg-transparent",
 };
 

@@ -25,7 +25,9 @@ import { PressablesConfig } from "pressto";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import Toast from "react-native-toast-message";
 import { Uniwind } from "uniwind";
+import NetworkStatusBar from "../components/common/network-status-bar";
 import { useThemeColor } from "../hooks/useThemeColor";
+import { StatusBar } from "expo-status-bar";
 // Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
 
@@ -40,36 +42,17 @@ export function RootProviders({ children }: { children: ReactNode }) {
     ...DefaultTheme,
     colors: {
       ...DefaultTheme.colors,
-      background: colors.light, // View backgrounds
-      primary: colors.theme, // Brand color
-      card: colors.lightSoft, // Card backgrounds
-      text: colors.dark, // Primary text
-      border: colors.muted, // Card borders
-      notification: colors.danger, // Fallback or use a semantic/error from your tokens
+      background: colors.background, // View backgrounds
+      primary: colors.primary, // Brand color
+      card: colors.card, // Card backgrounds
+      text: colors.foreground, // Primary text
+      border: colors.border, // Card borders
+      notification: colors.destructive, // Fallback or use a semantic/error from your tokens
     },
     fonts: {
       ...DefaultTheme.fonts,
-      // regular: {
-      //   fontFamily: "Raleway-Regular",
-      //   fontWeight: "400" as const,
-      // },
-      // medium: {
-      //   fontFamily: "Raleway-Medium",
-      //   fontWeight: "500" as const,
-      // },
-      // bold: {
-      //   fontFamily: "Raleway-Bold",
-      //   fontWeight: "700" as const,
-      // },
-      // heavy: {
-      //   fontFamily: "Raleway-Black",
-      //   fontWeight: "900" as const,
-      // },
     },
   };
-  // log("DefaultTheme")
-  // log(DefaultTheme)
-  // log(MyTheme)
 
   // Load all Raleway font variants
   const [loaded, error] = useFonts({});
@@ -96,7 +79,7 @@ export function RootProviders({ children }: { children: ReactNode }) {
   const content = (
     <GestureHandlerRootView>
       {/* Application Safe Provide and App THEME Entry Point */}
-      <SafeAreaProvider className="bg-light">
+      <SafeAreaProvider className="bg-background">
         {/* Bottom Sheet Provider */}
         <BottomSheetModalProvider key={"test-modal-provider"}>
           {/* React Query Provider */}
@@ -117,12 +100,15 @@ export function RootProviders({ children }: { children: ReactNode }) {
                           Haptics.selectionAsync();
                         },
                       }}>
+                      {/* Network Status Bar */}
+                      <NetworkStatusBar />
                       {/* Modal Provider - Must be high in hierarchy */}
                       <LeeModalProvider>
                         {children}
                         {/* Toast */}
                         <AppGlobalSocketListeners />
                         <AppStatsProvider />
+                        <StatusBar style="auto" />
                       </LeeModalProvider>
                       <Toast config={toastConfig} position="bottom" />
                     </PressablesConfig>

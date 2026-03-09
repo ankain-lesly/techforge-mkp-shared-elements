@@ -1,12 +1,24 @@
 import { makeRequest } from "@/@package/shared/lib/api/utils/api-fetch";
 import { User, UserType, Vendor } from "@/@package/shared/types/schema";
+import { VendorContext } from "@/types";
 import { useMutation, useQuery } from "@tanstack/react-query";
+
+interface AuthVendorResponse {
+  user: User & {
+    vendorContext?: VendorContext;
+    needsVendorSelection?: boolean;
+  };
+  tokens: {
+    accessToken: string;
+    refreshToken: string;
+  };
+}
 
 type ChangePasswordFormData = {
   currentPassword: string;
   newPassword: string;
   confirmPassword: string;
-}
+};
 // POST /api/v1/auth/login
 export const useDriverLogin = () => {
   return useMutation({
@@ -21,7 +33,31 @@ export const useDriverLogin = () => {
   });
 };
 
+// POST /api/v1/auth/login
+export const useUserLogin = () => {
+  return useMutation({
+    mutationFn: async (payload: unknown) =>
+      makeRequest<{
+        user: User;
+        tokens: {
+          accessToken: string;
+          refreshToken: string;
+        };
+      }>("POST", `/auth/login`, payload),
+  });
+};
 
+// POST /api/v1/auth/login
+export const useVendorLogin = () => {
+  return useMutation({
+    mutationFn: async (payload: unknown) =>
+      makeRequest<AuthVendorResponse>(
+        "POST",
+        `/auth/login?type=vendor`,
+        payload
+      ),
+  });
+};
 // Change Password
 export const useChangePasswordMutation = () => {
   return useMutation({
@@ -38,11 +74,7 @@ export const useChangePasswordMutation = () => {
 export const useForgotPasswordMutation = () => {
   return useMutation({
     mutationFn: async (payload: any) =>
-      await makeRequest<any>(
-        "POST",
-        "/auth/forgot-password",
-        payload
-      ),
+      await makeRequest<any>("POST", "/auth/forgot-password", payload),
   });
 };
 
@@ -58,34 +90,14 @@ export const useResetPasswordMutation = () => {
   });
 };
 
-
 // Verify Reset Password Token
 export const useVerifyResetPasswordToken = (token: string) => {
   return useQuery({
     queryKey: ["auth", "verify-token"],
     queryFn: async () => {
-      return await makeRequest<any>(
-        "POST",
-        "/auth/verify-token",
-        { token }
-      );
+      return await makeRequest<any>("POST", "/auth/verify-token", { token });
     },
     enabled: !!token,
-  });
-};
-
-
-// POST /api/v1/auth/login
-export const useUserLogin = () => {
-  return useMutation({
-    mutationFn: async (payload: unknown) =>
-      makeRequest<{
-        user: User;
-        tokens: {
-          accessToken: string;
-          refreshToken: string;
-        };
-      }>("POST", "/auth/login", payload),
   });
 };
 
@@ -115,9 +127,11 @@ export type SocialSignInPayload = {
 };
 
 export type SocialSignInResponse = {
-  user: User;
+  user: User & {
+    vendorContext?: VendorContext;
+    needsVendorSelection?: boolean;
+  };
   tokens: { accessToken: string; refreshToken: string };
-  needsVendorSelection?: boolean;
 };
 
 export const useSocialSignIn = () => {

@@ -1,14 +1,18 @@
-// import { setAPIFetchToken } from "@/@package/shared/lib/api/utils/api-fetch";
-import { log } from "@/@package/shared/lib/utils";
+// import { log } from "@/@package/shared/lib/utils";
 // import { env } from "@/config/env";
 import { useAuth } from "@/stores/auth-store";
 import { SOCKET_EVENT_EMIT, SOCKET_EVENT_LISTEN } from "@/types";
 import type React from "react";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
-// import { default as io } from "socket.io-client";
+// import { AppState, type AppStateStatus } from "react-native";
+// import { default as io, type Socket } from "socket.io-client";
+
+const logSocket = (...args: any[]) => {
+  // log("🍟 WebSocket Events: ", ...args);
+};
 
 interface WebSocketContextType {
-  socket: SocketIOClient.Socket | null;
+  socket: Socket | null;
   isConnected: boolean;
   emit: (
     event: SOCKET_EVENT_EMIT,
@@ -38,21 +42,16 @@ export const WebSocketProvider = ({
 }) => {
   const { user, token } = useAuth();
   const [isConnected, setIsConnected] = useState(false);
-  const socketRef = useRef<SocketIOClient.Socket | null>(null);
+  const socketRef = useRef<Socket | null>(null);
 
   // useEffect(() => {
-  //   // Ensure we only initialize the socket if there's a valid user ID
   //   if (user?.id && token) {
-  //     // BLOCK: --- Set API Fetch Token
-  //     setAPIFetchToken(token);
-
-  //     // BLOCK: --- Websocket setup
   //     const socketUrl = env.APP_SOCKET_URL;
-  //     log("🍟🍕♻ Setting Up WebSocket: ", socketUrl);
+  //     logSocket("🍟🍕♻ Setting Up WebSocket: ", socketUrl);
 
-  //     // If there's already a connected socket, don't create another
+  //     // If already connected, skip
   //     if (socketRef.current?.connected) {
-  //       log("🍟 WebSocket already connected, skipping re-init.");
+  //       logSocket("🍟 WebSocket already connected, skipping re-init.");
   //       return;
   //     }
 
@@ -60,38 +59,34 @@ export const WebSocketProvider = ({
   //       transports: ["websocket"],
   //       reconnection: true,
   //       reconnectionAttempts: 5,
-  //       auth: {
-  //         token: token,
-  //       },
+  //       auth: { token },
   //     });
 
   //     socketRef.current = newSocket;
 
-  //     // newSocket
   //     newSocket.on("connect", () => {
-  //       log("🍟 WebSocket Connected:", newSocket.id);
+  //       logSocket("🍟 WebSocket Connected:", newSocket.id);
   //       setIsConnected(true);
-  //       // newSocket.emit("joinDriverRoom", user.id);
   //     });
 
   //     newSocket.on("disconnect", () => {
-  //       log("🍟 WebSocket Disconnected");
+  //       logSocket("🍟 WebSocket Disconnected");
   //       setIsConnected(false);
   //     });
 
   //     newSocket.on("connect_error", (err: any) => {
-  //       console.error("🍟 WebSocket Connection Error:", err.message);
+  //       logSocket("🍟 WebSocket Connection Error:", err.message);
   //     });
 
   //     // Log all outgoing events
   //     const originalEmit = newSocket.emit.bind(newSocket);
   //     newSocket.emit = (eventName, ...args) => {
-  //       console.log("📤 WebSocket Event Sent:", eventName, args);
+  //       logSocket("📤 WebSocket Event Sent:", eventName, args);
   //       return originalEmit(eventName, ...args);
   //     };
 
   //     return () => {
-  //       log("🍟 Cleaning up WebSocket...");
+  //       logSocket("🍟 Cleaning up WebSocket...");
   //       newSocket.off("connect");
   //       newSocket.off("disconnect");
   //       newSocket.off("connect_error");
@@ -100,9 +95,9 @@ export const WebSocketProvider = ({
   //       setIsConnected(false);
   //     };
   //   } else {
-  //     // If user logs out, disconnect the socket if it exists
+  //     // User logged out — disconnect if socket exists
   //     if (socketRef.current) {
-  //       log("🍟 User missing, disconnecting socket.");
+  //       logSocket("🍟 User missing, disconnecting socket.");
   //       socketRef.current.off("connect");
   //       socketRef.current.off("disconnect");
   //       socketRef.current.off("connect_error");
@@ -113,12 +108,34 @@ export const WebSocketProvider = ({
   //   }
   // }, [user, token]);
 
+  // // Foreground/background handling — reconnect when app returns to foreground
+  // useEffect(() => {
+  //   const handleAppState = (nextState: AppStateStatus) => {
+  //     if (nextState === "active" && user?.id && token) {
+  //       // Reconnect if disconnected
+  //       if (socketRef.current && !socketRef.current.connected) {
+  //         logSocket("🍟 App returned to foreground — reconnecting WebSocket");
+  //         socketRef.current.connect();
+  //       }
+  //     } else if (nextState === "background") {
+  //       // Disconnect on background to save battery
+  //       if (socketRef.current?.connected) {
+  //         logSocket("🍟 App going to background — disconnecting WebSocket");
+  //         socketRef.current.disconnect();
+  //       }
+  //     }
+  //   };
+
+  //   const subscription = AppState.addEventListener("change", handleAppState);
+  //   return () => subscription.remove();
+  // }, [user, token]);
+
   // Web Socket Emit Event
   const emit = (event: SOCKET_EVENT_EMIT, data: any = {}, callback?: any) => {
     socketRef.current?.emit(event, data, callback);
   };
 
-  // Web Socket On Event Occure
+  // Web Socket On Event
   const on = (event: SOCKET_EVENT_LISTEN, cb: (data: any) => void) => {
     socketRef.current?.on(event, cb);
   };
@@ -133,7 +150,7 @@ export const WebSocketProvider = ({
     socketRef.current?.removeListener(listenerName);
   };
 
-  // Web Socket Remove Event Listener
+  // Web Socket Disconnect
   const disconnect = () => {
     socketRef.current?.disconnect();
     socketRef.current = null;
@@ -141,12 +158,12 @@ export const WebSocketProvider = ({
 
   const value: WebSocketContextType = {
     socket: socketRef.current,
-    isConnected: isConnected,
-    emit: emit,
-    on: on,
-    off: off,
-    removeListener: removeListener,
-    disconnect: disconnect,
+    isConnected,
+    emit,
+    on,
+    off,
+    removeListener,
+    disconnect,
   };
 
   return (
@@ -157,7 +174,6 @@ export const WebSocketProvider = ({
 };
 
 // Consume Websocket hook
-
 export const useWebSocket = (): WebSocketContextType => {
   const socketService = useContext(WebSocketContext);
   if (!socketService)
@@ -176,7 +192,7 @@ export function useSocketEvent(
   closeEvent?: SOCKET_EVENT_EMIT,
   closeEventData?: any
 ) {
-  log(" 📦 Registering Event: ", event, callback, closeEvent, closeEventData);
+  // logSocket(" 📦 Registering Event: ", event, callback, closeEvent, closeEventData);
   const { on, off, emit } = useWebSocket();
   const callbackRef = useRef(callback);
 
@@ -196,9 +212,9 @@ export function useSocketEvent(
       off(event);
       if (closeEvent && closeEventData) {
         emit(closeEvent, closeEventData);
-        log(" 📦 Cleanup: Emitted close event", closeEvent, closeEventData);
+        // logSocket(" 📦 Cleanup: Emitted close event", closeEvent, closeEventData);
       }
-      log(" 📦 Removed Event: ", event);
+      logSocket(" 📦 Removed Event: ", event);
     };
   }, [event, on, off, emit, closeEvent, closeEventData]);
 

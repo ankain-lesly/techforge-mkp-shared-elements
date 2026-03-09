@@ -2,8 +2,8 @@ import UniversalModal, {
   ModalAction,
   UniversalModalProps,
 } from "@/@package/shared/components/modal/ui/universal-modal";
-import { useModalProvider } from "@/@package/shared/providers/modal-provider";
 import { cn } from "@/@package/shared/lib/utils";
+import { useModalProvider } from "@/@package/shared/providers/modal-provider";
 import { CustomModalProps } from "@/@package/shared/types/modal";
 import React, { useCallback } from "react";
 import GlobalLoadingModal from "../ui/global-loading-modal";
@@ -61,10 +61,10 @@ interface ModalOptions extends Omit<
   // errorMessage?: string;
 }
 
-interface ShowModalOptions extends Omit<CustomModalProps, "children"> {
+interface ShowModalOptions<T = any> extends Omit<CustomModalProps, "children"> {
   component: React.ComponentType<any>;
   priority?: number;
-  data?: any; // Data to pass to the modal component
+  data?: T; // Data to pass to the modal component
   onComplete?: (...result: any[]) => void; // Callback when modal completes
 }
 
@@ -91,31 +91,31 @@ export interface LeeModalProps<T = any> extends Omit<
 export interface UseGlobalModalReturn {
   // Core modal methods
   alert: (
-    options: Omit<ModalOptions, "onError" | "onConfirm" | "onSuccess">
+    options: Omit<ModalOptions, "onError" | "onConfirm" | "onSuccess">,
   ) => void;
   confirm: (
     options: Omit<
       ModalOptions & ConfirmModalExtraProps,
       "onError" | "onSuccess"
-    >
+    >,
   ) => void;
   success: (
     options: Omit<
       ModalOptions & SuccessModalExtraProps,
       "onError" | "onConfirm"
-    >
+    >,
   ) => void;
   error: (
     options: Omit<
       ModalOptions & ErrorModalExtraProps,
       "onSuccess" | "onConfirm"
-    >
+    >,
   ) => void;
-  show: (
-    options: Omit<ShowModalOptions, "onError" | "onConfirm" | "onSuccess">
+  show: <T = any>(
+    options: Omit<ShowModalOptions<T>, "onError" | "onConfirm" | "onSuccess">,
   ) => string;
   loading: (
-    options?: Omit<ModalOptions, "onError" | "onConfirm" | "onSuccess">
+    options?: Omit<ModalOptions, "onError" | "onConfirm" | "onSuccess">,
   ) => void;
   hide: (id?: string) => void;
   hideAll: () => void;
@@ -131,19 +131,19 @@ export const useLeeModal = (): UseGlobalModalReturn => {
   const generateModalId = useCallback(
     (type: string) =>
       `${type}-modal-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
-    []
+    [],
   );
 
   // Helper function to create default actions based on modal type
   const createDefaultActions = useCallback(
     <
       T extends ConfirmModalExtraProps &
-        SuccessModalExtraProps &
-        ErrorModalExtraProps,
+      SuccessModalExtraProps &
+      ErrorModalExtraProps,
     >(
       type: "alert" | "confirm" | "success" | "error",
       options: ModalOptions & T,
-      modalId: string
+      modalId: string,
     ): ModalAction[] => {
       const defaultActions: Record<string, ModalAction[]> = {
         alert: options.actions || [
@@ -198,14 +198,14 @@ export const useLeeModal = (): UseGlobalModalReturn => {
               }
               hideModal(modalId);
             },
-            variant: options.onError ? "danger" : "primary",
+            variant: options.onError ? "destructive" : "primary",
           },
         ],
       };
 
       return defaultActions[type] || [];
     },
-    [hideModal]
+    [hideModal],
   );
 
   const alert = useCallback(
@@ -227,10 +227,10 @@ export const useLeeModal = (): UseGlobalModalReturn => {
           visible: true,
           onClose: () => hideModal(modalId),
         },
-        options.priority || 1500
+        options.priority || 1500,
       );
     },
-    [showModal, hideModal, createDefaultActions, generateModalId]
+    [showModal, hideModal, createDefaultActions, generateModalId],
   );
 
   const confirm = useCallback(
@@ -242,7 +242,7 @@ export const useLeeModal = (): UseGlobalModalReturn => {
       const actions = createDefaultActions<ConfirmModalExtraProps>(
         "confirm",
         options,
-        modalId
+        modalId,
       );
 
       showModal(
@@ -259,10 +259,10 @@ export const useLeeModal = (): UseGlobalModalReturn => {
           //   options.onClose?.();
           // },
         },
-        options.priority || 1500
+        options.priority || 1500,
       );
     },
-    [showModal, createDefaultActions, generateModalId]
+    [showModal, createDefaultActions, generateModalId],
   );
 
   const success = useCallback(
@@ -289,10 +289,10 @@ export const useLeeModal = (): UseGlobalModalReturn => {
             options.onSuccess?.();
           },
         },
-        options.priority || 1000
+        options.priority || 1000,
       );
     },
-    [showModal, hideModal, createDefaultActions, generateModalId]
+    [showModal, hideModal, createDefaultActions, generateModalId],
   );
 
   const error = useCallback(
@@ -314,10 +314,10 @@ export const useLeeModal = (): UseGlobalModalReturn => {
           visible: true,
           onClose: () => hideModal(modalId),
         },
-        options.priority || 2000 // Higher priority for errors
+        options.priority || 2000, // Higher priority for errors
       );
     },
-    [showModal, hideModal, createDefaultActions, generateModalId]
+    [showModal, hideModal, createDefaultActions, generateModalId],
   );
 
   const show = useCallback(
@@ -331,11 +331,11 @@ export const useLeeModal = (): UseGlobalModalReturn => {
       const baseProps =
         presentation === "bottomFullScreen"
           ? {
-              position: "bottom" as const,
-              animationType: "slide" as const,
-              bottomInsets: false,
-              className: cn("px-0 w-full", rest.className),
-            }
+            position: "bottom" as const,
+            animationType: "slide" as const,
+            bottomInsets: false,
+            className: cn("px-0 w-full", rest.className),
+          }
           : {};
 
       showModal(
@@ -347,11 +347,11 @@ export const useLeeModal = (): UseGlobalModalReturn => {
           onClose: () => hideModal(modalId),
           visible: true,
         },
-        options.priority || 1000
+        options.priority || 1000,
       );
       return modalId;
     },
-    [generateModalId, showModal, hideModal]
+    [generateModalId, showModal, hideModal],
   );
 
   const loading = useCallback(
@@ -374,19 +374,19 @@ export const useLeeModal = (): UseGlobalModalReturn => {
           actions,
           type: "loading",
           visible: true,
-          onClose: () => {}, // Prevent closing loading modal
+          onClose: () => { }, // Prevent closing loading modal
         },
-        2500 // Highest priority for loading
+        2500, // Highest priority for loading
       );
     },
-    [showModal, generateModalId]
+    [showModal, generateModalId],
   );
 
   const hide = useCallback(
     (id?: string) => {
       hideModal(id);
     },
-    [hideModal]
+    [hideModal],
   );
 
   const hideAll = useCallback(() => {

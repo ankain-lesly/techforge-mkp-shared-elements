@@ -34,7 +34,8 @@ export async function requestLocationPermission(
       return new Promise<boolean>((resolve) => {
         modal.show({
           component: RequestLocationServicesModal,
-          presentation: "bottomFullScreen",
+          position: "bottom",
+          animationType: "slide",
           onComplete: async () => {
             // Retry permission check after user enables services
             const isNowEnabled = await Location.hasServicesEnabledAsync();
@@ -51,6 +52,8 @@ export async function requestLocationPermission(
             onDenied?.();
             resolve(false);
           },
+          className: "px-0",
+          bottomInsets: false,
         });
       });
     } else if (showServicesModal) {
@@ -131,7 +134,8 @@ export function useRequestLocationPermission() {
           return new Promise<boolean>((resolve) => {
             modal.show({
               component: RequestLocationServicesModal,
-              presentation: "bottomFullScreen",
+              position: "bottom",
+              animationType: "slide",
               onComplete: async () => {
                 locationServicesModalShown.current = false;
                 // Retry permission check after user enables services
@@ -151,6 +155,8 @@ export function useRequestLocationPermission() {
                 onDenied?.();
                 resolve(false);
               },
+              className: "px-0",
+              bottomInsets: false,
             });
           });
         } else {

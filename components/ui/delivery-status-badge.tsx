@@ -7,6 +7,7 @@ import {
 } from "@expo/vector-icons";
 import { Text, View } from "react-native";
 import {
+  DeliveryStatusConfigProps,
   getDeliveryStatusColorClasses,
   getDeliveryStatusConfig,
 } from "../../lib/delivery-utils";
@@ -32,8 +33,8 @@ export function DeliveryStatusBadge({
   const display = getDeliveryStatusConfig(status);
 
   const sizeClasses = {
-    sm: "px-2 py-1 text-xs",
-    md: "px-3 py-1.5 text-sm",
+    sm: "px-3 py-1 text-xs",
+    md: "px-4 py-1.5 text-sm",
     lg: "px-4 py-2 text-base",
   };
   const textSizeClasses = {
@@ -64,26 +65,6 @@ export function DeliveryStatusBadge({
     return colorMap[colorClass] || "#6b7280";
   };
 
-  const renderIcon = () => {
-    const iconProps = {
-      name: config.icon as any,
-      size: iconSize,
-      color: getIconColor(colorClasses.icon),
-    };
-
-    switch (config.iconFamily) {
-      case "MaterialIcons":
-        return <MaterialIcons {...iconProps} />;
-      case "MaterialCommunityIcons":
-        return <MaterialCommunityIcons {...iconProps} />;
-      case "Ionicons":
-        return <Ionicons {...iconProps} />;
-      case "Feather":
-        return <Feather {...iconProps} />;
-      default:
-        return <MaterialIcons {...iconProps} />;
-    }
-  };
 
   return (
     <View
@@ -91,7 +72,9 @@ export function DeliveryStatusBadge({
         `flex-row items-center rounded-full ${colorClasses.background} ${sizeClasses[size]}`,
         className
       )}>
-      {showIcon && <View className="mr-1.5">{renderIcon()}</View>}
+      {showIcon && <View className="mr-1.5">
+        <DeliveryIcon icon={config.icon} color={config.color} iconFamily={config.iconFamily} size={iconSize} />
+      </View>}
       <Text
         className={cn(
           `font-medium ${colorClasses.text}`,
@@ -141,3 +124,33 @@ export function DeliveryStatusExample() {
     </View>
   );
 }
+
+
+
+// Only use icon, color, and iconFamily from DeliveryStatusConfigProps
+export const DeliveryIcon = ({
+  icon,
+  color,
+  iconFamily,
+  // Accepts optional size prop (default 14), even though not from interface
+  size = 14,
+}: Pick<DeliveryStatusConfigProps, "icon" | "color" | "iconFamily"> & { size?: number }) => {
+  const iconProps = {
+    name: icon as any,
+    size: size,
+    color: color,
+  };
+
+  switch (iconFamily) {
+    case "MaterialIcons":
+      return <MaterialIcons {...iconProps} />;
+    case "MaterialCommunityIcons":
+      return <MaterialCommunityIcons {...iconProps} />;
+    case "Ionicons":
+      return <Ionicons {...iconProps} />;
+    case "Feather":
+      return <Feather {...iconProps} />;
+    default:
+      return <MaterialIcons {...iconProps} />;
+  }
+};

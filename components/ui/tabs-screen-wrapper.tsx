@@ -13,7 +13,7 @@ interface Props {
 }
 export default function TabsScreenWrapper({ children, className }: Props) {
   return (
-    <SafeAreaView className={cn("flex-1 bg-light", className)} edges={SAFE_EDGE_TOP}>
+    <SafeAreaView className={cn("flex-1 bg-background", className)} edges={SAFE_EDGE_TOP}>
       {/* Tabs Space */}
       {children}
     </SafeAreaView>

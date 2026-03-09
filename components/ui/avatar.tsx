@@ -11,7 +11,7 @@ export default function Avatar({ uri, ...props }: Props) {
     <View
       {...props}
       className={cn(
-        "bg-light-deep border border-muted h-12 w-12 rounded-full overflow-hidden",
+        "bg-background-secondary border border-foreground-muted h-12 w-12 rounded-full overflow-hidden",
         props.className
       )}>
       {uri ? (
