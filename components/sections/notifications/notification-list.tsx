@@ -1,172 +1,206 @@
 import { NotificationCard } from "@/@package/shared/components/cards/notification-card";
-import Button from "@/@package/shared/components/ui/button";
+import { useLeeModal } from "@/@package/shared/components/modal/core/lee-modal-hook";
+import { CustomHeader } from "@/@package/shared/components/ui/custom-header";
 import { SkeletonUI } from "@/@package/shared/components/ui/skeleton-ui";
 import { ThemeText } from "@/@package/shared/components/ui/theme-text";
 import { useNotifications } from "@/@package/shared/hooks/useNotifications";
 import { useThemeColor } from "@/@package/shared/hooks/useThemeColor";
-import { useMarkAllAsRead } from "@/@package/shared/lib/api/notification.query";
 import type { ANotification } from "@/@package/shared/types/schema";
-// import { getNotificationDeepLinkPath } from "@/lib/services/notification-handlers";
+// import { useNotifications } from "@/hooks/useNotifications";
+import { useAuth } from "@/stores/auth-store";
 import { Feather } from "@expo/vector-icons";
-import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
-import React, { useCallback } from "react";
-import { FlatList, ListRenderItem, RefreshControl, View } from "react-native";
+import React, { useCallback, useState } from "react";
+import {
+  ActivityIndicator,
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  SectionList,
+  View
+} from "react-native";
+import Animated, {
+  FadeInDown,
+  LinearTransition,
+} from "react-native-reanimated";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { NotificationEmptyState } from "./notification-empty-state";
+import { NotificationGroupHeader } from "./notification-group-header";
 
-/**
- * Notification center list — sections (Today, Yesterday, This Week, Older),
- * pull-to-refresh, swipe-to-delete, mark all read.
- * Primary action: tap row → detail or deep link.
- * Layout: single column, section headers, premium card design via NotificationCard.
- */
-export function NotificationList() {
-  const { colors } = useThemeColor();
+interface NotificationSection {
+  title: string;
+  data: ANotification[];
+}
+
+export function NotificationsList() {
   const router = useRouter();
-  const queryClient = useQueryClient();
+  const { colors } = useThemeColor();
+  const modal = useLeeModal();
+  const { isAuthenticated } = useAuth();
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const insets = useSafeAreaInsets();
   const {
     sections,
+    unreadCount,
     isLoading,
-    isFetching,
     isError,
+    error,
     formatRelativeTime,
     refetch,
-    unreadCount,
   } = useNotifications();
-  const markAllAsRead = useMarkAllAsRead("");
-  const isMarkingAll = markAllAsRead.isPending;
 
-  const handleRefresh = useCallback(() => {
-    refetch();
-    queryClient.invalidateQueries({ queryKey: ["notifications"] });
-  }, [refetch, queryClient]);
+  // Handle pull to refresh
+  const handleRefresh = useCallback(async () => {
+    setIsRefreshing(true);
+    try {
+      await refetch();
+    } finally {
+      setIsRefreshing(false);
+    }
+  }, [refetch]);
 
-  const handleMarkAllRead = useCallback(() => {
-    markAllAsRead.mutate(undefined, {
-      onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: ["notifications"] });
-      },
-    });
-  }, [markAllAsRead, queryClient]);
-
-  // const getNotificationPressHandler = useCallback(
-  //   (notification: ANotification) => {
-  //     const path = getNotificationDeepLinkPath(notification);
-  //     if (path) return () => router.push(path);
-  //     return undefined; // Card will open details modal when onPress is undefined
-  //   },
-  //   [router]
-  // );
-
-  type ListEntry =
-    | { type: "header"; title: string }
-    | { type: "item"; item: ANotification };
-  const listData: ListEntry[] = sections.flatMap((s) => [
-    { type: "header" as const, title: s.title },
-    ...s.data.map((item) => ({ type: "item" as const, item })),
-  ]);
-
-  const renderListItem: ListRenderItem<ListEntry> = useCallback(
-    ({ item: entry }: { item: ListEntry }) => {
-      if (entry.type === "header") {
-        return (
-          <View className="pt-4 pb-2">
-            <ThemeText className="text-[11px] font-semibold text-foreground-muted uppercase tracking-wider">
-              {entry.title}
-            </ThemeText>
-          </View>
-        );
-      }
-      return (
-        <View className="mb-3">
-          <NotificationCard
-            notification={entry.item}
-            formatRelativeTime={formatRelativeTime}
-          // onPress={getNotificationPressHandler(entry.item)}
-          />
-        </View>
-      );
-    },
+  // Render notification item
+  const renderItem = useCallback(
+    ({ item, index }: { item: ANotification; index: number }) => (
+      <Animated.View
+        entering={FadeInDown.delay(index * 50).duration(300)}
+        layout={LinearTransition}>
+        <NotificationCard
+          notification={item}
+          formatRelativeTime={formatRelativeTime}
+        />
+      </Animated.View>
+    ),
     [formatRelativeTime]
   );
 
-  if (isLoading) {
+  // Render section header
+  const renderSectionHeader = useCallback(
+    ({ section }: { section: NotificationSection }) => (
+      <NotificationGroupHeader
+        title={section.title}
+        count={section.data.length}
+      />
+    ),
+    []
+  );
+
+  // Render empty state
+  const renderEmpty = useCallback(() => {
+    if (isLoading) {
+      return (
+        <View className="flex-1 items-center justify-center py-16">
+          <ActivityIndicator size="large" color={colors.primary} />
+          <ThemeText className="text-foreground-primary text-sm mt-4">
+            Loading notifications...
+          </ThemeText>
+        </View>
+      );
+    }
+
+    // const getNotificationPressHandler = useCallback(
+    //   (notification: ANotification) => {
+    //     const path = getNotificationDeepLinkPath(notification);
+    //     if (path) return () => router.push(path);
+    //     return undefined; // Card will open details modal when onPress is undefined
+    //   },
+    //   [router]
+    // );
+
+
+    if (isError) {
+      return (
+        <View className="flex-1 items-center justify-center px-8 py-16">
+          <Feather name="alert-circle" size={48} color={colors.destructive} />
+          <ThemeText className="text-foreground font-bold fx__nt-raleway-bold text-lg text-center mt-4">
+            Failed to Load
+          </ThemeText>
+          <ThemeText className="text-foreground-primary text-sm text-center mt-2">
+            {error || "Unable to load notifications. Please try again."}
+          </ThemeText>
+          <Pressable
+            onPress={handleRefresh}
+            className="mt-6 px-6 py-3 bg-primary rounded-xl">
+            <ThemeText className="text-white font-semibold fx__nt-raleway-semibold">
+              Try Again
+            </ThemeText>
+          </Pressable>
+        </View>
+      );
+    }
+
+    return <NotificationEmptyState />;
+  }, [isLoading, isError, error, colors, handleRefresh]);
+
+  // Guest/Unauthenticated state
+  if (!isAuthenticated) {
     return (
-      <View className="flex-1 px-4 pt-4">
-        <NotificationListSkeleton />
+      <View className="flex-1 bg-background">
+        <CustomHeader title="Notifications" className="bg-background-primary" />
+        <View className="flex-1 items-center justify-center px-8">
+          <Feather name="bell-off" size={48} color={colors.foregroundPrimary} />
+          <ThemeText className="text-foreground font-bold fx__nt-raleway-bold text-lg text-center mt-4">
+            Sign in to view notifications
+          </ThemeText>
+          <ThemeText className="text-foreground-primary text-sm text-center mt-2">
+            Create an account or login to receive and manage notifications.
+          </ThemeText>
+          <Pressable
+            onPress={() =>
+              router.push({
+                pathname: "/(auth)/login",
+                params: { returnTo: "/(drawer)/(tabs)/notifications" },
+              } as any)
+            }
+            className="mt-6 px-6 py-3 bg-primary rounded-xl">
+            <ThemeText className="text-white font-semibold fx__nt-raleway-semibold">
+              Sign In
+            </ThemeText>
+          </Pressable>
+        </View>
       </View>
     );
   }
 
   return (
-    <FlatList
-      data={listData}
-      keyExtractor={(entry) =>
-        entry.type === "header" ? `h-${entry.title}` : entry.item.id
-      }
-      contentContainerStyle={{
-        paddingHorizontal: 16,
-        paddingBottom: 32,
-      }}
-      showsVerticalScrollIndicator={false}
-      refreshControl={
-        <RefreshControl
-          refreshing={isFetching && !isLoading}
-          onRefresh={handleRefresh}
-          tintColor={colors.foregroundMuted}
-        />
-      }
-      ListHeaderComponent={
-        <View className="flex-row items-center justify-between pb-3">
-          {unreadCount > 0 ? (
-            <Button
-              text="Mark all read"
-              variant="ghost"
-              size="sm"
-              onPress={handleMarkAllRead}
-              disabled={isMarkingAll}
-              className="min-h-9"
+    <View className="">
+      {sections.length > 0 ? (
+        <SectionList
+          sections={sections}
+          keyExtractor={(item) => item.id}
+          renderItem={renderItem}
+          renderSectionHeader={renderSectionHeader}
+          contentContainerClassName="p-2"
+          stickySectionHeadersEnabled={false}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{ paddingBottom: insets.bottom + 100 }}
+          refreshControl={
+            <RefreshControl
+              refreshing={isRefreshing}
+              onRefresh={handleRefresh}
+              tintColor={colors.primary}
             />
-          ) : (
-            <View />
-          )}
-        </View>
-      }
-      ListEmptyComponent={
-        <View className="items-center gap-4 py-16 px-6">
-          {isError ? (
-            <>
-              <View className="w-14 h-14 rounded-full bg-destructive/10 items-center justify-center">
-                <Feather name="alert-circle" size={28} color={colors.destructive} />
-              </View>
-              <ThemeText className="text-sm text-foreground-muted text-center">
-                Failed to load notifications.
-              </ThemeText>
-              <Button
-                text="Retry"
-                variant="outline"
-                onPress={handleRefresh}
-                size="sm"
-              />
-            </>
-          ) : (
-            <>
-              <View className="w-16 h-16 rounded-full bg-background-primary items-center justify-center">
-                <Feather name="bell" size={28} color={colors.foregroundMuted} />
-              </View>
-              <ThemeText className="text-base font-medium text-foreground text-center">
-                No notifications yet
-              </ThemeText>
-              <ThemeText className="text-sm text-foreground-muted text-center">
-                We&apos;ll notify you about orders, reviews, and support updates.
-              </ThemeText>
-            </>
-          )}
-        </View>
-      }
-      renderItem={renderListItem}
-    />
+          }
+          ItemSeparatorComponent={() => <View className="h-0.5" />}
+          ListEmptyComponent={renderEmpty}
+        />
+      ) : (
+        <ScrollView
+          className="flex-1"
+          refreshControl={
+            <RefreshControl
+              refreshing={isRefreshing}
+              onRefresh={handleRefresh}
+              tintColor={colors.primary}
+            />
+          }>
+          {renderEmpty()}
+        </ScrollView>
+      )}
+    </View>
   );
 }
+
 
 function NotificationListSkeleton() {
   return (

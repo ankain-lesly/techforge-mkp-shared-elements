@@ -1,5 +1,5 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ANotification } from "@/@package/shared/types/schema";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from "zustand";
 import { devtools } from "zustand/middleware";
 
@@ -212,7 +212,7 @@ export const useNotificationStore = create<NotificationState>()(
 );
 
 // Keep the old export name for backward compatibility
-export const useNotifications = useNotificationStore;
+// export const useNotifications = useNotificationStore;
 
 // SSR-safe selectors
 export const useNotificationList = () => {
