@@ -61,13 +61,6 @@ interface ModalOptions extends Omit<
   // errorMessage?: string;
 }
 
-interface ShowModalOptions<T = any> extends Omit<CustomModalProps, "children"> {
-  component: React.ComponentType<any>;
-  priority?: number;
-  data?: T; // Data to pass to the modal component
-  onComplete?: (...result: any[]) => void; // Callback when modal completes
-}
-
 interface ConfirmModalExtraProps {
   confirmText?: string;
   cancelText?: string;
@@ -86,6 +79,16 @@ export interface LeeModalProps<T = any> extends Omit<
   onComplete: (...result: any[]) => void;
   modalId?: string;
   onClose: () => void;
+}
+
+type ShowModalBase<T = any> = Omit<LeeModalProps<T>, "modalId" | "onClose" | "onComplete">;
+
+interface ShowModalOptions<T = any> extends ShowModalBase<T> {
+  component: React.ComponentType<any>;
+  priority?: number;
+  onUpdate?: (...result: any[]) => void; // Callback when modal updates
+  onComplete?: (...result: any[]) => void;
+  onClose?: () => void;
 }
 
 export interface UseGlobalModalReturn {
@@ -325,7 +328,7 @@ export const useLeeModal = (): UseGlobalModalReturn => {
       // Production validation
       if (!options.component) return "";
 
-      const { component, priority, presentation, ...rest } = options;
+      const { component, priority, presentation, onComplete, onUpdate, ...rest } = options;
       const modalId = generateModalId("custom");
 
       const baseProps =
@@ -344,6 +347,7 @@ export const useLeeModal = (): UseGlobalModalReturn => {
         {
           ...rest,
           ...baseProps,
+          onComplete: onUpdate || onComplete,
           onClose: () => hideModal(modalId),
           visible: true,
         },

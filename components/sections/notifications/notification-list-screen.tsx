@@ -50,8 +50,8 @@ export function NotificationsListScreen() {
     modal.show({
       component: ActionSheetModal,
       data: {
-        subTitle: `Notifications`,
-        title: "Manage Notifications",
+        // subTitle: `Notifications`,
+        // title: "Manage Notifications",
         actions: options
       },
       presentation: "bottomFullScreen",

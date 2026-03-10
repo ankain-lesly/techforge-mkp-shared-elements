@@ -58,7 +58,7 @@ export default function IssueReportModal({
         <View className="w-12 h-1.5 bg-border rounded-full mb-4" />
         <ThemeText className="text-xl font-bold text-center">Report Issue</ThemeText>
         <Text className="text-foreground-muted text-center mt-1">
-          Tell us what's wrong with Order #{data.orderNumber}
+          Tell us what&apos;s wrong with Order #{data.orderNumber}
         </Text>
       </View>
 

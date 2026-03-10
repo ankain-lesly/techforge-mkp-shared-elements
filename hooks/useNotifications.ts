@@ -4,7 +4,7 @@ import { ANotification } from "@/@package/shared/types/schema";
 import { useAuth } from "@/stores/auth-store";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useMemo } from "react";
-import { formatDate, log } from "../lib/utils";
+import { formatDate } from "../lib/utils";
 
 /**
  * Group notifications by date
@@ -154,8 +154,6 @@ export function useNotifications() {
     () => groupByDate(notifications),
     [notifications],
   );
-
-  log({ groupedNotifications })
 
   // Convert grouped notifications to sections for FlatList
   const sections = useMemo((): NotificationSection[] => {
