@@ -6,7 +6,6 @@ import { ThemeText } from "@/@package/shared/components/ui/theme-text";
 import { useNotifications } from "@/@package/shared/hooks/useNotifications";
 import { useThemeColor } from "@/@package/shared/hooks/useThemeColor";
 import type { ANotification } from "@/@package/shared/types/schema";
-// import { useNotifications } from "@/hooks/useNotifications";
 import { useAuth } from "@/stores/auth-store";
 import { Feather } from "@expo/vector-icons";
 import { useRouter } from "expo-router";

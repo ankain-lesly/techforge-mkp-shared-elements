@@ -212,7 +212,7 @@ export const useNotificationStore = create<NotificationState>()(
 );
 
 // Keep the old export name for backward compatibility
-// export const useNotifications = useNotificationStore;
+// export const useNotifications = useNotifications;
 
 // SSR-safe selectors
 export const useNotificationList = () => {

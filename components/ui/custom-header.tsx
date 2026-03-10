@@ -10,7 +10,7 @@ import {
   NativeSafeAreaViewProps,
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
-import { useNotifications } from "../../stores/notification-store";
+import { useNotifications } from "../../hooks/useNotifications";
 import { BarsIcon } from "../icons";
 import HeaderContainer from "./header-container";
 import { ThemeText } from "./theme-text";
