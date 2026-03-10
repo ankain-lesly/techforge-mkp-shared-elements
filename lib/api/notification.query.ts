@@ -2,7 +2,6 @@ import { makeRequest } from "@/@package/shared/lib/api/utils/api-fetch";
 import { useNotificationStore } from "@/@package/shared/stores/notification-store";
 import { ANotification, NotificationPriority, NotificationType } from "@/@package/shared/types/schema";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { log } from "../utils";
  
 // Get notification by ID
 export const useGetNotificationById = (id: string) => {
@@ -220,7 +219,7 @@ export const useMarkNotificationAsRead = () => {
           readAt: notification.readAt || undefined,
         });
       }
-      log("Failed to mark notification as read:", error);
+      // log("Failed to mark notification as read:", error);
     },
   });
 };
@@ -260,7 +259,7 @@ export const useDeleteNotification = () => {
       // Rollback optimistic update on error
       // Re-add the notification (we need to restore it from cache or refetch)
       queryClient.invalidateQueries({ queryKey: ["notifications"] });
-      log("Failed to delete notification:", error);
+      // log("Failed to delete notification:", error);
     },
   });
 };
@@ -283,7 +282,7 @@ export const useUnregisterPushToken = () => {
 // Register Push token to database
 
 export async function registerExpoPushToken(payload: unknown) {
-  log("♻♻♻♻♻ Registering Push Tokens");
+  // log("♻♻♻♻♻ Registering Push Tokens");
   return makeRequest<{ token: string }>(
     "POST",
     "/notifications/register-token",

@@ -1,5 +1,4 @@
 import { NotificationCard } from "@/@package/shared/components/cards/notification-card";
-import { useLeeModal } from "@/@package/shared/components/modal/core/lee-modal-hook";
 import { CustomHeader } from "@/@package/shared/components/ui/custom-header";
 import { SkeletonUI } from "@/@package/shared/components/ui/skeleton-ui";
 import { ThemeText } from "@/@package/shared/components/ui/theme-text";
@@ -34,13 +33,11 @@ interface NotificationSection {
 export function NotificationsList() {
   const router = useRouter();
   const { colors } = useThemeColor();
-  const modal = useLeeModal();
   const { isAuthenticated } = useAuth();
   const [isRefreshing, setIsRefreshing] = useState(false);
   const insets = useSafeAreaInsets();
   const {
     sections,
-    unreadCount,
     isLoading,
     isError,
     error,

@@ -12,7 +12,7 @@ import {
   NOTIFICATION_TYPE_CONFIG,
   PRIORITY_CONFIG,
 } from "@/@package/shared/lib/notification-utils";
-import { cn } from "@/@package/shared/lib/utils";
+import { cn, formatDate } from "@/@package/shared/lib/utils";
 import type { ANotification } from "@/@package/shared/types/schema";
 import { Feather, Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
@@ -129,7 +129,7 @@ const RightAction = (prog: SharedValue<number>, drag: SharedValue<number>) => {
 };
 
 export const NotificationCard = React.memo(
-  ({ notification, onPress, formatRelativeTime }: NotificationCardProps) => {
+  ({ notification, onPress }: NotificationCardProps) => {
     useThemeColor(); // keep theme hook consistent with app styling
     const modal = useLeeModal();
 
@@ -158,9 +158,7 @@ export const NotificationCard = React.memo(
         : null;
 
     // Format time
-    const timeText = formatRelativeTime
-      ? formatRelativeTime(notification.createdAt)
-      : new Date(notification.createdAt).toLocaleDateString();
+    const timeText = formatDate(notification.createdAt)
 
     const subtitle = getNotificationSubtitle(notification);
 
@@ -304,7 +302,7 @@ export const NotificationCard = React.memo(
                   <View className="flex-row items-center gap-2">
                     <ThemeText
                       className={cn(
-                        "text-xs uppercase",
+                        "text-xs uppercase_",
                         !isRead ? "text-foreground-primary" : "text-foreground-muted"
                       )}>
                       {timeText}
