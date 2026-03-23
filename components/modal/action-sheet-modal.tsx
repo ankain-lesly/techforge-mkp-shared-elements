@@ -76,7 +76,7 @@ export default function ActionSheetModal({
                   color={action.isDestructive ? colors.destructive : action.isMuted ? colors.foregroundMuted : colors.foregroundMuted}
                 /> : <Feather name="circle" size={18} color={colors.foregroundMuted} />}
               <ThemeText
-                className={cn(`flex-1 text-base font-medium ${action.isSelected ? "text-primary" : action.isDestructive ? "text-destructive font-medium" : "text-foreground"}`, action.isMuted && "text-foreground-muted")}>
+                className={cn(`flex-1 text-base_ font-normal ${action.isSelected ? "text-primary" : action.isDestructive ? "text-destructive font-medium" : "text-foreground"}`, action.isMuted && "text-foreground-muted")}>
                 {action.title}
               </ThemeText>
             </Pressable>

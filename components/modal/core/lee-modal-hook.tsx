@@ -6,6 +6,7 @@ import { cn } from "@/@package/shared/lib/utils";
 import { useModalProvider } from "@/@package/shared/providers/modal-provider";
 import { CustomModalProps } from "@/@package/shared/types/modal";
 import React, { useCallback } from "react";
+import { CustomModal } from "../../ui/custom-modal";
 import GlobalLoadingModal from "../ui/global-loading-modal";
 
 /**
@@ -81,7 +82,7 @@ export interface LeeModalProps<T = any> extends Omit<
   onClose: () => void;
 }
 
-type ShowModalBase<T = any> = Omit<LeeModalProps<T>, "modalId" | "onClose" | "onComplete">;
+type ShowModalBase<T = any> = Omit<LeeModalProps<T>, "modalId" | "onClose" | "onComplete" | "data">;
 
 interface ShowModalOptions<T = any> extends ShowModalBase<T> {
   component: React.ComponentType<any>;
@@ -89,6 +90,7 @@ interface ShowModalOptions<T = any> extends ShowModalBase<T> {
   onUpdate?: (...result: any[]) => void; // Callback when modal updates
   onComplete?: (...result: any[]) => void;
   onClose?: () => void;
+  data?: T;
 }
 
 export interface UseGlobalModalReturn {
@@ -221,6 +223,7 @@ export const useLeeModal = (): UseGlobalModalReturn => {
 
       showModal(
         modalId,
+        CustomModal,
         UniversalModal,
         {
           ...options,
@@ -250,6 +253,7 @@ export const useLeeModal = (): UseGlobalModalReturn => {
 
       showModal(
         modalId,
+        CustomModal,
         UniversalModal,
         {
           ...options,
@@ -278,6 +282,7 @@ export const useLeeModal = (): UseGlobalModalReturn => {
 
       showModal(
         modalId,
+        CustomModal,
         UniversalModal,
         {
           ...options,
@@ -308,6 +313,7 @@ export const useLeeModal = (): UseGlobalModalReturn => {
 
       showModal(
         modalId,
+        CustomModal,
         UniversalModal,
         {
           ...options,
@@ -343,6 +349,7 @@ export const useLeeModal = (): UseGlobalModalReturn => {
 
       showModal(
         modalId,
+        CustomModal,
         options.component,
         {
           ...rest,
@@ -368,6 +375,7 @@ export const useLeeModal = (): UseGlobalModalReturn => {
 
       showModal(
         modalId,
+        CustomModal,
         GlobalLoadingModal,
         {
           title: options?.title,

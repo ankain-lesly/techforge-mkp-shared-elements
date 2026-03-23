@@ -32,7 +32,7 @@ import { useThemeColor } from "../hooks/useThemeColor";
 SplashScreen.preventAutoHideAsync();
 
 export function RootProviders({ children }: { children: ReactNode }) {
-  const { colors } = useThemeColor();
+  const { colors, theme } = useThemeColor();
 
   /**
    * :GLOBAL APP THEME SETUP
@@ -106,7 +106,7 @@ export function RootProviders({ children }: { children: ReactNode }) {
                         {/* Toast */}
                         <AppGlobalSocketListeners />
                         <AppStatsProvider />
-                        <StatusBar style="auto" />
+                        <StatusBar style={theme === "dark" ? "light" : "dark"} />
                       </LeeModalProvider>
                       {/* Network Status Bar */}
                       <NetworkStatusBar />

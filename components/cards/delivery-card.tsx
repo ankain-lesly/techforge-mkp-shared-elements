@@ -13,7 +13,10 @@ import ActionSheetModal from "@/@package/shared/components/modal/action-sheet-mo
 import {
   DeliveryContextActionsKeys, getDeliveryContextActions,
   getDeliveryStatusConfig,
-  getDeliveryTypeLabel
+  getDeliveryTypeLabel,
+  getDropoffAddress,
+  getPickupAddress,
+  getUsername
 } from "@/@package/shared/lib/delivery-utils";
 import { useDeliveryActions } from "../../hooks/useDeliveryActions";
 import { useLeeModal } from "../modal/core/lee-modal-hook";
@@ -29,22 +32,6 @@ interface DeliveryCardProps {
   nameType?: "vendor" | "customer"
   onPress?: () => void;
   // onLongPress?: () => void;
-}
-
-export function getUsername(d: Delivery, type: DeliveryCardProps["nameType"]): string {
-  const order = d.order;
-  const cName = order ? `${order.user?.firstName ?? ""} ${order.user?.lastName ?? ""}`.trim() || "Customer" : "Customer";
-  const vName = order ? order.vendor?.name?.trim() || "Vendor" : "Vendor";
-  return type === "vendor" ? vName : cName
-}
-export function getPickupAddress(d: Delivery): string {
-  const pickup = d.locations?.find((l) => l.type === "pickup");
-  return pickup?.address ?? "Pickup";
-}
-
-export function getDropoffAddress(d: Delivery): string {
-  const drop = d.locations?.find((l) => l.type === "dropoff");
-  return drop?.address ?? "Delivery";
 }
 
 export function DeliveryCard({ delivery, onPress, nameType = "customer", showPickup }: DeliveryCardProps) {
@@ -220,7 +207,7 @@ export function DeliveryActionsButton({ delivery, ref, filter }: ButtonProps) {
         handleMenuAction(id);
       },
     });
-  }, [modal, handleMenuAction]);
+  }, [delivery, filter, modal, handleMenuAction]);
 
   useImperativeHandle(ref, () => ({
     handleOpenMenu,

@@ -609,3 +609,81 @@ export function isEqual(a: any, b: any): boolean {
 
   return true;
 }
+
+// BUILD FILTERS
+
+export interface OptionsProps<T = string> {
+  label: string;
+  value: T;
+}
+
+export const ALL_VALUE = "__all__";
+
+export function buildLabel(
+  label: string,
+  count: number = 0,
+  showCount = false,
+): string {
+  const l = label
+    .split("_")
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+
+  return !showCount ? l : count > 0 ? `${l} (${count})` : l;
+}
+/** Build dropdown options with counts; show all options (including count 0). Total = "All X (N)". */
+export function buildOptions<T extends string>({
+  allLabel,
+  options = [],
+  stats,
+  showAllLabel,
+  showCount = true,
+}: {
+  allLabel?: string;
+  options?: OptionsProps<T>[];
+  stats?: Record<string, number>;
+  showAllLabel?: boolean;
+  showCount?: boolean;
+}): { label: string; value: T | typeof ALL_VALUE }[] {
+  const optionList = [];
+  const total =
+    stats != null ? Object.values(stats).reduce((sum, v) => sum + v, 0) : 0;
+
+  if (showAllLabel && allLabel)
+    optionList.push({
+      label: buildLabel(allLabel, total, showCount),
+      value: ALL_VALUE as T | typeof ALL_VALUE,
+    });
+
+  if (options.length === 0 && stats) {
+    for (const [key, value] of Object.entries(stats)) {
+      optionList.push({
+        label: buildLabel(key, value, showCount),
+        value: key as T | typeof ALL_VALUE,
+        count: value,
+      });
+    }
+  } else {
+    for (const option of options) {
+      const count = stats?.[option.value] ?? 0;
+      const label = buildLabel(option.label, count, showCount);
+
+      optionList.push({
+        ...option,
+        label,
+        count,
+      });
+    }
+  }
+
+  return optionList;
+}
+
+export const hasObjectData = (inputContext: any): boolean => {
+  if (!inputContext) return false;
+
+  // Check if any value is truthy (not null, undefined, or empty array)
+  return Object.values(inputContext).some((value) =>
+    Array.isArray(value) ? value.length > 0 : !!value,
+  );
+};

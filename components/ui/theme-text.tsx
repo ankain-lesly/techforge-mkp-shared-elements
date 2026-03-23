@@ -13,7 +13,7 @@ export interface ThemeTextProps extends TextProps {
 export function ThemeText({ children, selectableByDefault = false, ...props }: ThemeTextProps) {
   const selectable = props.selectable ?? (selectableByDefault ? true : undefined);
   return (
-    <Text {...props} selectable={selectable} className={cn("text-foreground text-base", props.className)}>
+    <Text {...props} selectable={selectable} className={cn("text-foreground text-base_", props.className)}>
       {children}
     </Text>
   );

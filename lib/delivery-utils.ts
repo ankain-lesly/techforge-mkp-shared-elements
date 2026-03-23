@@ -393,35 +393,36 @@ export function getDeliveryStatusColorClasses(status: DeliveryStatus) {
 //   }
 // };
 
-
 interface NextAction {
   id: DeliveryContextActionsKeys;
   button: ButtonProps;
 }
 
-export function getDeliveryNextActionNew (
+export function getDeliveryNextActionNew(
   status: DeliveryStatus,
-): NextAction | NextAction[]  {
-
+): NextAction | NextAction[] {
   switch (status) {
     case "confirmed":
     case "assigned":
-      return [{
-        id: "reject",
-        button: {
-          variant: "outline",
-          text: "Reject",
-          className: "px-12",
-        }
-      }, {
-        id: "accept",
-        button: {
-          variant: "theme",
-          text: "Accept Delivery",
-          className: "flex-1",
-          rightIcon: "arrow-right",
-        }
-      }];
+      return [
+        {
+          id: "reject",
+          button: {
+            variant: "outline",
+            text: "Reject",
+            className: "px-12",
+          },
+        },
+        {
+          id: "accept",
+          button: {
+            variant: "theme",
+            text: "Accept Delivery",
+            className: "flex-1",
+            rightIcon: "arrow-right",
+          },
+        },
+      ];
     case "arrived_at_pickup":
     case "enroute_to_pickup":
     case "accepted":
@@ -432,7 +433,7 @@ export function getDeliveryNextActionNew (
           text: "Next: Pickup & Confirm",
           className: "flex-1",
           rightIcon: "arrow-right",
-        }
+        },
       };
     case "arrived_at_dropoff":
     case "in_transit":
@@ -444,7 +445,7 @@ export function getDeliveryNextActionNew (
           text: "Next: Confirm Delivery",
           className: "flex-1",
           rightIcon: "arrow-right",
-        }
+        },
       };
     // case "delivered":
     // case "completed":
@@ -458,14 +459,14 @@ export function getDeliveryNextActionNew (
     //     }
     //   };
     default:
-      return []
+      return [];
   }
-};
+}
 
-export const getDeliveryPrimaryAction = (status: DeliveryStatus ) => {
-  const action = getDeliveryNextActionNew(status)
-  return Array.isArray(action) ? action : [action]
-} 
+export const getDeliveryPrimaryAction = (status: DeliveryStatus) => {
+  const action = getDeliveryNextActionNew(status);
+  return Array.isArray(action) ? action : [action];
+};
 
 // ====================
 // Flow Management Functions
@@ -630,9 +631,13 @@ export function getDeliveryContextActions(
       featherIcon: "rotate-ccw",
       isSelected: true,
     });
-  } 
-  
-  if (delivery.status !== "cancelled" && delivery.status !== "delivered" && delivery.status !== "completed") {
+  }
+
+  if (
+    delivery.status !== "cancelled" &&
+    delivery.status !== "delivered" &&
+    delivery.status !== "completed"
+  ) {
     // CODE: ---
     actions.push({
       id: "cancel",
@@ -644,16 +649,13 @@ export function getDeliveryContextActions(
   }
 
   // Safety Actions
-  actions.push(
-    {
-      id: "report_issue",
-      title: "Report Issue",
-      featherIcon: "alert-triangle",
-      systemIcon: "exclamationmark.triangle",
-      isDestructive: true,
-    },
-   
-  );
+  actions.push({
+    id: "report_issue",
+    title: "Report Issue",
+    featherIcon: "alert-triangle",
+    systemIcon: "exclamationmark.triangle",
+    isDestructive: true,
+  });
 
   return actions.filter((o) => !filter.includes(o.id));
 }
@@ -698,7 +700,7 @@ export const openGoogleOrAppleMaps = async (
   destination?: LocationCoords | DeliveryLocation,
   origin?: LocationCoords | DeliveryLocation,
 ) => {
-  if(!destination) return console.warn("Provide a destination")
+  if (!destination) return console.warn("Provide a destination");
   const { latitude: destLat, longitude: destLng } = destination;
   const { latitude: originLat, longitude: originLng } = origin || {};
 
@@ -744,8 +746,25 @@ export const openGoogleOrAppleMaps = async (
   Alert.alert(
     "No Map App Found",
     "Please install Google Maps or enable Apple Maps to get directions.",
-    [{ text: "OK" }]
+    [{ text: "OK" }],
   );
 };
 
- 
+export function getUsername(d: Delivery, type: UserType): string {
+  const order = d.order;
+  const cName = order
+    ? `${order.user?.firstName ?? ""} ${order.user?.lastName ?? ""}`.trim() ||
+      "Customer"
+    : "Customer";
+  const vName = order ? order.vendor?.name?.trim() || "Vendor" : "Vendor";
+  return type === "vendor" ? vName : cName;
+}
+export function getPickupAddress(d: Delivery): string {
+  const pickup = d.locations?.find((l) => l.type === "pickup");
+  return pickup?.address ?? "Pickup";
+}
+
+export function getDropoffAddress(d: Delivery): string {
+  const drop = d.locations?.find((l) => l.type === "dropoff");
+  return drop?.address ?? "Delivery";
+}

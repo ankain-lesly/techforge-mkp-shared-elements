@@ -1,3 +1,4 @@
+import { ViewStyle } from "react-native";
 
 export interface CustomModalProps {
   visible?: boolean;
@@ -29,10 +30,21 @@ export interface CustomModalProps {
   // hasTextInput?: boolean;
   // keyboardHeight?: number;
   // isKeyboardVisible?: boolean;
-  blurTint?: "light" | "dark" | "default" | "systemMaterial" | "systemThinMaterial" | "systemUltraThinMaterial" | "systemThickMaterial" | "systemChromeMaterial" | "prominent" | "extraLight";
+  blurTint?:
+    | "light"
+    | "dark"
+    | "default"
+    | "systemMaterial"
+    | "systemThinMaterial"
+    | "systemUltraThinMaterial"
+    | "systemThickMaterial"
+    | "systemChromeMaterial"
+    | "prominent"
+    | "extraLight";
 }
 
 type BackdropProps = React.ComponentType<{
+  style?: ViewStyle;
   onPress: () => void;
   className?: string;
   blurIntensity?: number;

@@ -3,20 +3,20 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
 // Define the theme types to ensure type safety.
-type Theme = "light" | "dark" | "system";
+export type Theme = "light" | "dark" | "system" | "fancy";
 
 // Define the shape of our store's state.
 // This interface makes the store strongly typed.
 interface AppStore {
   // State properties
-  theme: Theme;
+  // theme: Theme;
   onlineStatus: {
     isOnline: boolean;
     isUpdating: boolean;
   };
 
   // Actions (functions that modify the state)
-  setTheme: (theme: Theme) => void;
+  // setTheme: (theme: Theme) => void;
   setOnlineStatus: (isOnline: boolean) => void;
 }
 
@@ -33,13 +33,13 @@ export const useAppStore = create<AppStore>()(
     // `get` can be used to read the current state within an action.
     (set, get) => ({
       // Initial state
-      theme: "system",
+      // theme: "system",
       onlineStatus: {
         isOnline: false,
         isUpdating: false,
       },
       // Action implementations
-      setTheme: (theme) => set({ theme }),
+      // setTheme: (theme) => set({ theme }),
       setOnlineStatus: async (isOnline) => {
         // Get current state
         const currentState = get().onlineStatus;
@@ -74,10 +74,10 @@ export const useAppStore = create<AppStore>()(
       // Optionally, you can `partialize` the state to only save
       // specific parts of it.
       partialize: (state) => ({
-        theme: state.theme,
+        // theme: state.theme,
         // TODO: --- Backend will handle this
         // isOnline: state.isOnline,
       }),
-    }
-  )
+    },
+  ),
 );

@@ -1,11 +1,10 @@
 import { useThemeColor } from "@/@package/shared/hooks/useThemeColor";
 import { cn } from "@/@package/shared/lib/utils";
-import { Feather } from "@expo/vector-icons";
-import type React from "react";
-import { Text, View } from "react-native";
 import { Picker } from "@react-native-picker/picker";
+import type React from "react";
 import type { ControllerProps, FieldPath, FieldValues } from "react-hook-form";
 import { Controller } from "react-hook-form";
+import { Text, View } from "react-native";
 
 export interface FormSelectOption {
   label: string;

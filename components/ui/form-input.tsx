@@ -110,7 +110,7 @@ function BaseInput({
             returnKeyType={nextInputRef ? "next" : "done"}
             onSubmitEditing={() => nextInputRef?.current?.focus()}
             className={cn(
-              "border-2 rounded-2xl text-foreground text-base bg-background py-4",
+              "border-2 rounded-2xl text-foreground text-base bg-background py-3 focus:border-foreground/50",
               leftIcon ? "pl-12" : "pl-4",
               rightIcon || isPassword ? "pr-12" : "pr-4",
               errorText ? "border-destructive" : "border-border",

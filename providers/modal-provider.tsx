@@ -1,10 +1,10 @@
-import React, { createContext, ReactNode, useContext, useState } from "react";
+import React, { createContext, ReactNode, useContext, useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { CustomModal } from "../components/ui/custom-modal";
 
 // Modal Registry
 interface ModalItem {
   id: string;
+  modalComponent: React.ComponentType<any>;
   component: React.ComponentType<any>;
   props: any;
   priority: number;
@@ -13,16 +13,20 @@ interface ModalItem {
 interface ModalContextType {
   showModal: (
     id: string,
+    modalComponent: React.ComponentType<any>,
     component: React.ComponentType<any>,
     props: any,
     priority?: number
   ) => void;
   hideModal: (id?: string) => void;
   hideAllModals: () => void;
-  getActiveModals: () => ModalItem[];
+  modals: ModalItem[];
+  activeModal?: ModalItem;
+  // getModals: () => ModalItem[];
+  // getActiveModal?: () => ModalItem;
 }
 
-const ModalContext = createContext<ModalContextType | null>(null);
+export const ModalContext = createContext<ModalContextType | null>(null);
 
 export const useModalProvider = () => {
   const context = useContext(ModalContext);
@@ -41,6 +45,7 @@ export const LeeModalProvider: React.FC<ModalProviderProps> = ({ children }) => 
 
   const showModal = (
     id: string,
+    modalComponent: React.ComponentType<any>,
     component: React.ComponentType<any>,
     props: any,
     priority: number = 1000
@@ -50,10 +55,11 @@ export const LeeModalProvider: React.FC<ModalProviderProps> = ({ children }) => 
       const filtered = prev.filter((modal) => modal.id !== id);
 
       // Add new modal with priority sorting
-      const newModals = [...filtered, { id, component, props, priority }];
+      const newModals = [...filtered, { id, modalComponent, component, props, priority }];
 
       // Sort by priority (higher numbers on top)
-      return newModals.sort((a, b) => b.priority - a.priority);
+      // return newModals.sort((a, b) => b.priority - a.priority);
+      return newModals;
     });
   };
 
@@ -72,17 +78,25 @@ export const LeeModalProvider: React.FC<ModalProviderProps> = ({ children }) => 
     setModals([]);
   };
 
-  const getActiveModals = () => {
-    return modals;
-  };
+  // const getModals = () => {
+  //   return modals;
+  // };
+
+  // const getActiveModal = () => {
+  //   return modals[modals.length - 1];
+  // };
+
+  const activeModal = useMemo(() => {
+    return modals[modals.length - 1];
+  }, [modals])
 
   return (
     <ModalContext.Provider
-      value={{ showModal, hideModal, hideAllModals, getActiveModals }}>
+      value={{ showModal, hideModal, hideAllModals, modals, activeModal }}>
       {children}
 
       {/* Render all modals at the root level */}
-      {modals.map(({ id, component: Component, props }) => {
+      {modals.map(({ id, component: Component, modalComponent: Modal, props }) => {
         const handleClose = () => {
           props.onClose?.();
           // hideModal(id);
@@ -112,13 +126,14 @@ export const LeeModalProvider: React.FC<ModalProviderProps> = ({ children }) => 
             key={id}
             style={{
               // position: "absolute",
-              ...StyleSheet.absoluteFillObject,
+              ...StyleSheet.absoluteFill,
               // flex: 1,
               backgroundColor: "transparent",
               zIndex: 99999, // Highest possible z-index
             }}>
-            <CustomModal
+            <Modal
               {...props}
+              data={props?.data || {}}
               visible={props.visible || true}
               // onClose={handleClose}
               enableBackdropDismiss={
@@ -131,7 +146,7 @@ export const LeeModalProvider: React.FC<ModalProviderProps> = ({ children }) => 
                 onComplete={handleOnComplete}
                 modalId={id}
               />
-            </CustomModal>
+            </Modal>
           </View>
 
           //     </View>

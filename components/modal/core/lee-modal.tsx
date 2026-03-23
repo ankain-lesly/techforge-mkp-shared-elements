@@ -1,6 +1,7 @@
 import { useLeeModal } from "@/@package/shared/components/modal/core/lee-modal-hook";
 import { useModalProvider } from "@/@package/shared/providers/modal-provider";
 import React, { ReactNode, useEffect, useRef } from "react";
+import { CustomModal } from "../../ui/custom-modal";
 
 // Shared data structure with useLeeModal hook
 interface BaseLeeModalProps {
@@ -316,6 +317,7 @@ export const LeeCustomModal: React.FC<LeeCustomModalProps> = ({
 
       showModal(
         modalId,
+        CustomModal,
         CustomModalWrapper,
         {
           visible: true,

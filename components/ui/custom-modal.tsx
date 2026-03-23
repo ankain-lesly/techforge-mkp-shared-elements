@@ -1,14 +1,11 @@
 import { cn } from "@/@package/shared/lib/utils";
 import { CustomModalProps } from "@/@package/shared/types/modal";
-import { BlurView } from "expo-blur";
 import * as Haptics from "expo-haptics";
-import { ReactNode, useCallback, useEffect } from "react";
+import { useCallback, useEffect } from "react";
 import {
   BackHandler,
   Platform,
-  Pressable,
-  View,
-  ViewProps,
+  View
 } from "react-native";
 import Animated, {
   useAnimatedStyle,
@@ -17,8 +14,11 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { DefaultBackdrop } from "./custom-modal-ui";
 
-const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+export {
+  CustomModalFooter, CustomModalWrapper, DefaultBackdrop
+} from "./custom-modal-ui";
 
 export function CustomModal({
   visible,
@@ -102,7 +102,7 @@ export function CustomModal({
       scale.value = withTiming(0.8, { duration: 150 });
       translateY.value = withTiming(50, { duration: 150 });
     }
-  }, [visible, animationType]);
+  }, [visible, animationType, triggerHaptic, opacity, scale, translateY]);
 
   const backdropStyle = useAnimatedStyle(() => ({
     opacity: opacity.value,
@@ -162,6 +162,7 @@ export function CustomModal({
       }}>
       {/* Modal Backdrop */}
       <BackdropComponent
+        style={backdropStyle}
         onPress={handleBackdropPress}
         className={backdropClassName}
         blurIntensity={blurIntensity}
@@ -183,88 +184,3 @@ export function CustomModal({
     </Wrapper>
   );
 }
-
-// Custom Modal Backdrop
-
-type DefaultBackdropProps = {
-  onPress: () => void;
-  className?: string;
-  blurIntensity?: number;
-  blurTint?: CustomModalProps["blurTint"];
-};
-
-export const DefaultBackdrop = ({
-  className,
-  onPress,
-  blurIntensity = 20,
-  blurTint = "systemMaterial",
-  ...props
-}: DefaultBackdropProps) => (
-  <AnimatedPressable {...props} className="absolute inset-0" onPress={onPress}>
-    {Platform.OS === "ios" ? (
-      <BlurView
-        intensity={blurIntensity}
-        tint={blurTint}
-        className={cn("absolute inset-0", className)}
-      />
-    ) : (
-      <View
-        className={cn("absolute inset-0 bg-black/60", className)}
-      // style={{ backgroundColor: "rgba(0, 0, 0, 0.5)" }}
-      />
-    )}
-  </AnimatedPressable>
-);
-
-interface WrapperProps extends ViewProps {
-  className?: string;
-  contentClassName?: string;
-  children: ReactNode;
-  footer?: ReactNode;
-}
-
-// Custom Modal Wrapper (borderCurve: continuous for native look per building-native-ui)
-export const CustomModalWrapper = ({
-  className,
-  contentClassName,
-  children,
-  footer,
-  style,
-  ...props
-}: WrapperProps) => {
-  return (
-    <View
-      className={cn(
-        "bg-background dark:bg-background-primary rounded-2xl issue__shadow-lg ring-2 ring-blue-300/10 border border-foreground/10",
-        className
-      )}
-      style={[Platform.OS === "ios" && { borderCurve: "continuous" as const }, style]}
-      {...props}>
-      <View className={cn("px-6 py-6", contentClassName)}>{children}</View>
-      {footer}
-    </View>
-  );
-};
-
-interface CustomModalFooterProps extends ViewProps {
-  children: ReactNode;
-}
-// Custom Modal Footer (borderCurve: continuous for native look)
-export const CustomModalFooter = ({
-  className,
-  children,
-  style,
-  ...props
-}: CustomModalFooterProps) => {
-  return (
-    <View
-      {...props}
-      className={cn(
-        "px-6 py-4 border-t bg-background-primary rounded-b-2xl border-foreground/10 flex-row gap-3 items-center",
-        className
-      )}
-      style={[Platform.OS === "ios" && { borderCurve: "continuous" as const }, style]}>
-      {children}
-    </View>
-  );
-};

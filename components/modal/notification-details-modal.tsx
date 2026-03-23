@@ -10,7 +10,7 @@ import {
 import type { ANotification } from "@/@package/shared/types/schema";
 import { Feather } from "@expo/vector-icons";
 import React from "react";
-import { Pressable, ScrollView, View } from "react-native";
+import { ScrollView, View } from "react-native";
 
 interface NotificationDetailsData {
   notification: ANotification;
@@ -39,9 +39,8 @@ export function NotificationDetailsModal({
   });
 
   return (
-    <CustomModalWrapper className="bg-background rounded-t-2xl pb-safe">
-      <View className="self-center w-10 h-1 rounded-full bg-foreground/20 mb-4" />
-      <View className="flex-row items-center justify-between px-5 pt-2 pb-3">
+    <CustomModalWrapper className="bg-background rounded-t-2xl pb-safe" closeBtn title="Notification Details" nudge>
+      <View className="flex-row items-center justify-between pt-2 pb-3">
         <View className="flex-1 mr-3">
           <ThemeText className="text-[11px] font-medium text-foreground-muted uppercase tracking-wider">
             {subtitle}
@@ -50,16 +49,10 @@ export function NotificationDetailsModal({
             {notification.title}
           </ThemeText>
         </View>
-        <Pressable
-          onPress={onClose}
-          hitSlop={12}
-          className="min-w-11 min-h-11 items-center justify-center rounded-full bg-background-primary">
-          <Feather name="x" size={20} color={colors.foregroundMuted} />
-        </Pressable>
       </View>
 
       <ScrollView
-        className="px-5 pb-6"
+        className="pb-6"
         contentContainerStyle={{ paddingBottom: 24 }}
         showsVerticalScrollIndicator={false}>
         <View className="flex-row items-center gap-2 mb-3">
@@ -88,7 +81,7 @@ export function NotificationDetailsModal({
           </View>
         </View>
 
-        <ThemeText className="text-base text-foreground leading-6">
+        <ThemeText className="text-foreground leading-6">
           {notification.message}
         </ThemeText>
       </ScrollView>
