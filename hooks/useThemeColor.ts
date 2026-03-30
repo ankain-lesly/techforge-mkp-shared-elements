@@ -1,7 +1,6 @@
 import { useColorScheme } from "react-native";
 import { Uniwind, useUniwind } from "uniwind";
 import { type ThemeColorKey, getThemeColors } from "../constants/colors";
-import { log } from "../lib/utils";
 import { Theme } from "../stores/app-store";
 
 export const useThemeColor = () => {
@@ -42,7 +41,7 @@ export const useThemeColor = () => {
     setTheme(newTheme);
     Uniwind.setTheme(newTheme);
 
-    log("✅ [THEME.CHANGE]", {
+    console.log("✅ [THEME.CHANGE]", {
       // appTheme,
       newTheme,
     });

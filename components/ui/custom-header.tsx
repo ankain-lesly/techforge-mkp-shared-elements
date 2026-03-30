@@ -5,7 +5,13 @@ import { Feather, Ionicons } from "@expo/vector-icons";
 import { DrawerActions } from "@react-navigation/native";
 import { Href, useNavigation, useRouter } from "expo-router";
 import React from "react";
-import { Pressable, Text, TouchableOpacity, View, ViewProps } from "react-native";
+import {
+  Pressable,
+  Text,
+  TouchableOpacity,
+  View,
+  ViewProps,
+} from "react-native";
 import {
   NativeSafeAreaViewProps,
   useSafeAreaInsets,
@@ -33,12 +39,14 @@ interface HeaderProps extends ViewProps {
   subtitle?: string;
   centerTitle?: boolean;
   contentRight?: React.ReactElement;
+  contentBottom?: React.ReactElement;
   showDrawerButton?: boolean; // New prop to control drawer button visibility
   onBack?: () => void;
   backHref?: Href;
   topInsets?: boolean;
   bigTitle?: boolean;
 
+  contentBottomClassName?: string;
   className?: string;
 
   /**
@@ -83,6 +91,8 @@ export const CustomHeader: React.FC<HeaderProps> = ({
   subtitle,
   centerTitle = false,
   contentRight,
+  contentBottom,
+  contentBottomClassName = "",
   showDrawerButton = true, // Default to true
   className,
   showBorder = true,
@@ -123,7 +133,7 @@ export const CustomHeader: React.FC<HeaderProps> = ({
         "bg-card",
         showBorder && `border-b border-border`,
         sticky && "sticky top-0 z-50",
-        className
+        className,
       )}>
       {/* Top Insets */}
       {topInsets && (
@@ -173,7 +183,11 @@ export const CustomHeader: React.FC<HeaderProps> = ({
                 onPress={handleBack}
                 className="p-2 -mx-2_ min-h-11 min-w-11 items-center justify-center"
                 accessibilityLabel="Go back">
-                <Ionicons name="arrow-back" size={20} color={colors.foreground} />
+                <Ionicons
+                  name="arrow-back"
+                  size={20}
+                  color={colors.foreground}
+                />
               </TouchableOpacity>
             )}
             {contentLeft && contentLeft}
@@ -193,7 +207,9 @@ export const CustomHeader: React.FC<HeaderProps> = ({
               </Text>
             )}
             {subtitle && (
-              <Text className="text-base text-foreground-muted" numberOfLines={1}>
+              <Text
+                className="text-base text-foreground-muted"
+                numberOfLines={1}>
                 {subtitle}
               </Text>
             )}
@@ -213,8 +229,17 @@ export const CustomHeader: React.FC<HeaderProps> = ({
                 {title}
               </Text>
             )}
-            {subtitle && <Text className="text-lg text-foreground-muted">{subtitle}</Text>}
+            {subtitle && (
+              <Text className="text-lg text-foreground-muted">{subtitle}</Text>
+            )}
           </View>
+        </HeaderContainer>
+      )}
+      {contentBottom && (
+        <HeaderContainer
+          noBackground
+          className={`px-6 pt-0 ${contentBottomClassName}`}>
+          {contentBottom}
         </HeaderContainer>
       )}
     </View>
@@ -266,27 +291,29 @@ export const DrawerButton = ({
   );
 };
 
-
 interface NotificationButtonProps {
-  href: Href
+  href: Href;
 }
 export const NotificationButton = ({ href }: NotificationButtonProps) => {
-  const router = useRouter()
-  const { colors } = useThemeColor()
-  const { unreadCount } = useNotifications()
+  const router = useRouter();
+  const { colors } = useThemeColor();
+  const { unreadCount } = useNotifications();
 
   return (
     <Pressable
       onPress={() => router.push(href)}
-      className="relative p-2 rounded-lg _bg-background-primary"
-    >
+      className="relative p-2 rounded-lg _bg-background-primary">
       {/* <MaterialIcons name="notifications-active" size={24} color={colors.foregroundMuted} /> */}
       <Feather name="bell" size={22} color={colors.foregroundPrimary} />
-      {unreadCount > 0 && <View className="absolute top-0 right-0 w-2 h-2 bg-destructive/70 rounded-full" />}
+      {unreadCount > 0 && (
+        <View className="absolute top-0 right-0 w-2 h-2 bg-destructive/70 rounded-full" />
+      )}
     </Pressable>
-  )
-}
+  );
+};
 
-{/* <Pressable onPress={() => router.push("/notifications")} className="relative p-2 rounded-full active:bg-foreground/5 transition-colors">
+{
+  /* <Pressable onPress={() => router.push("/notifications")} className="relative p-2 rounded-full active:bg-foreground/5 transition-colors">
             <Feather name="bell" size={22} color={colors.foreground} />
-          </Pressable> */}
+          </Pressable> */
+}

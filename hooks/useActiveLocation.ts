@@ -3,7 +3,7 @@ import type { LocationCoords } from "@/@package/shared/types";
 import { useEffect, useMemo, useState } from "react";
 
 import { useLocation } from "@/@package/shared/hooks/useUserLocation";
-import { useLocationStore } from "../hooks/location-store";
+import { useLocationStore } from "../stores/location-store";
 
 function toCoords(loc?: LocationCoords) {
   if (!loc) return undefined;

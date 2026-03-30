@@ -2,13 +2,13 @@ import { cn } from "@/@package/shared/lib/utils";
 import { CustomModalProps } from "@/@package/shared/types/modal";
 import { Feather } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
-import { ReactNode } from "react";
+import React, { ReactNode, useMemo } from "react";
 import {
   Platform,
   Pressable,
   TouchableOpacity,
   View,
-  ViewProps
+  ViewProps,
 } from "react-native";
 import Animated from "react-native-reanimated";
 import { useThemeColor } from "../../hooks/useThemeColor";
@@ -43,11 +43,45 @@ export const DefaultBackdrop = ({
     ) : (
       <View
         className={cn("absolute inset-0 bg-black/60", className)}
-      // style={{ backgroundColor: "rgba(0, 0, 0, 0.5)" }}
+        // style={{ backgroundColor: "rgba(0, 0, 0, 0.5)" }}
       />
     )}
   </AnimatedPressable>
 );
+
+function extractSlots(children?: ReactNode) {
+  let contentElements: ReactNode[] = [];
+  let footerElement: ReactNode | null = null;
+  let isCompound = false;
+
+  // Iterate through all children
+  React.Children.forEach(children, (child) => {
+    // console.log({ CHILDD: child });
+    if (React.isValidElement(child)) {
+      // Check the displayName to identify our compound components
+      // (Fallback to child.type.name in case displayName isn't set, though it should be)
+      const childName =
+        (child.type as any)?.displayName || (child.type as any)?.name;
+
+      if (childName === "CustomModalFooter") {
+        footerElement = child;
+        isCompound = true;
+      } else if (childName === "CustomModalContent") {
+        contentElements.push(child);
+        isCompound = true;
+      } else {
+        // If it's a normal React element (div, span, etc.), treat it as content
+        contentElements.push(child);
+      }
+    }
+  });
+
+  // If no compound components were found, the raw children ARE the content
+  return {
+    content: isCompound ? contentElements : children,
+    footer: footerElement,
+  };
+}
 
 interface WrapperProps extends ViewProps {
   className?: string;
@@ -64,28 +98,40 @@ export const CustomModalWrapper = ({
   className,
   contentClassName,
   children,
-  footer,
+  footer: footerProp,
   style,
   title,
   nudge,
   closeBtn,
   ...props
 }: WrapperProps) => {
-  const { activeModal } = useModalProvider()
-  const { hideModal } = useModalProvider()
-  const { colors } = useThemeColor()
+  const { activeModal } = useModalProvider();
+  const { hideModal } = useModalProvider();
+  const { colors } = useThemeColor();
 
-  const isBottomSheet = activeModal?.props?.position === "bottom" && activeModal?.props?.className.includes('px-0')
+  const { content, footer: slotFooter } = useMemo(
+    () => extractSlots(children),
+    [children],
+  );
+
+  // slot footer wins, fallback to prop
+  const footer = slotFooter ?? footerProp;
+
+  const isBottomSheet =
+    activeModal?.props?.position === "bottom" &&
+    activeModal?.props?.className.includes("px-0");
 
   const renderCloseBtn = (absolute = false) => {
-    return closeBtn &&
-      <TouchableOpacity
-        onPress={() => hideModal()}
-        className={`w-10 h-10 items-center bg-card rounded-full justify-center ${absolute ? "absolute top-4 right-4" : ''}`}>
-        <Feather name="x" size={20} color={colors.foregroundSecondary} />
-      </TouchableOpacity>
-  }
-
+    return (
+      closeBtn && (
+        <TouchableOpacity
+          onPress={() => hideModal()}
+          className={`w-10 h-10 items-center bg-card rounded-full justify-center ${absolute ? "absolute top-4 right-4" : ""}`}>
+          <Feather name="x" size={20} color={colors.foregroundSecondary} />
+        </TouchableOpacity>
+      )
+    );
+  };
 
   return (
     <View
@@ -93,28 +139,37 @@ export const CustomModalWrapper = ({
         "bg-background dark:bg-background-primary rounded-t-3xl rounded-b-3xl issue__shadow-lg ring-2 ring-blue-300/10 border border-foreground/10",
         isBottomSheet && "rounded-t-3xl rounded-b-none border-b-0",
         // isBottomSheet && pb-safe
-        className
+        className,
       )}
-      style={[Platform.OS === "ios" && { borderCurve: "continuous" as const }, style]}
+      style={[
+        Platform.OS === "ios" && { borderCurve: "continuous" as const },
+        style,
+      ]}
       {...props}>
-
       {nudge && (
         <View className="self-center w-10 h-1 rounded-full bg-foreground/20 mt-4" />
       )}
 
       {title && (
         <View className="flex-row items-center justify-between px-6 py-4 border-b_border-border">
-          <ThemeText className="text-xl font-normal text-foreground">{title}</ThemeText>
+          <ThemeText className="text-xl font-normal text-foreground">
+            {title}
+          </ThemeText>
           {renderCloseBtn()}
         </View>
       )}
 
       {/* :Content */}
-      <View className={cn("px-6 py-6",
-        isBottomSheet && !footer && "pb-safe __-offset-4",
-        isBottomSheet && footer && "pb-0",
-        title && "pt-0",
-        contentClassName)}>{children}</View>
+      <View
+        className={cn(
+          "px-6 py-6",
+          isBottomSheet && !footer && "pb-safe __-offset-4",
+          isBottomSheet && footer && "pb-0",
+          title && "pt-0",
+          contentClassName,
+        )}>
+        {content}
+      </View>
       {/* Close BTN */}
 
       {!title && renderCloseBtn(true)}
@@ -122,6 +177,24 @@ export const CustomModalWrapper = ({
     </View>
   );
 };
+
+type SlotProps = {
+  children: ReactNode;
+  className?: string;
+};
+
+const ModalContent = ({ children }: SlotProps) => <>{children}</>;
+ModalContent.displayName = "CustomModalContent";
+
+const ModalFooter = ({ children, className }: SlotProps) => (
+  <CustomModalFooter className={className}>{children}</CustomModalFooter>
+);
+ModalFooter.displayName = "CustomModalFooter";
+
+CustomModalWrapper.Content = ModalContent;
+CustomModalWrapper.Footer = ModalFooter;
+
+// ============  Compound Components Ends ==============
 
 interface CustomModalFooterProps extends ViewProps {
   children: ReactNode;
@@ -133,8 +206,10 @@ export const CustomModalFooter = ({
   style,
   ...props
 }: CustomModalFooterProps) => {
-  const { activeModal } = useModalProvider()
-  const isBottomSheet = activeModal?.props?.position === "bottom" && activeModal?.props?.className?.includes('px-0')
+  const { activeModal } = useModalProvider();
+  const isBottomSheet =
+    activeModal?.props?.position === "bottom" &&
+    activeModal?.props?.className?.includes("px-0");
 
   return (
     <View
@@ -143,9 +218,12 @@ export const CustomModalFooter = ({
         "px-6 py-4 border-t border-t-border bg-card rounded-b-2xl gap-0.5",
         isBottomSheet && "pb-safe-offset-4",
         // isBottomSheet && "rounded-b-none",
-        className
+        className,
       )}
-      style={[Platform.OS === "ios" && { borderCurve: "continuous" as const }, style]}>
+      style={[
+        Platform.OS === "ios" && { borderCurve: "continuous" as const },
+        style,
+      ]}>
       {children}
     </View>
   );

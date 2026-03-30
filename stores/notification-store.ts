@@ -1,5 +1,7 @@
 import { ANotification } from "@/@package/shared/types/schema";
+// Use the storage Util
 import AsyncStorage from "@react-native-async-storage/async-storage";
+
 import { create } from "zustand";
 import { devtools } from "zustand/middleware";
 
@@ -32,7 +34,6 @@ interface NotificationState {
   getNotificationsByType: (type: string) => ANotification[];
   getUnreadNotifications: () => ANotification[];
 }
-
 
 export const useNotificationStore = create<NotificationState>()(
   devtools(

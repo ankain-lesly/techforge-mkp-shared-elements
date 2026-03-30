@@ -1,5 +1,6 @@
 import { env } from "@/config/env";
 import axios, { AxiosError } from "axios";
+import { log } from "../../utils";
 
 const API_BASE_URL = env.APP_API_URL;
 const SHOULD_LOG = __DEV__; // Only log in development
@@ -42,16 +43,16 @@ apiClient.interceptors.request.use(
     const token = useAuth.getState().token;
 
     // Skip token refresh interceptor for refresh requests
-    const skipInterceptor = config.headers?.['X-Skip-Interceptor'];
+    const skipInterceptor = config.headers?.["X-Skip-Interceptor"];
 
     if (token && !skipInterceptor) {
       config.headers.Authorization = `Bearer ${token}`;
     }
 
     if (SHOULD_LOG) {
-      // console.log("/////////////////////////");
-      console.log("🔄 Request:");
-      console.log(
+      // log("/////////////////////////");
+      log("🔄 Request:");
+      log(
         JSON.stringify(
           {
             url: `${config.method?.toUpperCase()} 🌐 ${config.baseURL}${config.url}`,
@@ -61,25 +62,25 @@ apiClient.interceptors.request.use(
             // headers: config.headers,
           },
           null,
-          2
-        )
+          2,
+        ),
       );
     }
 
     return config;
   },
   (error) => {
-    console.log("🚨 Request Error:", error);
+    log("🚨 Request Error:", error);
     return Promise.reject(error);
-  }
+  },
 );
 
 // Response interceptor with token refresh logic
 apiClient.interceptors.response.use(
   (response) => {
     if (SHOULD_LOG) {
-      console.log("✅ Response:");
-      console.log(
+      log("✅ Response:");
+      log(
         JSON.stringify(
           {
             url: `${response.status} ♻ ${response.config.url}`,
@@ -87,8 +88,8 @@ apiClient.interceptors.response.use(
             // data: response.data,
           },
           null,
-          2
-        )
+          2,
+        ),
       );
     }
 
@@ -99,12 +100,12 @@ apiClient.interceptors.response.use(
       ...err,
       _message: err.message,
       message: err.response?.data?.message || err.message,
-    }
+    };
     const originalRequest = error.config as any;
 
     if (SHOULD_LOG) {
-      console.log("❌ Response Error:");
-      console.log(
+      log("❌ Response Error:");
+      log(
         JSON.stringify(
           {
             url: originalRequest?.url,
@@ -113,15 +114,15 @@ apiClient.interceptors.response.use(
             data: error.response?.data,
           },
           null,
-          2
-        )
+          2,
+        ),
       );
     }
 
     // Handle 401 Unauthorized
     if (error.response?.status === 401 && !originalRequest._retry) {
       // Skip token refresh for refresh endpoint itself
-      if (originalRequest.headers?.['X-Skip-Interceptor']) {
+      if (originalRequest.headers?.["X-Skip-Interceptor"]) {
         return Promise.reject(error);
       }
 
@@ -168,5 +169,5 @@ apiClient.interceptors.response.use(
     }
 
     return Promise.reject(error);
-  }
+  },
 );
