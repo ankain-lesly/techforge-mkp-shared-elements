@@ -106,7 +106,9 @@ export function RootProviders({ children }: { children: ReactNode }) {
                         {/* Toast */}
                         <AppGlobalSocketListeners />
                         <AppStatsProvider />
-                        <StatusBar style={theme === "dark" ? "light" : "dark"} />
+                        <StatusBar
+                          style={theme === "dark" ? "light" : "dark"}
+                        />
                       </LeeModalProvider>
                       {/* Network Status Bar */}
                       <NetworkStatusBar />

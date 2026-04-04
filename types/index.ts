@@ -21,8 +21,8 @@ export interface PaginatedResponse<T> extends ApiResponse<T> {
 export type API_REQUEST_METHOD = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
 export interface LocationCoords {
-  latitude: number | string;
-  longitude: number | string;
+  latitude: number;
+  longitude: number;
   latitudeDelta?: number | null;
   longitudeDelta?: number | null;
   // System

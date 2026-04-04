@@ -16,7 +16,10 @@ function toCoords(loc?: LocationCoords) {
   return { latitude, longitude };
 }
 
-export function useActiveLocation() {
+interface ActiveSettings {
+  onlyFetchIfServicesEnabled?: boolean;
+}
+export function useActiveLocation(settings?: ActiveSettings) {
   const mode = useLocationStore((s) => s.mode);
   const manual = useLocationStore((s) => s.manual);
   const gps = useLocationStore((s) => s.gps);
@@ -29,8 +32,10 @@ export function useActiveLocation() {
   } = useLocation({
     autoRefreshOnMount: true,
     watch: false,
+
     // When mode is gps: check if location services are enabled first; if disabled, do not request permission
-    onlyFetchIfServicesEnabled: mode === "gps",
+    onlyFetchIfServicesEnabled: true,
+    // ...settings,
   });
 
   const [gpsLabel, setGpsLabel] = useState<string | undefined>(gps?.label);

@@ -1,5 +1,3 @@
-import { useLeeModal } from "@/@package/shared/components/modal/core/lee-modal-hook";
-import ThemeModal from "@/@package/shared/components/modal/theme-modal";
 import { useThemeColor } from "@/@package/shared/hooks/useThemeColor";
 import { Feather } from "@expo/vector-icons";
 import { useCallback, useEffect } from "react";
@@ -12,19 +10,22 @@ import Animated, {
   withDelay,
   withSequence,
   withSpring,
-  withTiming
+  withTiming,
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
+import { useResolveClassNames } from "uniwind";
+import { useLeeModal } from "../modal/core/lee-modal-hook";
+import ThemeModal from "../modal/theme-modal";
 
 export default function ThemeSwitch({
   showLabel = true,
-  short = false
+  short = false,
 }: {
   showLabel?: boolean;
   short?: boolean;
 }) {
-  const { theme, toggleTheme, colors } = useThemeColor();
-  const modal = useLeeModal()
+  const { theme, toggleTheme } = useThemeColor();
+  const modal = useLeeModal();
 
   const toggleThemeOnJS = useCallback(() => {
     toggleTheme();
@@ -49,7 +50,7 @@ export default function ThemeSwitch({
     // Morph animation
     morphProgress.value = withSequence(
       withTiming(1, { duration: 300, easing: Easing.bezier(0.4, 0, 0.2, 1) }),
-      withTiming(0, { duration: 300, easing: Easing.bezier(0.4, 0, 0.2, 1) })
+      withTiming(0, { duration: 300, easing: Easing.bezier(0.4, 0, 0.2, 1) }),
     );
   }, [backgroundOpacity, morphProgress, theme]);
 
@@ -59,7 +60,7 @@ export default function ThemeSwitch({
     scale.value = withSequence(
       withSpring(0.9, { damping: 12, stiffness: 400 }),
       withSpring(1.05, { damping: 8, stiffness: 300 }),
-      withSpring(1, { damping: 15, stiffness: 300 })
+      withSpring(1, { damping: 15, stiffness: 300 }),
     );
 
     // Rotation animation with smooth easing
@@ -71,13 +72,13 @@ export default function ThemeSwitch({
     // Particle effect
     particleScale.value = withSequence(
       withTiming(1, { duration: 200 }),
-      withTiming(0, { duration: 300 })
+      withTiming(0, { duration: 300 }),
     );
 
     // Text slide animation
     textTranslateX.value = withSequence(
       withTiming(-20, { duration: 150 }),
-      withTiming(0, { duration: 300 })
+      withTiming(0, { duration: 300 }),
     );
 
     // Icon fade animation with delay
@@ -131,17 +132,19 @@ export default function ThemeSwitch({
     ],
   }));
 
-
   const handleThemeModal = () => {
     modal.show({
       component: ThemeModal,
       className: "max-w-sm mx-auto w-full",
       animationType: "slide",
     });
-  }
+  };
 
   return (
-    <TouchableOpacity onPress={handlePress} activeOpacity={0.8} onLongPress={handleThemeModal}>
+    <TouchableOpacity
+      onPress={handlePress}
+      activeOpacity={0.8}
+      onLongPress={handleThemeModal}>
       <Animated.View
         style={[
           containerStyle,
@@ -220,7 +223,7 @@ export default function ThemeSwitch({
           <Feather
             name={isDark ? "sun" : "moon"}
             size={22}
-            color={colors.foreground}
+            style={useResolveClassNames("text-foreground")}
           />
         </Animated.View>
 
@@ -228,7 +231,6 @@ export default function ThemeSwitch({
         {showLabel && (
           <Animated.Text
             className="text-foreground"
-
             style={[
               textStyle,
               {

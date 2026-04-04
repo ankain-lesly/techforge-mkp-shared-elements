@@ -1,17 +1,17 @@
 import { Badge } from "@/@package/shared/components/badge";
-import ActionSheetModal, { ActionSheetAction } from "@/@package/shared/components/modal/action-sheet-modal";
+import ActionSheetModal, {
+  ActionSheetAction,
+} from "@/@package/shared/components/modal/action-sheet-modal";
 import { useLeeModal } from "@/@package/shared/components/modal/core/lee-modal-hook";
 import { CustomHeader } from "@/@package/shared/components/ui/custom-header";
 import { useNotifications } from "@/@package/shared/hooks/useNotifications";
 import { useThemeColor } from "@/@package/shared/hooks/useThemeColor";
 
 // import { useNotifications } from "@/hooks/useNotifications";
+import { useAuth } from "@/stores/auth-store";
 import { Ionicons } from "@expo/vector-icons";
 import React, { useCallback } from "react";
-import {
-  TouchableOpacity,
-  View
-} from "react-native";
+import { TouchableOpacity, View } from "react-native";
 import { NotificationsList } from "./notification-list";
 
 /**
@@ -25,7 +25,7 @@ import { NotificationsList } from "./notification-list";
 export function NotificationsListScreen() {
   const modal = useLeeModal();
   const { colors } = useThemeColor();
-
+  const { isAuthenticated } = useAuth();
   const { unreadCount } = useNotifications();
 
   // const markAllMutation = useMarkAllAsRead()
@@ -52,7 +52,7 @@ export function NotificationsListScreen() {
       data: {
         // subTitle: `Notifications`,
         // title: "Manage Notifications",
-        actions: options
+        actions: options,
       },
       presentation: "bottomFullScreen",
       onComplete: (id: string) => {
@@ -68,8 +68,7 @@ export function NotificationsListScreen() {
         }
       },
     });
-
-  }, [])
+  }, [modal]);
 
   return (
     <View className="flex-1 bg-background">
@@ -77,29 +76,32 @@ export function NotificationsListScreen() {
         title="Notifications"
         className="bg-background-primary"
         contentRight={
-          <View className="flex-row items-center gap-2">
-            {unreadCount > 0 ? (
-              <Badge
-                label={unreadCount > 99 ? "99+" : unreadCount.toString()}
-                color="#fff"
-                bgColor={colors.destructive}
-                size="sm"
-              />
-            ) : null}
-            {/* Mark All as Read */}
-            {/* Mark All as Read */}
-            {/* Mark All as Read */}
-            <TouchableOpacity
-              // onPress={() => router.push("/(drawer)/(tabs)/notifications")}
-              onPress={handleMenuOptions}
-              className="p-2 rounded-lg">
-              <Ionicons
-                name="ellipsis-vertical"
-                size={20}
-                color={colors.foreground}
-              />
-            </TouchableOpacity>
-          </View>
+          isAuthenticated && (
+            <View className="flex-row items-center gap-2">
+              {unreadCount > 0 ? (
+                <Badge
+                  label={unreadCount > 99 ? "99+" : unreadCount.toString()}
+                  color="#fff"
+                  bgColor={colors.destructive}
+                  size="sm"
+                />
+              ) : null}
+              {/* Mark All as Read */}
+              {/* Mark All as Read */}
+              {/* Mark All as Read */}
+
+              <TouchableOpacity
+                // onPress={() => router.push("/(drawer)/(tabs)/notifications")}
+                onPress={handleMenuOptions}
+                className="p-2 rounded-lg">
+                <Ionicons
+                  name="ellipsis-vertical"
+                  size={20}
+                  color={colors.foreground}
+                />
+              </TouchableOpacity>
+            </View>
+          )
         }
       />
       <NotificationsList />

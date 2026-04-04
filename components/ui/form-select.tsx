@@ -8,7 +8,7 @@ import { Text, View } from "react-native";
 
 export interface FormSelectOption {
   label: string;
-  value: string;
+  value?: any;
   disabled?: boolean;
 }
 
@@ -42,7 +42,9 @@ export function FormSelect<
   return (
     <View className={cn("", className)}>
       {label && (
-        <Text className="text-md font-medium text-foreground mb-2">{label}</Text>
+        <Text className="text-md font-medium text-foreground mb-2">
+          {label}
+        </Text>
       )}
       <Controller
         control={control}
@@ -56,22 +58,20 @@ export function FormSelect<
                 "border rounded-xl bg-background-primary",
                 error ? "border-destructive" : "border-border",
                 disabled && "opacity-50",
-              )}
-            >
+              )}>
               <Picker
                 selectedValue={value || ""}
                 onValueChange={onChange}
                 enabled={!disabled}
                 style={{
                   color: colors.foreground,
-                }}
-              >
+                }}>
                 {placeholder && (
                   <Picker.Item label={placeholder} value="" enabled={false} />
                 )}
                 {options.map((option) => (
                   <Picker.Item
-                    key={option.value}
+                    key={option.value.toString()}
                     label={option.label}
                     value={option.value}
                     enabled={!option.disabled && !disabled}
@@ -80,7 +80,9 @@ export function FormSelect<
               </Picker>
             </View>
             {error && (
-              <Text className="text-sm text-destructive mt-1">{error.message}</Text>
+              <Text className="text-sm text-destructive mt-1">
+                {error.message}
+              </Text>
             )}
           </View>
         )}

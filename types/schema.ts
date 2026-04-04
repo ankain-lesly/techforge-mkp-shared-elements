@@ -110,14 +110,20 @@ export type AddressType =
   | "return"
   | "others";
 export type VehicleType = "bicycle" | "motorbike" | "taxi" | "van" | "truck";
-export type DiscountType = "percentage" | "fixed_amount" | "free_delivery";
+export type DiscountType = "percentage" | "fixed_amount" | "free_delivery" | "payable_amount";
 export type CouponAppliesTo =
   | "platform"
   | "vendor"
   | "product"
   | "category"
-  | "driver";
-export type CouponStatus = "valid" | "invalid" | "expired";
+  | "driver"
+  | "order"
+  | "delivery";
+export type CouponStatus = "pending" | "active" | "inactive" | "expired" | "archived" | "suspended";
+export type CouponUsageStatus = "pending" | "applied" | "completed" | "expired" | "cancelled" | "reversed" | "rejected";
+export type CampaignType = "seasonal" | "promotional" | "referral" | "loyalty" | "retention" | "cart_recovery" | "first_purchase" | "volume_discount";
+export type CouponVisibility = "public" | "hidden" | "targeted" | "admin_only";
+export type CouponFundingType = "platform" | "vendor" | "driver" | "hybrid";
 export type NotifyPlatformType = "mobile" | "web";
 export type NotificationChannel =
   | "default"
@@ -572,6 +578,7 @@ export interface Delivery {
   locations?: DeliveryLocation[];
   history?: DeliveryStatusHistory[];
   media?: MediaFile[];
+  supportTickets: SupportTicket[];
 }
 
 export interface DeliveryLocation {
@@ -692,18 +699,36 @@ export interface ProductAttribute {
 // Coupon interface (from Prisma schema)
 export interface Coupon {
   id: string;
-  creatorId: string;
   code: string;
+  creatorId: string;
+  creatorType: UserType;
   appliesTo: CouponAppliesTo;
+  targetIds: string[];
   type: DiscountType;
   amount: string;
-  expiresAt: string; // Date;
-  createdAt: string; // Date;
-  updatedAt: string; // Date;
+  maxDiscount: string | null;
+  minOrderValue: string | null;
+  startsAt: string;
+  expiresAt: string;
   status: CouponStatus;
+  maxUsesGlobal: number | null;
+  maxUsesPerUser: number;
+  name: string;
+  description: string | null;
+  terms: string | null;
+  visibility: CouponVisibility;
+  channels: string[];
+  campaignId: string | null;
+  fundedBy: CouponFundingType;
+  metadata: any | null;
+  createdAt: string;
+  updatedAt: string;
 
   // Relations
-  usage?: CouponUsage[];
+  campaign?: Campaign | null;
+  usages?: CouponUsage[];
+  logs?: CouponAuditLog[];
+  orders?: Order[];
 }
 
 export interface Product {
@@ -820,6 +845,7 @@ export interface Order {
   items?: OrderItem[];
   statuses?: OrderStatusHistory[];
   reviews?: Review[];
+  supportTickets: SupportTicket[];
 }
 
 export interface OrderItem {
@@ -900,18 +926,54 @@ export interface CartItem {
 
 export interface CouponUsage {
   id: string;
-  cartId: string;
   couponId: string;
   userId: string;
-  orderId: string; // | null;
-  usedAt: string; // Date;
-  discountApplied: string;
+  userType: UserType;
+  orderId: string | null;
+  cartId: string | null;
+  discountAmount: string;
+  status: CouponUsageStatus;
+  validatedAt: string | null;
+  metadata: any | null;
+  createdAt: string;
+  updatedAt: string;
 
   // Relations
-  cart?: Cart;
   coupon?: Coupon;
   user?: User;
-  order?: Order; // | null;
+  order?: Order | null;
+  cart?: Cart | null;
+}
+
+export interface Campaign {
+  id: string;
+  name: string;
+  description: string | null;
+  type: CampaignType;
+  isActive: boolean;
+  priority: number;
+  startsAt: string;
+  endsAt: string | null;
+  metadata: any | null;
+  createdAt: string;
+  updatedAt: string;
+
+  // Relations
+  coupons?: Coupon[];
+}
+
+export interface CouponAuditLog {
+  id: string;
+  couponId: string;
+  actorId: string;
+  actorType: UserType;
+  action: string;
+  changes: any | null;
+  reason: string | null;
+  createdAt: string;
+
+  // Relations
+  coupon?: Coupon;
 }
 
 export interface Wishlist {

@@ -12,7 +12,7 @@ import Animated, {
   withSpring,
   withTiming,
 } from "react-native-reanimated";
-import { useResolveClassNames } from 'uniwind';
+import { useResolveClassNames } from "uniwind";
 import { useWebSocket } from "../providers/websocket-provider";
 import ThemeSwitch from "./common/theme-switch";
 
@@ -25,7 +25,7 @@ export default function StatsTooltipProvider() {
 
   const [isExpanded, setIsExpanded] = useState<boolean | null>(null);
   // const styleClrLight = useResolveClassNames("text-background")
-  const styleClrDark = useResolveClassNames("text-foreground")
+  const styleClrDark = useResolveClassNames("text-foreground");
 
   // Animation values
   const expandAnimation = useSharedValue(1);
@@ -56,7 +56,7 @@ export default function StatsTooltipProvider() {
       healthRotation.value = withRepeat(
         withTiming(360, { duration: 800 }),
         -1,
-        false
+        false,
       );
     } else {
       // Back to 0 smoothly
@@ -122,23 +122,19 @@ export default function StatsTooltipProvider() {
   // }
 
   return (
-    <View className="absolute bottom-1/4 left-0 z-50 items-center justify-center"
-    >
+    <View className="absolute bottom-1/4 left-0 z-50 items-center justify-center">
       {isExpanded && (
         <Animated.View
           className={`border border-l-0 bg-background-secondary border-foreground-muted/30 rounded-ee-2xl rounded-es-2xl py-3 px-0 shadow-xl elevation-8`}
-          style={containerStyle}
-        >
+          style={containerStyle}>
           <Animated.View
             className={`flex-col items-center justify-between gap-y-3 px-0 py-0`}
-            style={contentStyle}
-          >
+            style={contentStyle}>
             {/* App Health Status */}
             <TouchableOpacity
-              className={`w-10 h-10 rounded-full items-center justify-center ${!data ? "bg-destructive" : 'bg-success'}`}
+              className={`w-10 h-10 rounded-full items-center justify-center ${!data ? "bg-destructive" : "bg-success"}`}
               onPress={() => refetch()}
-              activeOpacity={0.8}
-            >
+              activeOpacity={0.8}>
               <Animated.View style={healthIconAnimatedStyle}>
                 <Feather
                   name={data ? "check-circle" : "refresh-cw"}
@@ -152,8 +148,7 @@ export default function StatsTooltipProvider() {
 
             {/* WebSocket Status */}
             <View
-              className={`w-10 h-10 rounded-full ${isConnected ? "bg-success" : "bg-destructive"} items-center justify-center`}
-            >
+              className={`w-10 h-10 rounded-full ${isConnected ? "bg-success" : "bg-destructive"} items-center justify-center`}>
               <Feather
                 name={isConnected ? "wifi" : "wifi-off"}
                 size={16}
@@ -169,8 +164,7 @@ export default function StatsTooltipProvider() {
             <TouchableOpacity
               className="w-10 h-10 rounded-full items-center justify-center"
               onPress={handleToggle}
-              activeOpacity={0.8}
-            >
+              activeOpacity={0.8}>
               <Animated.View style={handleStyle}>
                 <Feather name="x" size={25} style={styleClrDark} />
               </Animated.View>
@@ -182,8 +176,7 @@ export default function StatsTooltipProvider() {
       {!isExpanded && (
         <TouchableOpacity onPress={handleToggle} activeOpacity={0.8}>
           <Animated.View
-            className={`items-center justify-center h-15 px-2.5 py-2.5 border border-l-0 bg-background-primary border-foreground-muted/30 rounded-ee-full rounded-es-full shadow-xl elevation-8`}
-          >
+            className={`items-center justify-center h-15 px-2.5 py-2.5 border border-l-0 bg-background-primary border-foreground-muted/30 rounded-ee-full rounded-es-full shadow-xl elevation-8`}>
             <Feather name="more-vertical" size={20} style={styleClrDark} />
           </Animated.View>
         </TouchableOpacity>

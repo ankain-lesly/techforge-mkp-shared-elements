@@ -3,7 +3,6 @@ import { log } from "@/@package/shared/lib/utils";
 import { LocationCoords } from "@/@package/shared/types";
 import * as Location from "expo-location";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Alert } from "react-native";
 
 type HookOptions = Location.LocationOptions & {
   watch?: boolean;
@@ -23,7 +22,7 @@ type HookResult = {
   location?: LocationCoords;
   error: string | null;
   status: "idle" | "loading" | "success" | "error";
-  refreshLocation: () => Promise<void>;
+  refreshLocation: () => Promise<LocationCoords | undefined>;
 };
 
 export const useLocation = (options: HookOptions = {}): HookResult => {
@@ -38,9 +37,9 @@ export const useLocation = (options: HookOptions = {}): HookResult => {
 
   const {
     watch = false,
-    autoRefreshOnError = true,
+    autoRefreshOnError = false,
     autoRefreshOnMount = true,
-    retryAttempts = 3,
+    retryAttempts = 1,
     retryDelay = 2000,
     onlyFetchIfServicesEnabled = false,
     ...locationOptions
@@ -54,7 +53,7 @@ export const useLocation = (options: HookOptions = {}): HookResult => {
       enableHighAccuracy: true,
       ...locationOptions,
     }),
-    [locationOptions]
+    [locationOptions],
   );
 
   // Stable fetchLocation function that doesn't change on every render
@@ -71,7 +70,7 @@ export const useLocation = (options: HookOptions = {}): HookResult => {
           if (!isEnabled) {
             logMain("❌ Location services disabled; not requesting permission");
             setError(
-              "Location services are disabled. Enable them in device settings to use GPS."
+              "Location services are disabled. Enable them in device settings to use GPS.",
             );
             setStatus("error");
             return;
@@ -97,10 +96,14 @@ export const useLocation = (options: HookOptions = {}): HookResult => {
 
         // Try to get last known position first for immediate feedback
         logMain("📍 Getting last known position...");
+
+        let lastPosition: LocationCoords | undefined = undefined;
+        let currentPosition: LocationCoords | undefined = undefined;
+
         const lastKnownPosition = await Location.getLastKnownPositionAsync();
         if (lastKnownPosition) {
           logMain("📍 Last known position found:", lastKnownPosition.coords);
-          setLocation({
+          lastPosition = {
             latitude: lastKnownPosition.coords.latitude,
             longitude: lastKnownPosition.coords.longitude,
             accuracy: lastKnownPosition.coords.accuracy,
@@ -108,7 +111,8 @@ export const useLocation = (options: HookOptions = {}): HookResult => {
             altitudeAccuracy: lastKnownPosition.coords.altitudeAccuracy ?? null,
             heading: lastKnownPosition.coords.heading ?? null,
             speed: lastKnownPosition.coords.speed ?? null,
-          });
+          };
+          setLocation(lastPosition);
           // Set status to success for immediate feedback
           logMain("✅ Setting status to success (last known)");
           setStatus("success");
@@ -119,7 +123,7 @@ export const useLocation = (options: HookOptions = {}): HookResult => {
         const position = await Location.getCurrentPositionAsync(defaultOptions);
         logMain("📍 Current position obtained:", position.coords);
 
-        setLocation({
+        currentPosition = {
           latitude: position.coords.latitude,
           longitude: position.coords.longitude,
           accuracy: position.coords.accuracy,
@@ -127,7 +131,9 @@ export const useLocation = (options: HookOptions = {}): HookResult => {
           altitudeAccuracy: position.coords.altitudeAccuracy ?? null,
           heading: position.coords.heading ?? null,
           speed: position.coords.speed ?? null,
-        });
+        };
+
+        setLocation(currentPosition);
 
         logMain("✅ Setting status to success");
         setStatus("success");
@@ -155,14 +161,16 @@ export const useLocation = (options: HookOptions = {}): HookResult => {
                 speed: position.coords.speed ?? null,
               });
               // Don't change status on watch updates - keep it as success
-            }
+            },
           );
         }
 
         logMain("🎉 Location fetch completed successfully");
+        return currentPosition || lastPosition;
       } catch (err: any) {
         const errorMsg = err.message || "Failed to get location";
-        Alert.alert(errorMsg);
+        // Alert.alert(errorMsg);
+        // LToast.error(errorMsg);
         logMain("❌ Location error:", errorMsg, err);
         setError(errorMsg);
         setStatus("error");
@@ -170,7 +178,7 @@ export const useLocation = (options: HookOptions = {}): HookResult => {
         // Auto-retry on error if enabled and retry attempts remaining
         if (autoRefreshOnError && attempt < retryAttempts) {
           logMain(
-            `🔄 Retrying in ${retryDelay}ms... (${attempt + 1}/${retryAttempts})`
+            `🔄 Retrying in ${retryDelay}ms... (${attempt + 1}/${retryAttempts})`,
           );
           setTimeout(() => fetchLocation(attempt + 1), retryDelay);
         }
@@ -184,7 +192,7 @@ export const useLocation = (options: HookOptions = {}): HookResult => {
       retryDelay,
       requestPermission,
       onlyFetchIfServicesEnabled,
-    ]
+    ],
   );
 
   // Initialize location only once on mount

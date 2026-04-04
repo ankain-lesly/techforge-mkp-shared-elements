@@ -1,0 +1,181 @@
+import { useLeeModal } from "@/@package/shared/components/modal/core/lee-modal-hook";
+import Button from "@/@package/shared/components/ui/button";
+import { CustomHeader } from "@/@package/shared/components/ui/custom-header";
+import { ThemeText } from "@/@package/shared/components/ui/theme-text";
+import {
+  formatStatus,
+  getCategoryName,
+  getPriorityColor,
+  getPriorityIcon,
+  getStatusColor,
+  useAddTicketMessage,
+  useCloseTicket,
+  useGetTicketDetails,
+  useGetTicketMessages,
+} from "@/@package/shared/lib/api/support.query";
+import { LToast } from "@/@package/shared/lib/toast-config";
+import { formatDate } from "@/@package/shared/lib/utils";
+import type { SupportMessage } from "@/@package/shared/types/schema";
+import { useFocusEffect, useLocalSearchParams } from "expo-router";
+import React, { useCallback, useEffect, useState } from "react";
+import { AppState, AppStateStatus, View } from "react-native";
+import { MessageInput } from "../../cards/support/message-input";
+import { TicketThread } from "../../cards/support/ticket-thread";
+
+/**
+ * Ticket thread — messages + send + close ticket.
+ * Polls messages every 10s only when screen focused and app in foreground (Phase 4).
+ */
+export default function SupportTicketThreadDetails() {
+  const modal = useLeeModal();
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const ticketId = id ?? "";
+
+  const [isFocused, setIsFocused] = useState(true);
+  const [appState, setAppState] = useState<AppStateStatus>(
+    AppState.currentState,
+  );
+  const isActive = isFocused && appState === "active";
+
+  useFocusEffect(
+    useCallback(() => {
+      setIsFocused(true);
+      return () => setIsFocused(false);
+    }, []),
+  );
+  useEffect(() => {
+    const sub = AppState.addEventListener("change", setAppState);
+    return () => sub.remove();
+  }, []);
+
+  const { data: ticket } = useGetTicketDetails(ticketId);
+  const {
+    data: messagesRes,
+    isLoading,
+    refetch,
+  } = useGetTicketMessages(ticketId, {
+    refetchInterval: isActive ? 10000 : false,
+  });
+  const addMessage = useAddTicketMessage();
+  const closeTicket = useCloseTicket();
+
+  const messages: SupportMessage[] = Array.isArray(messagesRes?.data)
+    ? messagesRes.data
+    : ((messagesRes?.data as any)?.data ?? []);
+
+  const handleSendMessage = useCallback(
+    async (message: string) => {
+      try {
+        await addMessage.mutateAsync({ ticketId, message });
+        LToast.success("Message delivered.");
+        refetch();
+      } catch {
+        LToast.error("Could not send message.");
+      }
+    },
+    [ticketId, addMessage, refetch],
+  );
+
+  const handleCloseTicket = useCallback(() => {
+    modal.confirm({
+      title: "Close ticket?",
+      message:
+        "This will mark the ticket as closed. You can still view the conversation.",
+      confirmText: "Continue",
+      onConfirm: async () => {
+        try {
+          await closeTicket.mutateAsync(ticketId);
+          LToast.success("Ticket closed.");
+        } catch {
+          LToast.error("Could not close ticket.");
+        }
+      },
+    });
+  }, [modal, closeTicket, ticketId]);
+
+  // const canReply = ticket?.status !== "closed" && ticket?.status !== "cancelled";
+  const canReply = !["closed", "cancelled"].includes(ticket?.status ?? "");
+
+  return (
+    <View className="flex-1 bg-background">
+      <CustomHeader
+        back
+        title="Support Messages"
+        showDrawerButton={false}
+        topInsets
+      />
+      <View className="flex-1">
+        {ticket && (
+          <View className="px-4 py-4 border-b border-border bg-card">
+            <View className="flex-row items-center justify-between mb-1">
+              <View className="flex-row items-center bg-background-primary px-2 py-0.5 rounded-md">
+                <ThemeText className="text-[10px] font-bold text-foreground-muted tracking-wider uppercase">
+                  {ticket.ticketNumber}
+                </ThemeText>
+              </View>
+              <ThemeText className="text-[11px] text-foreground-muted">
+                {formatDate(ticket.createdAt)}
+              </ThemeText>
+            </View>
+
+            <ThemeText className="text-xl font-bold text-foreground mb-1">
+              {ticket.subject}
+            </ThemeText>
+            <ThemeText className="text-sm text-foreground-muted mb-4">
+              {getCategoryName(ticket.category)}
+            </ThemeText>
+
+            <View className="flex-row items-center justify-between">
+              <View className="flex-row gap-2">
+                <View
+                  className={`px-3 py-1.5 rounded-full ${getStatusColor(ticket.status)}`}>
+                  <ThemeText className="text-xs font-bold uppercase tracking-tight">
+                    {formatStatus(ticket.status)}
+                  </ThemeText>
+                </View>
+                <View
+                  className={`px-3 py-1.5 rounded-full ${getPriorityColor(ticket.priority)} flex-row items-center gap-1.5`}>
+                  <ThemeText className="text-xs">
+                    {getPriorityIcon(ticket.priority)}
+                  </ThemeText>
+                  <ThemeText className="text-xs font-bold uppercase tracking-tight">
+                    {ticket.priority}
+                  </ThemeText>
+                </View>
+              </View>
+              {canReply && (
+                <Button
+                  text="Close"
+                  variant="outline"
+                  size="sm"
+                  onPress={handleCloseTicket}
+                  disabled={closeTicket.isPending}
+                  leftIcon="check-circle"
+                  className="min-h-9 px-4 rounded-full"
+                />
+              )}
+            </View>
+
+            <View className="mt-4 pt-4 border-t border-border/50">
+              <ThemeText className="text-[10px] font-bold text-foreground-muted uppercase tracking-widest mb-2">
+                Description
+              </ThemeText>
+              <ThemeText className="text-sm text-foreground leading-5">
+                {ticket.description}
+              </ThemeText>
+            </View>
+          </View>
+        )}
+        <View className="flex-1">
+          <TicketThread messages={messages} isLoading={isLoading} />
+        </View>
+        {canReply && (
+          <MessageInput
+            onSend={handleSendMessage}
+            disabled={addMessage.isPending}
+          />
+        )}
+      </View>
+    </View>
+  );
+}

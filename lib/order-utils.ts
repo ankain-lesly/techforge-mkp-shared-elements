@@ -1,12 +1,14 @@
 import { ActionSheetAction } from "@/@package/shared/components/modal/action-sheet-modal";
 import { ThemeColorsMap } from "@/@package/shared/constants/colors";
 import {
+  Order,
   OrderStatus,
   OrderType,
   TransactionStatus,
   Vendor,
 } from "@/@package/shared/types/schema";
 import { Feather, Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
+import { Linking } from "react-native";
 
 export interface StatusConfigItem {
   icon: keyof typeof Feather.glyphMap;
@@ -375,7 +377,7 @@ export function getStatusConfig(status: OrderStatus): StatusConfigItem {
 }
 
 // Context menu actions for order cards (dynamic by status)
-export type OrderContextActionId =
+export type VendorOrderContextActionId =
   | "accept"
   | "reject"
   | "delay"
@@ -388,160 +390,172 @@ export type OrderContextActionId =
   | "update_status";
 
 export interface OrderContextActionConfig extends ActionSheetAction {
-  id: OrderContextActionId;
+  id: VendorOrderContextActionId;
 }
 
-export function getOrderContextActions(order: {
-  id: string;
-  status: OrderStatus;
-  type: OrderType;
-}): OrderContextActionConfig[] {
+export function getOrderContextActions(
+  order: Order,
+): OrderContextActionConfig[] {
   const terminal = isTerminalStatus(order.status);
+  const active = isActiveStatus(order.status);
 
-  if (terminal) {
-    return [
-      {
-        id: "view_details",
-        title: "View Details",
-        systemIcon: "doc.text",
-        featherIcon: "file-text",
-      },
-    ];
-  }
-
-  const actions: OrderContextActionConfig[] = [];
-
-  if (order.status === "placed") {
-    actions.push(
-      {
-        id: "accept",
-        title: "Accept Order",
-        systemIcon: "checkmark.circle",
-        featherIcon: "check-circle",
-      },
-      {
-        id: "reject",
-        title: "Reject",
-        systemIcon: "xmark.circle",
-        featherIcon: "x-circle",
-        isDestructive: true,
-      },
-    );
-    // } else if (order.status === "confirmed" || order.status === "paid") {
-  } else if (order.status === "confirmed") {
-    actions.push(
-      {
-        id: "pay_confirmed_order",
-        title: "Awaiting Customer Payment",
-        systemIcon: "creditcard.fill",
-        featherIcon: "credit-card",
-      },
-      {
-        id: "cancel",
-        title: "Cancel Order",
-        systemIcon: "xmark.circle",
-        featherIcon: "x-circle",
-        isDestructive: true,
-      },
-    );
-  } else if (order.status === "paid") {
-    actions.push(
-      {
-        id: "start_preparing",
-        title: "Start Preparing",
-        systemIcon: "frying.pan",
-        featherIcon: "play-circle",
-      },
-      {
-        id: "delay",
-        title: "Delay Notification",
-        systemIcon: "clock",
-        featherIcon: "clock",
-      },
-      {
-        id: "cancel",
-        title: "Cancel Order",
-        systemIcon: "xmark.circle",
-        featherIcon: "x-circle",
-        isDestructive: true,
-      },
-    );
-  } else if (order.status === "preparing") {
-    actions.push(
-      {
-        id: "mark_ready",
-        title: "Mark as Ready",
-        systemIcon: "bag.badge.plus",
-        featherIcon: "package",
-      },
-      {
-        id: "delay",
-        title: "Delay Notification",
-        systemIcon: "clock",
-        featherIcon: "clock",
-      },
-      {
-        id: "cancel",
-        title: "Cancel Order",
-        systemIcon: "xmark.circle",
-        featherIcon: "x-circle",
-        isDestructive: true,
-      },
-    );
-  } else if (isWaitingForDriverAction(order.type, order.status)) {
-    actions.push(
-      {
-        id: "awaiting_driver",
-        title: "Driver is on the way",
-        systemIcon: "truck.box",
-        featherIcon: "truck",
-      },
-      // {
-      //   id: "delay",
-      //   title: "Delay Notification",
-      //   systemIcon: "clock",
-      //   featherIcon: "clock",
-      // },
-      {
-        id: "cancel",
-        title: "Cancel Order",
-        systemIcon: "xmark.circle",
-        featherIcon: "x-circle",
-        isDestructive: true,
-      },
-    );
-  } else {
-    actions.push(
-      {
-        id: "delay",
-        title: "Delay Notification",
-        systemIcon: "clock",
-        featherIcon: "clock",
-      },
-      {
-        id: "cancel",
-        title: "Cancel Order",
-        systemIcon: "xmark.circle",
-        featherIcon: "x-circle",
-        isDestructive: true,
-      },
-    );
-  }
-
-  actions.push(
+  const actions: OrderContextActionConfig[] = [
+    // if (terminal) {
+    //   return [
     {
       id: "view_details",
       title: "View Details",
       systemIcon: "doc.text",
       featherIcon: "file-text",
+      _remove: !terminal,
     },
+
+    // if (order.status === "placed") {
+    //   actions.push(
+    {
+      id: "accept",
+      title: "Accept Order",
+      systemIcon: "checkmark.circle",
+      featherIcon: "check-circle",
+      _remove: order.status !== "placed",
+    },
+    {
+      id: "reject",
+      title: "Reject",
+      systemIcon: "xmark.circle",
+      featherIcon: "x-circle",
+      isDestructive: true,
+      _remove: order.status !== "placed",
+    },
+    //   );
+    //   // } else if (order.status === "confirmed" || order.status === "paid") {
+    // } else if (order.status === "confirmed") {
+    //   actions.push(
+    {
+      id: "pay_confirmed_order",
+      title: "Awaiting Customer Payment",
+      systemIcon: "creditcard.fill",
+      featherIcon: "credit-card",
+      _remove: order.status !== "confirmed",
+    },
+    {
+      id: "cancel",
+      title: "Cancel Order",
+      systemIcon: "xmark.circle",
+      featherIcon: "x-circle",
+      isDestructive: true,
+      _remove: order.status !== "confirmed",
+    },
+    //   );
+    // } else if (order.status === "paid") {
+    //   actions.push(
+    {
+      id: "start_preparing",
+      title: "Start Preparing",
+      systemIcon: "frying.pan",
+      featherIcon: "play-circle",
+      _remove: order.status !== "paid",
+    },
+    {
+      id: "delay",
+      title: "Delay Notification",
+      systemIcon: "clock",
+      featherIcon: "clock",
+      _remove: order.status !== "paid",
+    },
+    {
+      id: "cancel",
+      title: "Cancel Order",
+      systemIcon: "xmark.circle",
+      featherIcon: "x-circle",
+      isDestructive: true,
+      _remove: order.status !== "paid",
+    },
+    //   );
+    // } else if (order.status === "preparing") {
+    //   actions.push(
+    {
+      id: "mark_ready",
+      title: "Mark as Ready",
+      systemIcon: "bag.badge.plus",
+      featherIcon: "package",
+      _remove: order.status !== "preparing",
+    },
+    {
+      id: "delay",
+      title: "Delay Notification",
+      systemIcon: "clock",
+      featherIcon: "clock",
+      _remove: order.status !== "preparing",
+    },
+    {
+      id: "cancel",
+      title: "Cancel Order",
+      systemIcon: "xmark.circle",
+      featherIcon: "x-circle",
+      isDestructive: true,
+      _remove: order.status !== "preparing",
+    },
+    //   );
+    // } else if (isWaitingForDriverAction(order.type, order.status)) {
+    //   actions.push(
+    {
+      id: "awaiting_driver",
+      title: "Driver is on the way",
+      systemIcon: "truck.box",
+      featherIcon: "truck",
+      _remove: isWaitingForDriverAction(order.type, order.status),
+    },
+    // {
+    //   id: "delay",
+    //   title: "Delay Notification",
+    //   systemIcon: "clock",
+    //   featherIcon: "clock",
+    // _remove: isWaitingForDriverAction(order.type, order.status),
+    // },
+    {
+      id: "cancel",
+      title: "Cancel Order",
+      systemIcon: "xmark.circle",
+      featherIcon: "x-circle",
+      isDestructive: true,
+      _remove: isWaitingForDriverAction(order.type, order.status),
+    },
+    //   );
+    // } else {
+    //   actions.push(
+    //     {
+    //       id: "delay",
+    //       title: "Delay Notification",
+    //       systemIcon: "clock",
+    //       featherIcon: "clock",
+    //     },
+    //     {
+    //       id: "cancel",
+    //       title: "Cancel Order",
+    //       systemIcon: "xmark.circle",
+    //       featherIcon: "x-circle",
+    //       isDestructive: true,
+    //     },
+    //   );
+    // }
+
+    // actions.push(
+    //   {
+    //     id: "view_details",
+    //     title: "View Details",
+    //     systemIcon: "doc.text",
+    //     featherIcon: "file-text",
+    //   },
     {
       id: "update_status",
       title: "Update Order State",
       systemIcon: "pencil.circle",
       featherIcon: "check-square",
+      _remove: !active,
     },
-  );
+    // );
+  ];
   return actions;
 }
 
@@ -589,7 +603,7 @@ export function getOrderTimelineSteps(order: {
 // Primary CTA for order detail screen: next actionable status update
 export interface PrimaryOrderActionConfig {
   label: string;
-  actionId: OrderContextActionId;
+  actionId: VendorOrderContextActionId;
   icon: keyof typeof Feather.glyphMap;
   nextStatus?: OrderStatus;
   showPaymentAlert: boolean;
@@ -800,3 +814,10 @@ export function getPaymentStatusConfig(
 
   return config[status] || config.processing;
 }
+
+// Helper to open external links/calls on mobile
+export const openPhone = (number?: string) => {
+  if (!number) return;
+  const url = `tel:${number}`;
+  Linking.openURL(url).catch(() => {});
+};

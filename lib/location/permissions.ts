@@ -1,9 +1,9 @@
 import type { UseGlobalModalReturn } from "@/@package/shared/components/modal/core/lee-modal-hook";
-import { useLeeModal } from "@/@package/shared/components/modal/core/lee-modal-hook";
 import { RequestLocationServicesModal } from "@/components/modal/request-location-services-modal";
 import * as Location from "expo-location";
 import React from "react";
-import { Alert } from "react-native";
+import { Alert, Linking, Platform } from "react-native";
+import { log } from "../utils";
 
 export interface RequestLocationPermissionOptions {
   modal?: UseGlobalModalReturn;
@@ -22,7 +22,7 @@ export interface RequestLocationPermissionOptions {
  * @returns Promise<boolean> - true if permission granted, false otherwise
  */
 export async function requestLocationPermission(
-  options: RequestLocationPermissionOptions = {}
+  options: RequestLocationPermissionOptions = {},
 ): Promise<boolean> {
   const { modal, showServicesModal = true, onDenied } = options;
 
@@ -70,7 +70,7 @@ export async function requestLocationPermission(
             },
           },
           { text: "Cancel", style: "cancel", onPress: () => onDenied?.() },
-        ]
+        ],
       );
     }
     return false;
@@ -84,7 +84,7 @@ export async function requestLocationPermission(
  * Internal helper to check and request foreground permissions
  */
 async function checkAndRequestPermission(
-  onDenied?: () => void
+  onDenied?: () => void,
 ): Promise<boolean> {
   // Check and request permissions if necessary
   let { status: permStatus } = await Location.getForegroundPermissionsAsync();
@@ -96,7 +96,7 @@ async function checkAndRequestPermission(
     if (requestStatus !== "granted") {
       Alert.alert(
         "Permission Denied",
-        "Location access is required to detect your address."
+        "Location access is required to detect your address.",
       );
       onDenied?.();
       return false;
@@ -111,54 +111,83 @@ async function checkAndRequestPermission(
  * Use this in React components.
  */
 export function useRequestLocationPermission() {
-  const modal = useLeeModal();
   const locationServicesModalShown = React.useRef(false);
+
+  const ensureLocationEnabled = async () => {
+    // 1. Check if services are already on
+    const enabled = await Location.hasServicesEnabledAsync();
+
+    if (!enabled) {
+      if (Platform.OS === "android") {
+        try {
+          // This triggers the "Google Maps style" popup
+          await Location.enableNetworkProviderAsync();
+        } catch (error: any) {
+          // User clicked "No thanks" or dismissed the dialog
+          log({ messageX: error?.message, error: error });
+          console.log("User denied enabling location services");
+        }
+      } else {
+        // iOS: You must manually ask and link to settings
+        Alert.alert(
+          "Location Disabled",
+          "Please enable location services in your settings to continue.",
+          [
+            { text: "Cancel", style: "cancel" },
+            { text: "Settings", onPress: () => Linking.openSettings() },
+          ],
+        );
+      }
+    }
+  };
 
   const requestPermission = React.useCallback(
     async (
       options: Omit<
         RequestLocationPermissionOptions,
         "modal" | "showServicesModal"
-      > = {}
+      > = {},
     ) => {
       const { onDenied } = options;
 
+      // requestForegroundPermissionsAsync;
+
       // Check if location services are enabled
       const isEnabled = await Location.hasServicesEnabledAsync();
+
       if (!isEnabled) {
         // Show modal to prompt user to enable location services
         // Only show once per hook instance to avoid multiple modals
         if (!locationServicesModalShown.current) {
           locationServicesModalShown.current = true;
+          // return new Promise<boolean>((resolve) => {
+          //   modal.show({
+          //     component: RequestLocationServicesModal,
+          //     presentation: "bottomFullScreen",
+          //     onComplete: async () => {
+          //       locationServicesModalShown.current = false;
+          //       // Retry permission check after user enables services
+          //       const isNowEnabled = await Location.hasServicesEnabledAsync();
+          //       log({ isNowEnabled });
+          //       if (isNowEnabled) {
+          //         // Services are enabled, now check permissions
+          //         const result = await checkAndRequestPermission(onDenied);
+          //         resolve(result);
+          //       } else {
+          //         locationServicesModalShown.current = false;
+          //         onDenied?.();
+          //         resolve(false);
+          //       }
+          //     },
+          //     onClose: () => {
+          //       // locationServicesModalShown.current = false;
+          //       onDenied?.();
+          //       resolve(false);
+          //     },
+          //   });
+          // });
 
-          return new Promise<boolean>((resolve) => {
-            modal.show({
-              component: RequestLocationServicesModal,
-              position: "bottom",
-              animationType: "slide",
-              onComplete: async () => {
-                locationServicesModalShown.current = false;
-                // Retry permission check after user enables services
-                const isNowEnabled = await Location.hasServicesEnabledAsync();
-                if (isNowEnabled) {
-                  // Services are enabled, now check permissions
-                  const result = await checkAndRequestPermission(onDenied);
-                  resolve(result);
-                } else {
-                  locationServicesModalShown.current = false;
-                  onDenied?.();
-                  resolve(false);
-                }
-              },
-              onClose: () => {
-                locationServicesModalShown.current = false;
-                onDenied?.();
-                resolve(false);
-              },
-              className: "px-0",
-              bottomInsets: false,
-            });
-          });
+          await ensureLocationEnabled();
         } else {
           // Modal already shown, return false
           onDenied?.();
@@ -171,7 +200,7 @@ export function useRequestLocationPermission() {
       locationServicesModalShown.current = false;
       return result;
     },
-    [modal]
+    [],
   );
 
   return { requestPermission };

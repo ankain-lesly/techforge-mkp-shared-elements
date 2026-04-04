@@ -31,6 +31,8 @@ export interface CreateTicketInput {
   description: string;
   priority?: string;
   attachments?: string[];
+  orderId?: string;
+  vendorId?: string;
 }
 
 // ============= QUERY HOOKS =============

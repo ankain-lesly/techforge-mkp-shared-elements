@@ -4,7 +4,7 @@ import { cn } from "@/@package/shared/lib/utils";
 import { Feather, Ionicons } from "@expo/vector-icons";
 import { DrawerActions } from "@react-navigation/native";
 import { Href, useNavigation, useRouter } from "expo-router";
-import React from "react";
+import React, { ReactNode } from "react";
 import {
   Pressable,
   Text,
@@ -34,12 +34,12 @@ export const SAFE_EDGE_TOP: NativeSafeAreaViewProps["edges"] = [
  */
 interface HeaderProps extends ViewProps {
   back?: boolean;
-  contentLeft?: React.ReactNode;
-  title?: React.ReactNode;
+  contentLeft?: ReactNode;
+  title?: ReactNode;
   subtitle?: string;
   centerTitle?: boolean;
-  contentRight?: React.ReactElement;
-  contentBottom?: React.ReactElement;
+  contentRight?: ReactNode;
+  contentBottom?: ReactNode;
   showDrawerButton?: boolean; // New prop to control drawer button visibility
   onBack?: () => void;
   backHref?: Href;
@@ -198,14 +198,17 @@ export const CustomHeader: React.FC<HeaderProps> = ({
         {!bigTitle && (
           <View
             className={`flex-1 justify-center ${centerTitle ? "items-center" : ""}`}>
-            {title && (
+            {typeof title === "string" ? (
               <Text
                 className={`text-foreground-primary ${subtitle ? "mb-[-4px]" : ""}`}
                 style={{ fontSize: 20 }}
                 numberOfLines={1}>
                 {title}
               </Text>
+            ) : (
+              <View>{title}</View>
             )}
+
             {subtitle && (
               <Text
                 className="text-base text-foreground-muted"
@@ -217,9 +220,11 @@ export const CustomHeader: React.FC<HeaderProps> = ({
         )}
 
         {/* Right Content */}
-        <View className="flex-row items-center justify-end gap-x-4 min-w-12">
-          {contentRight && contentRight}
-        </View>
+        {(contentRight || centerTitle) && (
+          <View className="flex-row items-center justify-end gap-x-4 min-w-12">
+            {contentRight}
+          </View>
+        )}
       </HeaderContainer>
       {bigTitle && (
         <HeaderContainer noBackground className="px-6">
@@ -268,7 +273,7 @@ export const DrawerButton = ({
     navigation.dispatch(DrawerActions.openDrawer());
   };
 
-  const { colors } = useThemeColor();
+  // const { colors } = useThemeColor();
 
   return (
     <TouchableOpacity

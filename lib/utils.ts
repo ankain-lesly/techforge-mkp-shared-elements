@@ -293,7 +293,9 @@ export const getBottomSheetStyles = (colors: ThemeColorsMap) => {
  * @param {Object} params - The object to convert.
  * @returns {string} The URL query string.
  */
-export function toQueryParams(params: object) {
+export function toQueryParams(params?: object) {
+  if (!params) return "";
+
   const queryParams = new URLSearchParams();
 
   // Iterate over the object's entries
@@ -303,7 +305,7 @@ export function toQueryParams(params: object) {
     // if (value !== undefined && value !== null) {
     // If the value is an array, append each item
     if (Array.isArray(value)) {
-      value.forEach((item) => queryParams.append(key, item));
+      value.forEach((item) => item && queryParams.append(key, item));
     } else if (typeof value === "object") {
       for (const operator in value) {
         queryParams.append(
@@ -432,12 +434,19 @@ export function estimateTravelTimeLabel(
   return `${Math.round(seconds)} sec`;
 }
 
+export function formatDistance(km: number | undefined) {
+  if (km === undefined || km === null) return;
+  return typeof km === "number" ? `${km.toFixed(2)} km` : String(km);
+}
+
 type TravelMode = "walk" | "bike" | "car";
 
 export function estimateTravelTime(
-  distanceInKm: number,
+  distanceInKm?: number,
   mode: TravelMode = "walk",
-): string {
+) {
+  if (!distanceInKm) return;
+
   const speeds: Record<TravelMode, number> = {
     walk: 5,
     bike: 15,

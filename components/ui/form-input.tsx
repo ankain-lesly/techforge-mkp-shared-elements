@@ -8,13 +8,7 @@ import {
   type FieldPath,
   type FieldValues,
 } from "react-hook-form";
-import {
-  Pressable,
-  Text,
-  TextInput,
-  TextInputProps,
-  View,
-} from "react-native";
+import { Pressable, Text, TextInput, TextInputProps, View } from "react-native";
 
 /* ------------------------------------------------ */
 /* BaseInputProps                                   */
@@ -71,7 +65,7 @@ function BaseInput({
   const [secure, setSecure] = useState(isPassword);
 
   const togglePassword = () => {
-    setSecure(prev => !prev);
+    setSecure((prev) => !prev);
   };
 
   const characterLength = value?.toString().length ?? 0;
@@ -86,12 +80,11 @@ function BaseInput({
 
       <View>
         <View className="relative">
-
           {leftIcon && (
             <View className="absolute left-4 top-1/2 -translate-y-1/2 z-10">
               <Feather
                 name={leftIcon}
-                size={20}
+                size={18}
                 color={colors.foregroundPrimary}
               />
             </View>
@@ -116,9 +109,8 @@ function BaseInput({
               errorText ? "border-destructive" : "border-border",
               disabled && "opacity-50",
               props.multiline && "min-h-[100px]",
-              inputClassName
+              inputClassName,
             )}
-
             textAlignVertical={textAlignVertical}
             {...props}
           />
@@ -128,8 +120,7 @@ function BaseInput({
             <Pressable
               onPress={togglePassword}
               className="absolute right-4 top-1/2 -translate-y-1/2"
-              hitSlop={10}
-            >
+              hitSlop={10}>
               <Feather
                 name={secure ? "eye-off" : "eye"}
                 size={20}
@@ -143,8 +134,7 @@ function BaseInput({
             <Pressable
               onPress={onRightIconPress}
               className="absolute right-4 top-1/2 -translate-y-1/2"
-              hitSlop={10}
-            >
+              hitSlop={10}>
               <Feather
                 name={rightIcon}
                 size={20}
@@ -152,14 +142,11 @@ function BaseInput({
               />
             </Pressable>
           )}
-
         </View>
 
         {/* Error */}
         {errorText && (
-          <Text className="text-sm text-destructive mt-1">
-            {errorText}
-          </Text>
+          <Text className="text-sm text-destructive mt-1">{errorText}</Text>
         )}
 
         {/* Character Counter */}
@@ -180,11 +167,10 @@ function BaseInput({
 export interface FormInputProps<
   TFieldValues extends FieldValues = FieldValues,
   TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>,
-> extends Omit<
-  ControllerProps<TFieldValues, TName>,
-  "render" | "defaultValue"
->,
-  Omit<BaseInputProps, "value" | "onChangeText" | "onBlur"> {
+>
+  extends
+    Omit<ControllerProps<TFieldValues, TName>, "render" | "defaultValue">,
+    Omit<BaseInputProps, "value" | "onChangeText" | "onBlur"> {
   value?: string;
   onChangeText?: (text: string) => void;
   onBlur?: () => void;
@@ -246,5 +232,4 @@ export function FormInput<
   );
 }
 
-
-export const FormInputSimple = BaseInput 
+export const FormInputSimple = BaseInput;

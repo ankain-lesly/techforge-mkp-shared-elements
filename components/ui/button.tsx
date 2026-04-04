@@ -2,12 +2,23 @@ import { cn } from "@/@package/shared/lib/utils";
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import React from "react";
-import { ActivityIndicator, Platform, Text, TouchableOpacity } from "react-native";
+import {
+  ActivityIndicator,
+  Platform,
+  Text,
+  TouchableOpacity,
+} from "react-native";
 import { useThemeColor } from "../../hooks/useThemeColor";
 
 // Define the props interface for the Button component
 type ButtonSizes = "xs" | "sm" | "md" | "lg";
-export type ButtonVariants = "theme" | "primary" | "secondary" | "destructive" | "outline" | "ghost";
+export type ButtonVariants =
+  | "theme"
+  | "primary"
+  | "secondary"
+  | "destructive"
+  | "outline"
+  | "ghost";
 
 type IconType = keyof typeof Feather.glyphMap;
 export interface ButtonProps {
@@ -125,10 +136,10 @@ const Button: React.FC<ButtonProps> = ({
 
   // Render Icons
   const renderIcon = (
-    icon: React.ReactElement | IconType
+    icon: React.ReactElement | IconType,
   ): React.ReactElement => {
     if (typeof icon === "string") {
-      return <Feather name={icon} size={18} color={iconColors[variant]} />;
+      return <Feather name={icon} size={17} color={iconColors[variant]} />;
     }
     return icon;
   };
@@ -141,8 +152,8 @@ const Button: React.FC<ButtonProps> = ({
       {isLoading && !disableLoadingActivity ? (
         // <View className="flex-row items-center justify-center size-8 bg-background rounded-full">
         <ActivityIndicator color={iconColors[variant]} size="small" />
-        // </View>
-      ) : children ? (
+      ) : // </View>
+      children ? (
         typeof children === "string" || typeof children === "number" ? (
           <Text className={cn(textClasses)} numberOfLines={1}>
             {children}

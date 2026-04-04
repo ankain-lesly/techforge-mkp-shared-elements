@@ -6,17 +6,18 @@ import { useThemeColor } from "@/@package/shared/hooks/useThemeColor";
 import { cn } from "@/@package/shared/lib/utils";
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
-import React from "react";
+import React, { ReactNode } from "react";
 import { Platform, Pressable, ScrollView, View } from "react-native";
 
 export interface ActionSheetAction {
-  id: string;
-  title: string;
+  id: string | number;
+  title: ReactNode;
   featherIcon?: keyof typeof Feather.glyphMap;
   systemIcon?: string;
   isDestructive?: boolean;
   isMuted?: boolean;
   isSelected?: boolean;
+  _remove?: boolean;
 }
 
 export interface ActionSheetModalProps {
@@ -31,7 +32,9 @@ export default function ActionSheetModal({
   onClose,
 }: LeeModalProps<ActionSheetModalProps>) {
   const { colors } = useThemeColor();
-  const { title, subTitle, actions } = data ?? { actions: [] };
+  const { title, subTitle, actions: _actions = [] } = data;
+
+  const actions = _actions.filter((a) => a?._remove !== true);
 
   const handleActionPress = (actionId: string) => {
     if (Platform.OS !== "web") {
@@ -69,7 +72,7 @@ export default function ActionSheetModal({
           {actions.map((action, index) => (
             <Pressable
               key={index}
-              onPress={() => handleActionPress(action.id)}
+              onPress={() => handleActionPress(action.id.toString())}
               className={`flex-row items-center gap-3 px-4 py-3 rounded-xl active:bg-foreground/5 active:opacity-70 min-h-12 ${
                 index < actions.length - 1 ? "border-b border-border/50" : ""
               }`}

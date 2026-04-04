@@ -1,6 +1,4 @@
 import { NotificationCard } from "@/@package/shared/components/cards/notification-card";
-import { CustomHeader } from "@/@package/shared/components/ui/custom-header";
-import { SkeletonUI } from "@/@package/shared/components/ui/skeleton-ui";
 import { ThemeText } from "@/@package/shared/components/ui/theme-text";
 import { useNotifications } from "@/@package/shared/hooks/useNotifications";
 import { useThemeColor } from "@/@package/shared/hooks/useThemeColor";
@@ -15,7 +13,7 @@ import {
   RefreshControl,
   ScrollView,
   SectionList,
-  View
+  View,
 } from "react-native";
 import Animated, {
   FadeInDown,
@@ -36,14 +34,8 @@ export function NotificationsList() {
   const { isAuthenticated } = useAuth();
   const [isRefreshing, setIsRefreshing] = useState(false);
   const insets = useSafeAreaInsets();
-  const {
-    sections,
-    isLoading,
-    isError,
-    error,
-    formatRelativeTime,
-    refetch,
-  } = useNotifications();
+  const { sections, isLoading, isError, error, formatRelativeTime, refetch } =
+    useNotifications();
 
   // Handle pull to refresh
   const handleRefresh = useCallback(async () => {
@@ -67,7 +59,7 @@ export function NotificationsList() {
         />
       </Animated.View>
     ),
-    [formatRelativeTime]
+    [formatRelativeTime],
   );
 
   // Render section header
@@ -78,19 +70,22 @@ export function NotificationsList() {
         count={section.data.length}
       />
     ),
-    []
+    [],
   );
 
   // Render empty state
   const renderEmpty = useCallback(() => {
     if (isLoading) {
       return (
-        <View className="flex-1 items-center justify-center py-16">
-          <ActivityIndicator size="large" color={colors.primary} />
-          <ThemeText className="text-foreground-primary text-sm mt-4">
+        <>
+          {/* <NotificationListSkeleton /> */}
+          <View className="flex-1 items-center justify-center py-16">
+            <ActivityIndicator size="large" color={colors.foregroundMuted} />
+            {/* <ThemeText className="text-foreground-primary text-sm mt-4">
             Loading notifications...
-          </ThemeText>
-        </View>
+          </ThemeText> */}
+          </View>
+        </>
       );
     }
 
@@ -102,7 +97,6 @@ export function NotificationsList() {
     //   },
     //   [router]
     // );
-
 
     if (isError) {
       return (
@@ -132,7 +126,6 @@ export function NotificationsList() {
   if (!isAuthenticated) {
     return (
       <View className="flex-1 bg-background">
-        <CustomHeader title="Notifications" className="bg-background-primary" />
         <View className="flex-1 items-center justify-center px-8">
           <Feather name="bell-off" size={48} color={colors.foregroundPrimary} />
           <ThemeText className="text-foreground font-bold fx__nt-raleway-bold text-lg text-center mt-4">
@@ -193,26 +186,6 @@ export function NotificationsList() {
           {renderEmpty()}
         </ScrollView>
       )}
-    </View>
-  );
-}
-
-
-function NotificationListSkeleton() {
-  return (
-    <View className="gap-3">
-      {[1, 2, 3, 4, 5].map((i) => (
-        <View
-          key={i}
-          className="flex-row items-center gap-3 px-4 py-3 bg-background-primary rounded-xl">
-          <SkeletonUI height={48} width={48} className="rounded-full" />
-          <View className="flex-1 gap-2">
-            <SkeletonUI height={14} widthPercentage={0.5} />
-            <SkeletonUI height={12} widthPercentage={0.8} />
-            <SkeletonUI height={10} widthPercentage={0.3} />
-          </View>
-        </View>
-      ))}
     </View>
   );
 }

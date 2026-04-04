@@ -42,18 +42,18 @@ export const DRIVER_CONTROLLED_STATUSES: DeliveryStatus[] = [
 // ];
 
 export interface DeliveryStatusConfigProps {
-  icon:
+  icon?:
     | keyof typeof MaterialIcons.glyphMap
     | keyof typeof MaterialCommunityIcons.glyphMap
     | keyof typeof Ionicons.glyphMap
     | keyof typeof Feather.glyphMap;
-  iconFamily:
+  iconFamily?:
     | "MaterialIcons"
     | "MaterialCommunityIcons"
     | "Ionicons"
     | "Feather";
-  color: string;
-  bgColor: string;
+  color?: string;
+  bgColor?: string;
   label: string;
   description: string;
   progress: number;

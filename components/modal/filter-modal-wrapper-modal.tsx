@@ -2,7 +2,13 @@ import Button from "@/@package/shared/components/ui/button";
 import { useThemeColor } from "@/@package/shared/hooks/useThemeColor";
 import { Feather, MaterialIcons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
-import React, { ReactNode, useCallback, useEffect, useState } from "react";
+import React, {
+  ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import {
   Platform,
   Pressable,
@@ -14,8 +20,12 @@ import {
 import { ThemeColorsMap } from "../../constants/colors";
 import { ALL_VALUE, cn, isEqual } from "../../lib/utils";
 import { CustomModalWrapper } from "../ui/custom-modal";
+import { FormSelectOption } from "../ui/form-select";
 import { ThemeText } from "../ui/theme-text";
-import ActionSheetModal from "./action-sheet-modal";
+import ActionSheetModal, {
+  ActionSheetAction,
+  ActionSheetModalProps,
+} from "./action-sheet-modal";
 import { useLeeModal } from "./core/lee-modal-hook";
 
 interface Props {
@@ -36,7 +46,7 @@ export default function FilterModalWrapperModal({
 }: Props) {
   const { colors } = useThemeColor();
   return (
-    <CustomModalWrapper>
+    <CustomModalWrapper nudge>
       {/* Header */}
       <View className="flex-row items-center pb-1 justify-between">
         <TouchableOpacity
@@ -54,7 +64,7 @@ export default function FilterModalWrapperModal({
         className="py-6 max-h-[70vh]"
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
-        // contentContainerStyle={{ paddingBottom: 80 }}
+        contentContainerStyle={{ paddingBottom: 80 }}
         // --
       >
         {children}
@@ -64,7 +74,7 @@ export default function FilterModalWrapperModal({
         <Button
           // disabled={!isDirty}
           onPress={handleApply}
-          text="000 Apply Filter"
+          text="Apply Filter"
           variant="primary"
         />
 
@@ -147,37 +157,49 @@ export const StarButton = ({
   </TouchableOpacity>
 );
 
-// Internal Sub-component for Payment Options
+// Internal Sub-component for Payment Options/Filters (Radio or Checkbox)
+interface OptionsSelectProps {
+  label: string;
+  selected: boolean;
+  multiple?: boolean;
+  onSelect: () => void;
+}
 export const OptionSelect = ({
   label,
   selected,
+  multiple,
   onSelect,
-  colors,
-}: {
-  label: string;
-  selected: boolean;
-  onSelect: () => void;
-  colors: ThemeColorsMap;
-}) => (
-  <TouchableOpacity
-    onPress={onSelect}
-    className="flex-row items-center p-4 rounded-xl bg-card border border-border">
-    <View
-      className={`w-6 h-6 rounded-full border-2 items-center justify-center ${selected ? "border-primary" : "border-border"}`}>
-      {selected && (
-        <MaterialIcons name="check" size={16} color={colors.primary} />
+}: OptionsSelectProps) => {
+  return (
+    <TouchableOpacity
+      onPress={onSelect}
+      className="flex-row items-center p-1 rounded-xl _bg-card border_border-border">
+      {/* Radio or Checkbox */}
+      {multiple ? (
+        // Checkbox style
+        <View
+          className={`size-6 rounded-md border-2 items-center justify-center ${
+            selected
+              ? "border-primary bg-primary"
+              : "border-border bg-transparent"
+          }`}>
+          {selected && <Feather name="check" size={16} color={"#fff"} />}
+        </View>
+      ) : (
+        // Radio style
+        <View
+          className={`size-5 rounded-full border-2 items-center justify-center ${
+            selected ? "border-primary" : "border-border"
+          }`}>
+          {selected && <View className="size-2.5 rounded-full bg-primary" />}
+        </View>
       )}
-    </View>
-    <Text className="flex-1 ml-4 text-base font-medium text-foreground">
-      {label}
-    </Text>
-    {/* Radio button visual */}
-    <View
-      className={`size-5 rounded-full border-2 items-center justify-center ${selected ? "border-primary" : "border-border"}`}>
-      {selected && <View className="size-2.5 rounded-full bg-primary" />}
-    </View>
-  </TouchableOpacity>
-);
+      <Text className="flex-1 ml-4 text-base font-medium text-foreground">
+        {label}
+      </Text>
+    </TouchableOpacity>
+  );
+};
 
 export type OnSelectProps<T = any> = T | undefined;
 
@@ -296,3 +318,121 @@ export function DropdownFilterButton({
     </>
   );
 }
+
+/**
+ * FilterChipsGroup Props
+ * - label: section title (default: "Category")
+ * - chips: list of options ({ id, name, ... })
+ * - selectedValues: array of selected values (chip values)
+ * - onToggleChip: (option) => void, toggles selection
+ * - maxVisible: how many chips to show before the "+X More" chip (default: 7)
+ * - onShowMore?: optional callback for showing the rest (if not provided, all chips shown in overflow)
+ */
+export interface FilterChipsGroupProps {
+  label?: ReactNode;
+  options: FormSelectOption[];
+  values?: string[] | string | object;
+  onOptionChange: (option: FormSelectOption) => void;
+  maxVisible?: number;
+  className?: string;
+}
+
+const checkSelected = (value: any, values: any) => {
+  // log({ value, values });
+  if (Array.isArray(values)) return !!values.find((v) => isEqual(value, v));
+
+  return isEqual(value, values);
+};
+
+export const FilterChipsGroup: React.FC<FilterChipsGroupProps> = ({
+  label,
+  options,
+  values = "",
+  className,
+  onOptionChange,
+  maxVisible = 7,
+}) => {
+  const modal = useLeeModal();
+
+  const visibleChips = useMemo(
+    () => options.slice(0, maxVisible),
+    [options, maxVisible],
+  );
+  const remainingCount = options.length - maxVisible;
+  const hasOverflow = options.length > maxVisible;
+
+  const onShowMore = useCallback(() => {
+    const actions: ActionSheetAction[] = options.map((c) => ({
+      id: c.value.toString(),
+      title: c.label,
+      isSelected: checkSelected(c.value, values),
+    }));
+
+    modal.show<ActionSheetModalProps>({
+      component: ActionSheetModal,
+      presentation: "bottomFullScreen",
+      data: { title: "Categories", subTitle: "Filter by", actions },
+      onComplete: (id) => {
+        onOptionChange(options.find((a) => a.value === id)!);
+      },
+    });
+  }, [options, modal, onOptionChange, values]);
+
+  return (
+    <View className={cn(className)}>
+      {typeof label === "string" ? (
+        <ThemeText className="text-sm font-semibold fx__nt-raleway-semibold text-foreground mb-2">
+          {label}
+        </ThemeText>
+      ) : (
+        <View>{label}</View>
+      )}
+      <View className="flex-row flex-wrap gap-1">
+        {visibleChips.map((chip) => {
+          const isSelected = checkSelected(chip.value, values);
+          return (
+            <FilterChip
+              key={chip.value?.toString()}
+              label={chip.label}
+              onSelect={() => onOptionChange(chip)}
+              selected={isSelected}
+            />
+          );
+        })}
+        {hasOverflow && (
+          <FilterChipText
+            label={`+${remainingCount} More`}
+            onPress={onShowMore || (() => {})}
+          />
+        )}
+      </View>
+    </View>
+  );
+};
+
+export const FilterOptionsGroup: React.FC<
+  Omit<FilterChipsGroupProps, "maxVisible"> & { multiple?: boolean }
+> = ({ label, options, values = "", className, onOptionChange, multiple }) => {
+  return (
+    <View className={cn(className)}>
+      {typeof label === "string" ? (
+        <ThemeText className="text-sm font-semibold fx__nt-raleway-semibold text-foreground mb-2">
+          {label}
+        </ThemeText>
+      ) : (
+        <View>{label}</View>
+      )}
+      <View className="gap-2">
+        {options.map((opt) => (
+          <OptionSelect
+            multiple={multiple}
+            key={String(opt.value)}
+            label={opt.label}
+            selected={checkSelected(opt.value, values)}
+            onSelect={() => onOptionChange(opt)}
+          />
+        ))}
+      </View>
+    </View>
+  );
+};

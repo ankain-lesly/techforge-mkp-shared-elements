@@ -1,14 +1,14 @@
+import useDeviceNetInfo from "@/@package/shared/hooks/useDeviceNetInfo";
 import { Feather } from "@expo/vector-icons";
 import React, { useEffect } from "react";
 import { Animated, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import useDeviceNetInfo from "../../hooks/useDeviceNetInfo";
 
 export default function NetworkStatusBar() {
   const { isConnected } = useDeviceNetInfo();
   const insets = useSafeAreaInsets();
 
-  const slideAnim = React.useRef(new Animated.Value(50)).current;
+  const slideAnim = React.useRef(new Animated.Value(-50)).current;
 
   useEffect(() => {
     if (!isConnected) {
@@ -21,7 +21,7 @@ export default function NetworkStatusBar() {
     } else {
       // Slide out
       Animated.timing(slideAnim, {
-        toValue: 50,
+        toValue: -50,
         duration: 300,
         useNativeDriver: true,
       }).start();
@@ -30,19 +30,18 @@ export default function NetworkStatusBar() {
 
   if (isConnected) return null;
 
-  const barHeight = insets.bottom // Math.max(30, insets.top);
+  const barHeight = Math.max(30, insets.top);
 
   return (
     <Animated.View
-      className={"bg-[#7e2b2b] dark:bg-[#B91C1C]"}
+      className="bg-destructive z-50"
       style={{
-        zIndex: 50,
-        marginTop: -barHeight,
+        marginBottom: -barHeight,
         transform: [{ translateY: slideAnim }],
-        paddingBottom: insets.bottom,
+        paddingTop: insets.top,
       }}>
       <View
-      className="px-4 pt-1 flex-row items-center justify-center"
+        className="px-4 py-2 flex-row items-center justify-center"
         style={{
           height: barHeight,
         }}>
@@ -52,3 +51,19 @@ export default function NetworkStatusBar() {
     </Animated.View>
   );
 }
+
+//  <View
+//    className="bg-background-primary absolute bottom-0 left-0 right-0"
+//    style={{
+//      paddingBottom: insets.top,
+//    }}>
+//    <View
+//      className="h-8 items-center justify-center"
+//      style={{
+//        height: 32,
+//      }}>
+//      <Text className="text-sm text-foreground-primary font-semibold text-center">
+//        No Connections
+//      </Text>
+//    </View>
+//  </View>;

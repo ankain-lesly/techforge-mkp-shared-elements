@@ -80,6 +80,7 @@ function extractSlots(children?: ReactNode) {
   return {
     content: isCompound ? contentElements : children,
     footer: footerElement,
+    isCompound,
   };
 }
 
@@ -108,6 +109,9 @@ export const CustomModalWrapper = ({
   const { activeModal } = useModalProvider();
   const { hideModal } = useModalProvider();
   const { colors } = useThemeColor();
+  // const insets = useSafeAreaInsets();
+
+  // const [footerHeight, setFooterHeight] = useState(0);
 
   const { content, footer: slotFooter } = useMemo(
     () => extractSlots(children),
@@ -159,6 +163,8 @@ export const CustomModalWrapper = ({
         </View>
       )}
 
+      {/* KEYBOARD SAFE AREA */}
+
       {/* :Content */}
       <View
         className={cn(
@@ -171,9 +177,11 @@ export const CustomModalWrapper = ({
         {content}
       </View>
       {/* Close BTN */}
-
       {!title && renderCloseBtn(true)}
+
+      {/* <View onLayout={(e) => setFooterHeight(e.nativeEvent.layout.height)}> */}
       {footer}
+      {/* </View> */}
     </View>
   );
 };
@@ -184,6 +192,7 @@ type SlotProps = {
 };
 
 const ModalContent = ({ children }: SlotProps) => <>{children}</>;
+
 ModalContent.displayName = "CustomModalContent";
 
 const ModalFooter = ({ children, className }: SlotProps) => (
