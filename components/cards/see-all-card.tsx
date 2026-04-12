@@ -3,6 +3,7 @@ import { Feather } from "@expo/vector-icons";
 import { Href, useRouter } from "expo-router";
 import React from "react";
 import { Pressable } from "react-native";
+import { useThemeColor } from "../../hooks/useThemeColor";
 
 interface SeeAllCardProps {
   onPress?: () => void;
@@ -16,6 +17,7 @@ export const SeeAllCard = ({
   label = "See All",
 }: SeeAllCardProps) => {
   const router = useRouter();
+  const { colors } = useThemeColor()
 
   const handleSeeAll = () => {
     if (onPress) {
@@ -36,7 +38,7 @@ export const SeeAllCard = ({
       <ThemeText className="text-primary font-semibold fx__nt-raleway-semibold text-sm">
         {label}
       </ThemeText>
-      <Feather name="chevron-right" size={16} color="#38bdf8" />
+      <Feather name="chevron-right" size={16} color={colors.primary} />
     </Pressable>
   );
 };

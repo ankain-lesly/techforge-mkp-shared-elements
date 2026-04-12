@@ -221,7 +221,7 @@ export const CustomHeader: React.FC<HeaderProps> = ({
 
         {/* Right Content */}
         {(contentRight || centerTitle) && (
-          <View className="flex-row items-center justify-end gap-x-4 min-w-12">
+          <View className="flex-row items-center justify-end gap-x-2.5 min-w-12">
             {contentRight}
           </View>
         )}
@@ -230,12 +230,12 @@ export const CustomHeader: React.FC<HeaderProps> = ({
         <HeaderContainer noBackground className="px-6">
           <View className={`flex-1 `}>
             {title && (
-              <Text className={`text-4xl font-normal text-foreground-primary`}>
+              <Text className={`text-2xl font-semibold text-foreground-primary`}>
                 {title}
               </Text>
             )}
             {subtitle && (
-              <Text className="text-lg text-foreground-muted">{subtitle}</Text>
+              <Text className="text-base text-foreground-muted">{subtitle}</Text>
             )}
           </View>
         </HeaderContainer>

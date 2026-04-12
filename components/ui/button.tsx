@@ -1,14 +1,16 @@
 import { cn } from "@/@package/shared/lib/utils";
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
-import React from "react";
+import React, { ReactNode } from "react";
 import {
   ActivityIndicator,
   Platform,
   Text,
   TouchableOpacity,
+  View,
 } from "react-native";
 import { useThemeColor } from "../../hooks/useThemeColor";
+import { ThemeText } from "./theme-text";
 
 // Define the props interface for the Button component
 type ButtonSizes = "xs" | "sm" | "md" | "lg";
@@ -20,10 +22,11 @@ export type ButtonVariants =
   | "outline"
   | "ghost";
 
-type IconType = keyof typeof Feather.glyphMap;
+export type FeatherIconType = keyof typeof Feather.glyphMap;
+
 export interface ButtonProps {
   onPress?: (e: any) => void;
-  text?: string;
+  text?: ReactNode;
   children?: React.ReactElement;
   variant?: ButtonVariants;
   size?: ButtonSizes;
@@ -34,8 +37,8 @@ export interface ButtonProps {
   enableHaptics?: boolean;
   className?: string;
   textClassName?: string;
-  leftIcon?: React.ReactElement | IconType;
-  rightIcon?: React.ReactElement | IconType;
+  leftIcon?: React.ReactElement | FeatherIconType;
+  rightIcon?: React.ReactElement | FeatherIconType;
 }
 
 const Button: React.FC<ButtonProps> = ({
@@ -136,7 +139,7 @@ const Button: React.FC<ButtonProps> = ({
 
   // Render Icons
   const renderIcon = (
-    icon: React.ReactElement | IconType,
+    icon: React.ReactElement | FeatherIconType,
   ): React.ReactElement => {
     if (typeof icon === "string") {
       return <Feather name={icon} size={17} color={iconColors[variant]} />;
@@ -153,25 +156,27 @@ const Button: React.FC<ButtonProps> = ({
         // <View className="flex-row items-center justify-center size-8 bg-background rounded-full">
         <ActivityIndicator color={iconColors[variant]} size="small" />
       ) : // </View>
-      children ? (
-        typeof children === "string" || typeof children === "number" ? (
-          <Text className={cn(textClasses)} numberOfLines={1}>
-            {children}
-          </Text>
-        ) : (
-          children
-        )
-      ) : (
-        <>
-          {leftIcon && renderIcon(leftIcon)}
-          {text && (
+        children ? (
+          typeof children === "string" || typeof children === "number" ? (
             <Text className={cn(textClasses)} numberOfLines={1}>
-              {text}
+              {children}
             </Text>
-          )}
-          {rightIcon && renderIcon(rightIcon)}
-        </>
-      )}
+          ) : (
+            children
+          )
+        ) : (
+          <>
+            {leftIcon && renderIcon(leftIcon)}
+            {typeof text === "string" ? (
+              <ThemeText className={cn(textClasses)} numberOfLines={1}>
+                {text}
+              </ThemeText>
+            ) : <View>
+              {text}
+            </View>}
+            {rightIcon && renderIcon(rightIcon)}
+          </>
+        )}
     </TouchableOpacity>
   );
 };

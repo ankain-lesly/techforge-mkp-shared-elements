@@ -2,7 +2,7 @@ import Button from "@/@package/shared/components/ui/button";
 import { ThemeText } from "@/@package/shared/components/ui/theme-text";
 import { useThemeColor } from "@/@package/shared/hooks/useThemeColor";
 import type { Review } from "@/@package/shared/types/schema";
-import { getRatingColorClass } from "@/lib/api/reviews.query";
+import { getRatingColorClass } from "@/lib/api/review.query";
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import React, { useCallback } from "react";

@@ -1,10 +1,10 @@
 import { LeeModalProps } from '@/@package/shared/components/modal/core/lee-modal-hook';
 import { CustomModalWrapper } from '@/@package/shared/components/ui/custom-modal';
 import { useThemeColor } from '@/@package/shared/hooks/useThemeColor';
-import { RenderXAFCard } from '@/components/common';
 import LottieView from 'lottie-react-native';
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
+import { RenderXAFCard } from '../../common';
 // import { MotiView } from 'moti';
 // import ConfettiCannon from 'react-native-confetti-cannon';
 

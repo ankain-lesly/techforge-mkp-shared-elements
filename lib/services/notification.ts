@@ -1,10 +1,11 @@
 // services/notification/MainNotificationService.ts
 
+import * as Application from 'expo-application';
 import Constants from "expo-constants";
 import * as Device from "expo-device";
 import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
-import { registerExpoPushToken } from "../../lib/api/notification.query";
+import { registerExpoPushToken, RegisterPushTokenAppId, RegisterPushTokenInput } from "../../lib/api/notification.query";
 import { storageUtil } from "../../lib/storage-util";
 import { log } from "../../lib/utils";
 
@@ -73,14 +74,21 @@ Notifications.setNotificationHandler({
 export abstract class NotificationServiceCore {
   protected expoPushToken: string | null = null;
   protected initialized = false;
+  appId?: RegisterPushTokenAppId;
 
-  private notificationListener?: Notifications.Subscription;
-  private responseListener?: Notifications.Subscription;
+  private notificationListener?: Notifications.EventSubscription;
+  private responseListener?: Notifications.EventSubscription;
 
   /* ---------- lifecycle ---------- */
 
   async initialize() {
+    notifyLog("Initializeing Notification")
     if (this.initialized) return;
+    if (!this.appId) {
+      console.error("Please provide platform app id")
+      throw new Error("Please provide platform app id")
+    }
+
     try {
       await this.setupAndroidChannels();
       await this.setupCategories();
@@ -234,7 +242,30 @@ export abstract class NotificationServiceCore {
       const token = (await Notifications.getExpoPushTokenAsync({ projectId }))
         .data;
 
-      await registerExpoPushToken({ token, platform: "mobile" });
+      // Application version (from app.json)
+      const appVersion = Application.nativeApplicationVersion || Constants.expoConfig?.version;
+
+      // Device ID (Platform-specific)
+      let deviceId = null;
+      if (Platform.OS === 'android') {
+        deviceId = Application.getAndroidId(); // Android ID
+      } else if (Platform.OS === 'ios') {
+        deviceId = await Application.getIosIdForVendorAsync(); // IDFV
+      }
+      // 2. Collect Device Metadata
+      const deviceData: RegisterPushTokenInput = {
+        deviceName: Device.deviceName,                 // e.g., "John's iPhone"
+        deviceId: deviceId,                           // Unique ID
+        osVersion: Device.osVersion,                 // e.g., "15.4"
+        appVersion: appVersion,                       // e.g., "1.0.0"
+        manufacturer: Device.manufacturer,           // e.g., "Apple"
+        model: Device.modelName,
+        token,
+        platform: "mobile",
+        appId: this.appId!,               // e.g., "iPhone 13"
+      };
+
+      await registerExpoPushToken(deviceData);
 
       this.expoPushToken = token;
       notifyLog("Expo push token registered:", token);
@@ -301,4 +332,4 @@ export abstract class NotificationServiceCore {
   }
 }
 
-const notifyLog = (...data: unknown[]) => log("🔔🔔🔔 NOTIFY: ", ...data);
+const notifyLog = (...data: unknown[]) => log("🔔 NOTIFY: ", ...data);

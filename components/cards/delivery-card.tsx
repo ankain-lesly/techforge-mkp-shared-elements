@@ -1,9 +1,9 @@
+import { RenderXAFCard } from "@/@package/shared/components/common";
 import { DeliveryStatusBadge } from "@/@package/shared/components/ui/delivery-status-badge";
 import { ThemeText } from "@/@package/shared/components/ui/theme-text";
 import { useThemeColor } from "@/@package/shared/hooks/useThemeColor";
-import { getTimeAgo } from "@/@package/shared/lib/utils";
-import type { Delivery } from "@/@package/shared/types/schema";
-import { RenderXAFCard } from "@/components/common";
+import { calculateDeliverySummary, getTimeAgo } from "@/@package/shared/lib/utils";
+import type { Delivery, Order } from "@/@package/shared/types/schema";
 import { Feather, Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import React, { useCallback, useImperativeHandle, useRef } from "react";
@@ -27,14 +27,16 @@ import { useLeeModal } from "../modal/core/lee-modal-hook";
  */
 
 interface DeliveryCardProps {
-  delivery: Delivery;
+  order: Order;
   showPickup?: boolean;
   nameType?: "vendor" | "customer"
   onPress?: () => void;
   // onLongPress?: () => void;
 }
 
-export function DeliveryCard({ delivery, onPress, nameType = "customer", showPickup }: DeliveryCardProps) {
+export function DeliveryCard({ order, onPress, nameType = "customer", showPickup }: DeliveryCardProps) {
+  const delivery = order.delivery!
+
   const config = getDeliveryStatusConfig(delivery.status);
   const dropoff = getDropoffAddress(delivery);
   const pickup = getPickupAddress(delivery);
@@ -54,6 +56,7 @@ export function DeliveryCard({ delivery, onPress, nameType = "customer", showPic
     buttonRef.current?.handleOpenMenu?.();
   }
 
+  const summary = calculateDeliverySummary(delivery)
   return (
     <Pressable
       onPress={handlePress}
@@ -67,7 +70,7 @@ export function DeliveryCard({ delivery, onPress, nameType = "customer", showPic
       <View className="flex-row gap-2 items-center px-4 pt-4 pb-2">
         <View className="flex-row items-baseline gap-1">
           <RenderXAFCard
-            amount={delivery.earnings}
+            amount={summary.driverEarnings}
             amtClassName="text-base font-bold text-foreground"
             xafClassName="text-[10px] font-bold text-primary"
             toFixed

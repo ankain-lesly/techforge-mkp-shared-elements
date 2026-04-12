@@ -1,10 +1,13 @@
+import { Feather } from "@expo/vector-icons";
 import { MTN_MOMOLogo, OrangeMoneyLogo } from "../assets/images";
+import { MOMO_PROVIDERS } from "../constants";
 import { PaymentProvider } from "../types/schema";
+
 
 // Helper functions
 export const getPaymentMethodIcon = (
   provider: PaymentProvider
-): keyof typeof import("@expo/vector-icons").Feather.glyphMap => {
+): keyof typeof Feather.glyphMap => {
   switch (provider) {
     case "mobile_money":
     case "orange_money":
@@ -40,27 +43,6 @@ export const getPaymentMethodLogo = (provider: PaymentProvider) => {
   }
 };
 
-// export const getPaymentMethodColor = (provider: PaymentProvider): string => {
-//   switch (provider) {
-//     case "mtn_mobile_money":
-//       return "#FFC107"; // Yellow (MTN brand color)
-//     case "orange_money":
-//       return "#FF8C00"; // Orange (Orange brand color)
-//     case "bank_account":
-//       return "#3B82F6"; // Blue
-//     case "card":
-//       return "#8B5CF6"; // Purple
-//     case "e_wallet":
-//       return "#F59E0B"; // Yellow
-//     case "paypal":
-//       return "#1E40AF"; // Blue
-//     case "crypto":
-//       return "#F97316"; // Orange
-//     default:
-//       return "#6B7280"; // Gray
-//   }
-// };
-
 export const getPaymentMethodSubtitle = (
   provider: PaymentProvider,
   details?: any
@@ -92,3 +74,28 @@ export const getPaymentMethodSubtitle = (
       return "Payment Method";
   }
 };
+
+
+
+export const getPaymentProviders = () => MOMO_PROVIDERS;
+
+// export const getPaymentMethodColor = (provider: PaymentProvider): string => {
+//   switch (provider) {
+//     case "mtn_mobile_money":
+//       return "#FFC107"; // Yellow (MTN brand color)
+//     case "orange_money":
+//       return "#FF8C00"; // Orange (Orange brand color)
+//     case "bank_account":
+//       return "#3B82F6"; // Blue
+//     case "card":
+//       return "#8B5CF6"; // Purple
+//     case "e_wallet":
+//       return "#F59E0B"; // Yellow
+//     case "paypal":
+//       return "#1E40AF"; // Blue
+//     case "crypto":
+//       return "#F97316"; // Orange
+//     default:
+//       return "#6B7280"; // Gray
+//   }
+// };

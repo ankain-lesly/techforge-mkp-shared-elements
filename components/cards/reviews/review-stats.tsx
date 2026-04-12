@@ -1,13 +1,12 @@
 import { ThemeText } from "@/@package/shared/components/ui/theme-text";
 import { useThemeColor } from "@/@package/shared/hooks/useThemeColor";
-import type { ReviewStats } from "@/lib/api/reviews.query";
 import {
+  ReviewStats,
   calculateRatingPercentages,
   formatRating,
   getRatingColorClass,
-} from "@/lib/api/reviews.query";
+} from "@/lib/api/review.query";
 import { Feather } from "@expo/vector-icons";
-import * as Haptics from "expo-haptics";
 import React from "react";
 import { Pressable, View } from "react-native";
 
@@ -74,7 +73,7 @@ export function ReviewStatsSection({
           </View>
           {onFilterPress && (
             <Pressable
-              onPress={() => Haptics.selectionAsync() && onFilterPress()}
+              onPress={() => onFilterPress()}
               className="flex-row items-center gap-2 px-3 py-2 rounded-xl bg-background-primary">
               <Feather name="filter" size={18} color={colors.foregroundMuted} />
               <ThemeText className="text-sm font-medium text-foreground">Filter</ThemeText>

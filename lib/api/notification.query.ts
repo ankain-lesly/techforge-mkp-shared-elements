@@ -2,7 +2,7 @@ import { makeRequest } from "@/@package/shared/lib/api/utils/api-fetch";
 import { useNotificationStore } from "@/@package/shared/stores/notification-store";
 import { ANotification, NotificationPriority, NotificationType } from "@/@package/shared/types/schema";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
- 
+
 // Get notification by ID
 export const useGetNotificationById = (id: string) => {
   return useQuery({
@@ -44,7 +44,7 @@ export const useMarkAllAsRead = (filter: string = "") => {
     },
   });
 };
- 
+
 // Delete all notifications
 export const useDeleteAllNotifications = () => {
   const queryClient = useQueryClient();
@@ -280,8 +280,20 @@ export const useUnregisterPushToken = () => {
 // BLOCK: API Direct Calls
 // >>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 // Register Push token to database
+export type RegisterPushTokenAppId = "drive" | "manager" | "eats" | "shopping";
+export type RegisterPushTokenInput = {
+  platform: "mobile" | "web";
+  token: string;
+  appId: RegisterPushTokenAppId;
+  deviceName?: string | null;
+  deviceId?: string | null;
+  osVersion?: string | null;
+  appVersion?: string | null;
+  manufacturer?: string | null;
+  model?: string | null;
+}
 
-export async function registerExpoPushToken(payload: unknown) {
+export async function registerExpoPushToken(payload: RegisterPushTokenInput) {
   // log("♻♻♻♻♻ Registering Push Tokens");
   return makeRequest<{ token: string }>(
     "POST",

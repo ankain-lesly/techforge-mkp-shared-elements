@@ -111,19 +111,13 @@ export type AddressType =
   | "others";
 export type VehicleType = "bicycle" | "motorbike" | "taxi" | "van" | "truck";
 export type DiscountType = "percentage" | "fixed_amount" | "free_delivery" | "payable_amount";
-export type CouponAppliesTo =
-  | "platform"
-  | "vendor"
-  | "product"
-  | "category"
-  | "driver"
-  | "order"
-  | "delivery";
 export type CouponStatus = "pending" | "active" | "inactive" | "expired" | "archived" | "suspended";
 export type CouponUsageStatus = "pending" | "applied" | "completed" | "expired" | "cancelled" | "reversed" | "rejected";
 export type CampaignType = "seasonal" | "promotional" | "referral" | "loyalty" | "retention" | "cart_recovery" | "first_purchase" | "volume_discount";
 export type CouponVisibility = "public" | "hidden" | "targeted" | "admin_only";
 export type CouponFundingType = "platform" | "vendor" | "driver" | "hybrid";
+export type DiscountTarget = "order" | "delivery";
+export type CouponTargetType = "vendor" | "product" | "category" | "driver";
 export type NotifyPlatformType = "mobile" | "web";
 export type NotificationChannel =
   | "default"
@@ -166,6 +160,32 @@ export type PaymentProvider =
   | "crypto";
 export type AccountType = "individual" | "business";
 export type KycStatus = "pending" | "verified" | "failed" | "cancelled";
+
+export type CampaignAssetType =
+  | 'image'
+  | 'video'
+  | 'document'
+  | 'code_snippet'
+  | 'audio';
+
+export type CampaignStatus =
+  | 'draft'
+  | 'scheduled'
+  | 'live'
+  | 'paused'
+  | 'completed'
+  | 'archived';
+
+export type GoalType =
+  | 'revenue'
+  | 'leads'
+  | 'traffic'
+  | 'conversion'
+  | 'awareness';
+
+// Using a Record or any for JSON metadata fields
+export type JsonMetadata = Record<string, any>;
+
 
 // ============= INTERFACES =============
 
@@ -565,7 +585,9 @@ export interface Delivery {
   instructions: string; // | null;
   proofOfDelivery: any; // | null;
   deliveryFee: string;
-  earnings: string;
+  subtotal: string;
+  discount: string;
+  // earnings: string;
   commissionPercentage: string; // | null;
   createdAt: string; // Date;
   updatedAt: string; // Date;
@@ -702,10 +724,10 @@ export interface Coupon {
   code: string;
   creatorId: string;
   creatorType: UserType;
-  appliesTo: CouponAppliesTo;
-  targetIds: string[];
-  type: DiscountType;
-  amount: string;
+  targets: CouponTarget[];
+  discountType: DiscountType;
+  discountValue: string;
+  discountTarget: DiscountTarget;
   maxDiscount: string | null;
   minOrderValue: string | null;
   startsAt: string;
@@ -729,6 +751,19 @@ export interface Coupon {
   usages?: CouponUsage[];
   logs?: CouponAuditLog[];
   orders?: Order[];
+}
+
+export interface CouponTarget {
+  id: string;
+  couponId: string;
+  type: CouponTargetType;
+  targetIds: string[];
+  name?: string | null;
+  imageUrl?: string | null;
+  createdAt: string;
+
+  // Relations
+  coupon?: Coupon;
 }
 
 export interface Product {
@@ -821,9 +856,8 @@ export interface Order {
   userId: string;
   subtotal: string;
   discount: string;
-  deliveryFee: string;
-  deliveryDiscount: string;
-  total: string;
+  // earnings: string;
+  // total: string;
   type: OrderType;
   productCount: number;
   paymentProvider: string; // | null;
@@ -939,7 +973,7 @@ export interface CouponUsage {
   updatedAt: string;
 
   // Relations
-  coupon?: Coupon;
+  coupon: Coupon;
   user?: User;
   order?: Order | null;
   cart?: Cart | null;
@@ -947,6 +981,8 @@ export interface CouponUsage {
 
 export interface Campaign {
   id: string;
+  creatorId: string;
+  creatorType: UserType;
   name: string;
   description: string | null;
   type: CampaignType;
@@ -957,9 +993,67 @@ export interface Campaign {
   metadata: any | null;
   createdAt: string;
   updatedAt: string;
+  status: CampaignStatus; // Draft, Scheduled, Live, Paused, Completed
+
+  // Budget & Performance Tracking
+  budget: string; // Decimal?       @db.Decimal(10, 2)
+  currency: string; // String         @default("USD")
+  goalValue: number; // Float?         // Target metric value (e.g., 5000 leads)
+  goalType: GoalType; // REVENUE, LEADS, TRAFFIC, CONVERSION
+
+  // Attribution (UTM Parameters)
+  utmSource: string; // e.g., "newsletter"
+  utmMedium: string; // e.g., "email"
+  utmContent: string; // e.g., "banner-v1"
+
+  // Audience Targeting (JSON for complex rules)
+  targetRules: JsonMetadata; // e.g., { "segments": ["VIP"], "region": "US" }
 
   // Relations
-  coupons?: Coupon[];
+  assets: CampaignAsset[]; // New: images, videos, landing pages
+  stats: CampaignStats; // New: aggregated performance 
+  coupons: Coupon[];
+}
+
+export interface CampaignAsset {
+  id: string;
+  campaignId: string;
+
+  // Asset Details
+  name?: string | null;
+  altText?: string | null;
+  type: CampaignAssetType;
+  url: string; // Required for asset access
+
+  // Placement Context
+  location?: string | null;
+  language: "en" | "fr";
+
+  metadata?: JsonMetadata | null;
+  createdAt: Date;
+
+  // Relations (Optional based on query)
+  campaign?: Campaign;
+}
+
+export interface CampaignStats {
+  id: string;
+  campaignId: string;
+
+  // Core Metrics
+  impressions: number;
+  clicks: number;
+  conversions: number;
+  revenue: string; // Represented as string for Decimal precision
+
+  // Derived Rates
+  ctr: number;
+  roi: number;
+
+  lastSyncedAt: Date;
+
+  // Relations (Optional based on query)
+  campaign?: Campaign;
 }
 
 export interface CouponAuditLog {

@@ -2,11 +2,11 @@ import type { LeeModalProps } from "@/@package/shared/components/modal/core/lee-
 import { CustomModalWrapper } from "@/@package/shared/components/ui/custom-modal";
 import { ThemeText } from "@/@package/shared/components/ui/theme-text";
 import { useThemeColor } from "@/@package/shared/hooks/useThemeColor";
-import type { SupportTicketFilters } from "@/lib/api/support.query";
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import React, { useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
+import type { SupportTicketFilters } from "../../lib/api/support.query";
 
 interface TicketFilterSheetData {
   currentFilters: SupportTicketFilters;

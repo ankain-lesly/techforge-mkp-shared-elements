@@ -21,6 +21,17 @@ export interface StatusConfigItem {
   progress: number;
 }
 
+// Order Type Icon mapping
+export const ORDER_TYPE_ICONS: Record<
+  OrderType,
+  keyof typeof MaterialCommunityIcons.glyphMap
+> = {
+  delivery: "truck-fast-outline",
+  pickup: "walk",
+  dine_in: "silverware-fork-knife",
+  pre_order: "calendar-clock",
+};
+
 export const STATUS_CONFIG: Record<OrderStatus, StatusConfigItem> = {
   placed: {
     icon: "package",
@@ -819,5 +830,5 @@ export function getPaymentStatusConfig(
 export const openPhone = (number?: string) => {
   if (!number) return;
   const url = `tel:${number}`;
-  Linking.openURL(url).catch(() => {});
+  Linking.openURL(url).catch(() => { });
 };

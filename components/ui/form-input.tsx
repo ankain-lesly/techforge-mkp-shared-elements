@@ -9,6 +9,7 @@ import {
   type FieldValues,
 } from "react-hook-form";
 import { Pressable, Text, TextInput, TextInputProps, View } from "react-native";
+import { FeatherIconType } from "./button";
 
 /* ------------------------------------------------ */
 /* BaseInputProps                                   */
@@ -18,8 +19,12 @@ interface BaseInputProps extends TextInputProps {
   label?: string;
   disabled?: boolean;
 
-  leftIcon?: keyof typeof Feather.glyphMap;
-  rightIcon?: keyof typeof Feather.glyphMap;
+  // leftIcon?: keyof typeof Feather.glyphMap;
+  // rightIcon?: keyof typeof Feather.glyphMap;
+
+
+  leftIcon?: React.ReactElement | FeatherIconType;
+  rightIcon?: React.ReactElement | FeatherIconType;
 
   onRightIconPress?: () => void;
 
@@ -70,6 +75,21 @@ function BaseInput({
 
   const characterLength = value?.toString().length ?? 0;
 
+
+
+  // Render Icons
+  const renderIcon = (
+    icon: React.ReactElement | FeatherIconType,
+  ): React.ReactElement => {
+    if (typeof icon === "string") {
+      return <Feather
+        name={icon}
+        size={18}
+        color={colors.foregroundPrimary}
+      />;
+    }
+    return icon;
+  };
   return (
     <View className={cn("", className)}>
       {label && (
@@ -82,11 +102,7 @@ function BaseInput({
         <View className="relative">
           {leftIcon && (
             <View className="absolute left-4 top-1/2 -translate-y-1/2 z-10">
-              <Feather
-                name={leftIcon}
-                size={18}
-                color={colors.foregroundPrimary}
-              />
+              {renderIcon(leftIcon)}
             </View>
           )}
 
@@ -103,10 +119,10 @@ function BaseInput({
             returnKeyType={nextInputRef ? "next" : "done"}
             onSubmitEditing={() => nextInputRef?.current?.focus()}
             className={cn(
-              "border-2 rounded-2xl text-foreground text-base bg-background py-3 focus:border-foreground/50",
+              "border-2 rounded-2xl text-foreground text-base bg-background-primary py-3 focus:border-foreground/50",
               leftIcon ? "pl-12" : "pl-4",
               rightIcon || isPassword ? "pr-12" : "pr-4",
-              errorText ? "border-destructive" : "border-border",
+              errorText ? "border-destructive focus:border-destructive/50" : "border-border",
               disabled && "opacity-50",
               props.multiline && "min-h-[100px]",
               inputClassName,
@@ -135,18 +151,15 @@ function BaseInput({
               onPress={onRightIconPress}
               className="absolute right-4 top-1/2 -translate-y-1/2"
               hitSlop={10}>
-              <Feather
-                name={rightIcon}
-                size={20}
-                color={colors.foregroundPrimary}
-              />
+              {renderIcon(rightIcon)}
+
             </Pressable>
           )}
         </View>
 
         {/* Error */}
         {errorText && (
-          <Text className="text-sm text-destructive mt-1">{errorText}</Text>
+          <Text className="text-sm text-destructive mt-1 px-1 font-semibold">{errorText}</Text>
         )}
 
         {/* Character Counter */}
@@ -169,8 +182,8 @@ export interface FormInputProps<
   TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>,
 >
   extends
-    Omit<ControllerProps<TFieldValues, TName>, "render" | "defaultValue">,
-    Omit<BaseInputProps, "value" | "onChangeText" | "onBlur"> {
+  Omit<ControllerProps<TFieldValues, TName>, "render" | "defaultValue">,
+  Omit<BaseInputProps, "value" | "onChangeText" | "onBlur"> {
   value?: string;
   onChangeText?: (text: string) => void;
   onBlur?: () => void;

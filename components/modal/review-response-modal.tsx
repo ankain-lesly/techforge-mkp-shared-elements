@@ -7,7 +7,8 @@ import type { Review } from "@/@package/shared/types/schema";
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import React, { useState } from "react";
-import { Platform, Pressable, TextInput, View } from "react-native";
+import { Platform, Pressable, View } from "react-native";
+import { FormInputSimple } from "../ui/form-input";
 
 interface ReviewResponseData {
   review: Review;
@@ -46,14 +47,15 @@ export default function ReviewResponseModal({
           <ThemeText className="text-foreground text-sm">{data.review.comment || "No comment"}</ThemeText>
         </View>
         <ThemeText className="text-sm font-medium text-foreground mb-2">Your response</ThemeText>
-        <TextInput
+        <FormInputSimple
+          label="Your response"
           value={response}
           onChangeText={setResponse}
           placeholder="Write a reply..."
           placeholderTextColor={colors.foregroundMuted}
           multiline
           numberOfLines={4}
-          className="rounded-xl border border-border bg-background px-4 py-3 text-foreground text-base min-h-[100px]"
+          // className="rounded-xl border border-border bg-background px-4 py-3 text-foreground text-base min-h-[100px]"
           style={{ textAlignVertical: "top" }}
           editable={!submitting}
         />

@@ -10,7 +10,7 @@ import {
 import { twMerge } from "tailwind-merge";
 import { ThemeColorsMap } from "../constants/colors";
 import { useThemeColor } from "../hooks/useThemeColor";
-import { Address, Category, Vendor } from "../types/schema";
+import { Address, Category, CouponUsage, Delivery, Order, Vendor } from "../types/schema";
 import { getBoxShadowStyle } from "./styles.util";
 
 export function cn(...inputs: ClassValue[]) {
@@ -20,12 +20,12 @@ export function cn(...inputs: ClassValue[]) {
 /**
  *
  * @param number number XAF
- * @returns string 0,000
+ * @returns string 2,000
  */
 export const a_thousandth = (value: number | string, toFixed?: boolean) => {
   if (!value && typeof value !== "number") return "--";
 
-  if (typeof value === "string") return parseValue(parseInt(value));
+  if (typeof value === "string") return parseValue(Number(value));
 
   return parseValue(value);
 
@@ -696,3 +696,101 @@ export const hasObjectData = (inputContext: any): boolean => {
     Array.isArray(value) ? value.length > 0 : !!value,
   );
 };
+
+
+
+// ===========================================
+// ORDER UTILITIES
+// ===========================================
+export function calculateDeliveryTotal(
+  delivery: Pick<Delivery, "deliveryFee" | "discount">,
+) {
+
+  return Number(delivery.deliveryFee) - Number(delivery.discount);
+}
+export function calculateOrderTotal(
+  order: Pick<Order, "subtotal" | "discount">,
+  delivery?: Pick<Delivery, "deliveryFee" | "discount">,
+) {
+  const orderPay = Number(order.subtotal) - Number(order.discount);
+
+  const deliveryPay = delivery
+    ? Number(delivery.deliveryFee) - Number(delivery.discount)
+    : 0;
+
+  return orderPay + deliveryPay;
+}
+
+export function calculateDeliverySummary(
+  delivery: Pick<Delivery, "deliveryFee" | "discount" | "commissionPercentage">,
+  couponusage?: CouponUsage[],
+) {
+
+  const fundedBy = couponusage?.[0]?.coupon.fundedBy;
+
+  const deliveryFee = Number(delivery.deliveryFee);
+  const discount = Number(delivery.discount);
+
+  const { commission } = calculatePercentageSplit(
+    deliveryFee,
+    Number(delivery.commissionPercentage),
+  );
+
+  let driverEarnings = deliveryFee - commission;
+
+  if (fundedBy === "driver") {
+    driverEarnings -= discount;
+  }
+
+  return {
+    deliveryFee,
+    discount,
+    commission,
+    driverEarnings,
+    total: deliveryFee - discount,
+  };
+}
+
+export function calculateOrderSummary(
+  order: Pick<Order, "subtotal" | "discount" | "commissionPercentage">,
+  couponusage?: CouponUsage[],
+) {
+
+  const fundedBy = couponusage?.[0]?.coupon.fundedBy;
+
+  const subtotal = Number(order.subtotal);
+  const discount = Number(order.discount);
+
+  const { commission } = calculatePercentageSplit(
+    subtotal,
+    Number(order.commissionPercentage),
+  );
+
+  let vendorEarnings = subtotal - commission;
+
+  if (fundedBy === "vendor") {
+    vendorEarnings -= discount;
+  }
+
+  return {
+    subtotal,
+    discount,
+    commission,
+    vendorEarnings,
+    total: subtotal - discount,
+  };
+}
+
+export const getOrderSummary = (order: Order) => {
+  const orderAmt = calculateOrderSummary(order)
+  const deliveryAmt = order.delivery ? calculateDeliverySummary(order.delivery) : null
+
+  return {
+    subtotal: orderAmt.subtotal,
+    discount: orderAmt.discount,
+    deliveryFee: Number(deliveryAmt?.deliveryFee || 0),
+    deliveryDiscount: Number(deliveryAmt?.discount || 0),
+    total: orderAmt.total + Number(deliveryAmt?.total || 0),
+    _discount: orderAmt.discount || deliveryAmt?.discount
+  };
+}

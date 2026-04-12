@@ -1,7 +1,14 @@
 import { makeRequest } from "@/@package/shared/lib/api/utils/api-fetch";
-import { User, UserType, Vendor } from "@/@package/shared/types/schema";
-import { VendorContext } from "@/types";
+import { ModelStatus, User, UserType, Vendor } from "@/@package/shared/types/schema";
 import { useMutation, useQuery } from "@tanstack/react-query";
+
+export interface VendorContext {
+  vendorId: string;
+  staffId: string;
+  status: ModelStatus;
+  roles: string[];
+  permissions: string[];
+}
 
 interface AuthVendorResponse {
   user: User & {
