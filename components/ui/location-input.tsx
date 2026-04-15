@@ -122,14 +122,13 @@ export function LocationInput({
             Enable Location Access
           </Text>
           <Text className="text-foreground-primary mb-4">
-            We need your location to provide accurate delivery addresses.
+            We need your location details to provide accurate delivery tracking and optimization.
           </Text>
           <Button
             text="Detect My Location"
             onPress={getCurrentLocation}
             disabled={disabled || isLoading}
-            className="bg-foreground"
-            textClassName="text-background"
+            leftIcon={"map-pin"}
           />
         </View>
         {error && <Text className="text-sm text-destructive mt-1">{error}</Text>}

@@ -65,7 +65,7 @@ export default function FilterModalWrapperModal({
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingBottom: 80 }}
-        // --
+      // --
       >
         {children}
       </ScrollView>
@@ -173,30 +173,39 @@ export const OptionSelect = ({
   return (
     <TouchableOpacity
       onPress={onSelect}
-      className="flex-row items-center p-1 rounded-xl _bg-card border_border-border">
+      className={cn("flex-row items-center p-2.5 rounded-xl bg-card border border-border", selected && "border-primary bg-primary/10")}>
       {/* Radio or Checkbox */}
-      {multiple ? (
+      {multiple && (
         // Checkbox style
         <View
-          className={`size-6 rounded-md border-2 items-center justify-center ${
-            selected
-              ? "border-primary bg-primary"
-              : "border-border bg-transparent"
-          }`}>
+          className={`size-6 rounded-md border-2 items-center justify-center ${selected
+            ? "border-primary bg-primary"
+            : "border-border bg-transparent"
+            }`}>
           {selected && <Feather name="check" size={16} color={"#fff"} />}
         </View>
-      ) : (
-        // Radio style
-        <View
-          className={`size-5 rounded-full border-2 items-center justify-center ${
-            selected ? "border-primary" : "border-border"
-          }`}>
-          {selected && <View className="size-2.5 rounded-full bg-primary" />}
-        </View>
       )}
-      <Text className="flex-1 ml-4 text-base font-medium text-foreground">
+      {/* // ) : (
+      //   // Radio style
+      //   <View
+      //     className={`size-5 rounded-full border-2 items-center justify-center ${selected ? "border-primary" : "border-border"
+      //       }`}>
+      //     {selected && <View className="size-3 rounded-full bg-primary" />}
+      //   </View>
+      // )} */}
+      <Text className={cn("flex-1 ml-3 font-semibold text-foreground", selected && "text-primary")}>
         {label}
       </Text>
+
+      {selected && (
+        <View
+          className={`size-5 rounded-full border-2 items-center justify-center ${selected
+            ? "border-primary bg-primary"
+            : "border-border bg-transparent"
+            }`}>
+          {selected && <Feather name="check" size={14} color={"#fff"} />}
+        </View>
+      )}
     </TouchableOpacity>
   );
 };
@@ -402,7 +411,7 @@ export const FilterChipsGroup: React.FC<FilterChipsGroupProps> = ({
         {hasOverflow && (
           <FilterChipText
             label={`+${remainingCount} More`}
-            onPress={onShowMore || (() => {})}
+            onPress={onShowMore || (() => { })}
           />
         )}
       </View>

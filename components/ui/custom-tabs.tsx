@@ -6,22 +6,22 @@ import {
   MaterialCommunityIcons,
   MaterialIcons,
 } from "@expo/vector-icons";
-import React, { useMemo, useRef, useState } from "react";
+import React, { useImperativeHandle, useMemo, useRef, useState } from "react";
 import { FlatList, TouchableOpacity, View } from "react-native";
 import { useThemeColor } from "../../hooks/useThemeColor";
 import { RenderIcon } from "./render-icon";
 
 export interface TabItemProps {
   icon?:
-    | keyof typeof MaterialIcons.glyphMap
-    | keyof typeof MaterialCommunityIcons.glyphMap
-    | keyof typeof Ionicons.glyphMap
-    | keyof typeof Feather.glyphMap;
+  | keyof typeof MaterialIcons.glyphMap
+  | keyof typeof MaterialCommunityIcons.glyphMap
+  | keyof typeof Ionicons.glyphMap
+  | keyof typeof Feather.glyphMap;
   iconFamily?:
-    | "MaterialIcons"
-    | "MaterialCommunityIcons"
-    | "Ionicons"
-    | "Feather";
+  | "MaterialIcons"
+  | "MaterialCommunityIcons"
+  | "Ionicons"
+  | "Feather";
   label: string;
   value: string;
 
@@ -30,26 +30,30 @@ export interface TabItemProps {
   // isActive?: boolean;
 }
 
+export type CustomTabsRef = {
+  scrollToIndex?: (index: number) => void;
+}
 export interface CustomTabsProps {
   tabs: TabItemProps[];
   className?: string;
-  onTabPress?: (tab: TabItemProps) => void;
+  onTabPress?: (tab: TabItemProps, index: number) => void;
   allLabel?: string;
   showAllLabel?: boolean;
   fillTab?: boolean;
+  ref?: React.RefObject<CustomTabsRef | undefined>
 }
 
 export const CustomTabs = ({
   tabs = [],
   className,
   onTabPress,
-  fillTab,
+  fillTab = false,
+  ref,
   allLabel = "All",
   showAllLabel = true,
 }: CustomTabsProps) => {
   const [activeIndex, setActiveIndex] = useState(0);
   const topTabsRef = useRef<any>(null);
-  const { colors } = useThemeColor();
 
   // Sync Content when tapping a top tab
   const handleTabPress = (index: number) => {
@@ -62,6 +66,10 @@ export const CustomTabs = ({
     });
   };
 
+  useImperativeHandle(ref, () => ({
+    scrollToIndex: handleTabPress,
+  }));
+
   const TABS = useMemo((): TabItemProps[] => {
     if (!showAllLabel) return tabs;
     return [{ value: ALL_VALUE, label: allLabel }, ...tabs];
@@ -70,63 +78,97 @@ export const CustomTabs = ({
   return (
     <View
       className={cn(
-        "border-b border-b-border bg-background-secondary/20",
+        "border-b border-b-border bg-background-secondary/20 w-full",
         className,
       )}>
-      <FlatList
-        ref={topTabsRef}
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        data={TABS}
-        keyExtractor={(item) => item.value}
-        contentContainerStyle={{
-          paddingHorizontal: 16,
-          gap: 4,
-          // minWidth: "100%",
-        }}
-        // columnWrapperStyle={{
-        //   flex: 1,
-        //   backgroundColor: "red",
-        //   // minWidth: "100%",
-        // }}
-        renderItem={({ item, index }) => {
-          const isActive = activeIndex === index;
-          return (
-            <View className="relative" style={{ marginBottom: -1 }}>
-              <TouchableOpacity
-                className="flex-row items-center px-4 py-1.5 gap-2"
-                style={{ height: 34 }}
+
+      {fillTab ? (
+        <View className="flex-row gap-2 px-5 w-full">
+          {TABS.map((item, index) => {
+            const isActive = activeIndex === index;
+            return (
+              <TabItem
+                key={item.value}
                 onPress={() => {
                   handleTabPress(index);
-                  onTabPress?.(item);
+                  onTabPress?.(item, index);
                 }}
-                accessibilityRole="button"
-                accessibilityLabel={`Filter by ${item.label}`}>
-                {/* Could show item.imageUrl as icon/avatar here if needed */}
-                <RenderIcon
-                  icon={item.icon}
-                  iconFamily={item.iconFamily}
-                  color={isActive ? colors.primary : colors.foregroundMuted}
-                />
-                <ThemeText
-                  // numberOfLines={1}
-                  className={`text-sm font-semibold ${isActive ? "text-primary" : "text-foreground-muted"}`}>
-                  {item.label}
-                </ThemeText>
-              </TouchableOpacity>
-              {isActive && (
-                <View
-                  className={`absolute h-1 left-0 right-0 bottom-0 w-full border-b rounded-t-2xl bg-primary`}
-                />
-              )}
-            </View>
-          );
-        }}
-      />
+                className="flex-1"
+                isActive={isActive}
+                item={item}
+              />
+            );
+          })}
+        </View>
+      ) : (
+        <FlatList
+          ref={topTabsRef}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          data={TABS}
+          keyExtractor={(item) => item.value}
+          contentContainerStyle={{
+            paddingHorizontal: 16,
+            gap: 4,
+          }}
+          renderItem={({ item, index }) => {
+            const isActive = activeIndex === index;
+            return (
+              <TabItem onPress={() => {
+                handleTabPress(index);
+                onTabPress?.(item.value === ALL_VALUE ? ({ ...item, value: undefined as any }) : item, index);
+              }}
+                className="flex-1"
+                isActive={isActive}
+                item={item}
+              />
+              // <ThemeText>Test</ThemeText>
+            );
+          }}
+        />
+      )}
     </View>
   );
 };
 
+
+interface TabItemListProps {
+  item: TabItemProps;
+  onPress: () => void;
+  isActive: boolean;
+  className?: string;
+}
+const TabItem = ({ item, onPress, isActive, className }: TabItemListProps) => {
+  const { colors } = useThemeColor();
+
+  return (
+    <View className={cn("relative", className)} style={{ marginBottom: -1 }}>
+      <TouchableOpacity
+        className="flex-row w-full_ items-center justify-center px-4 py-1.5 gap-2"
+        style={{ height: 34 }}
+        onPress={onPress}
+        accessibilityRole="button"
+        accessibilityLabel={`Filter by ${item.label}`}>
+        {/* Could show item.imageUrl as icon/avatar here if needed */}
+        <RenderIcon
+          icon={item.icon}
+          iconFamily={item.iconFamily}
+          color={isActive ? colors.primary : colors.foregroundMuted}
+        />
+        <ThemeText
+          // numberOfLines={1}
+          className={`text-sm font-semibold ${isActive ? "text-primary" : "text-foreground-muted"}`}>
+          {item.label}
+        </ThemeText>
+      </TouchableOpacity>
+      {isActive && (
+        <View
+          className={`absolute h-1 left-0 right-0 bottom-0 w-full border-b rounded-t-2xl bg-primary`}
+        />
+      )}
+    </View>
+  )
+}
 // const CATEGORY_ICON_RULES = [
 //   {
 //     keywords: ["restaurant", "food", "dining"],

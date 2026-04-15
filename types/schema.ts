@@ -737,7 +737,7 @@ export interface Coupon {
   maxUsesPerUser: number;
   name: string;
   description: string | null;
-  terms: string | null;
+  terms: string[] | null;
   visibility: CouponVisibility;
   channels: string[];
   campaignId: string | null;
@@ -989,7 +989,7 @@ export interface Campaign {
   isActive: boolean;
   priority: number;
   startsAt: string;
-  endsAt: string | null;
+  expiresAt: string | null;
   metadata: any | null;
   createdAt: string;
   updatedAt: string;

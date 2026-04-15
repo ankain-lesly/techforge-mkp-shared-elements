@@ -14,8 +14,6 @@ export default function useDeviceNetInfo(): NetInfoState {
 
   useEffect(() => {
     const unsubscribe = NetInfo.addEventListener((state: NetInfoState) => {
-      // console.log(" >>> NETINFO STATE <<<");
-      // console.log(JSON.stringify(state, null, 2));
       setNetworkStatus({
         ...state,
       });

@@ -1,6 +1,5 @@
 import { Feather } from "@expo/vector-icons";
 import { MTN_MOMOLogo, OrangeMoneyLogo } from "../assets/images";
-import { MOMO_PROVIDERS } from "../constants";
 import { PaymentProvider } from "../types/schema";
 
 
@@ -42,6 +41,29 @@ export const getPaymentMethodLogo = (provider: PaymentProvider) => {
       return null;
   }
 };
+
+interface PaymentProviderProps {
+  id: PaymentProvider;
+  logo: any;
+  label: string;
+  color: string;
+  isActive?: boolean;
+}
+
+export const MOMO_PROVIDERS: PaymentProviderProps[] = [
+  {
+    id: "mobile_money",
+    logo: getPaymentMethodLogo("mobile_money"),
+    label: "MTN MoMo",
+    color: "#FFCC00",
+  },
+  {
+    id: "orange_money",
+    logo: getPaymentMethodLogo("orange_money"),
+    label: "Orange Money",
+    color: "#FF6600",
+  },
+] as const;
 
 export const getPaymentMethodSubtitle = (
   provider: PaymentProvider,
