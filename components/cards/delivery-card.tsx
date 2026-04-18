@@ -3,7 +3,7 @@ import { DeliveryStatusBadge } from "@/@package/shared/components/ui/delivery-st
 import { ThemeText } from "@/@package/shared/components/ui/theme-text";
 import { useThemeColor } from "@/@package/shared/hooks/useThemeColor";
 import { calculateDeliverySummary, getTimeAgo } from "@/@package/shared/lib/utils";
-import type { Delivery, Order } from "@/@package/shared/types/schema";
+import type { Delivery } from "@/@package/shared/types/schema";
 import { Feather, Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import React, { useCallback, useImperativeHandle, useRef } from "react";
@@ -18,7 +18,7 @@ import {
   getPickupAddress,
   getUsername
 } from "@/@package/shared/lib/delivery-utils";
-import { useDeliveryActions } from "../../hooks/useDeliveryActions";
+import { useDeliveryActions } from "../../../../hooks/useDeliveryActions";
 import { useLeeModal } from "../modal/core/lee-modal-hook";
 
 
@@ -27,16 +27,14 @@ import { useLeeModal } from "../modal/core/lee-modal-hook";
  */
 
 interface DeliveryCardProps {
-  order: Order;
+  delivery: Delivery;
   showPickup?: boolean;
   nameType?: "vendor" | "customer"
   onPress?: () => void;
   // onLongPress?: () => void;
 }
 
-export function DeliveryCard({ order, onPress, nameType = "customer", showPickup }: DeliveryCardProps) {
-  const delivery = order.delivery!
-
+export function DeliveryCard({ delivery, onPress, nameType = "customer", showPickup }: DeliveryCardProps) {
   const config = getDeliveryStatusConfig(delivery.status);
   const dropoff = getDropoffAddress(delivery);
   const pickup = getPickupAddress(delivery);

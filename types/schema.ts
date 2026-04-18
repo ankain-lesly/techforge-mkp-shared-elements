@@ -110,10 +110,35 @@ export type AddressType =
   | "return"
   | "others";
 export type VehicleType = "bicycle" | "motorbike" | "taxi" | "van" | "truck";
-export type DiscountType = "percentage" | "fixed_amount" | "free_delivery" | "payable_amount";
-export type CouponStatus = "pending" | "active" | "inactive" | "expired" | "archived" | "suspended";
-export type CouponUsageStatus = "pending" | "applied" | "completed" | "expired" | "cancelled" | "reversed" | "rejected";
-export type CampaignType = "seasonal" | "promotional" | "referral" | "loyalty" | "retention" | "cart_recovery" | "first_purchase" | "volume_discount";
+export type DiscountType =
+  | "percentage"
+  | "fixed_amount"
+  | "free_delivery"
+  | "payable_amount";
+export type CouponStatus =
+  | "pending"
+  | "active"
+  | "inactive"
+  | "expired"
+  | "archived"
+  | "suspended";
+export type CouponUsageStatus =
+  | "pending"
+  | "applied"
+  | "completed"
+  | "expired"
+  | "cancelled"
+  | "reversed"
+  | "rejected";
+export type CampaignType =
+  | "seasonal"
+  | "promotional"
+  | "referral"
+  | "loyalty"
+  | "retention"
+  | "cart_recovery"
+  | "first_purchase"
+  | "volume_discount";
 export type CouponVisibility = "public" | "hidden" | "targeted" | "admin_only";
 export type CouponFundingType = "platform" | "vendor" | "driver" | "hybrid";
 export type DiscountTarget = "order" | "delivery";
@@ -162,30 +187,29 @@ export type AccountType = "individual" | "business";
 export type KycStatus = "pending" | "verified" | "failed" | "cancelled";
 
 export type CampaignAssetType =
-  | 'image'
-  | 'video'
-  | 'document'
-  | 'code_snippet'
-  | 'audio';
+  | "image"
+  | "video"
+  | "document"
+  | "code_snippet"
+  | "audio";
 
 export type CampaignStatus =
-  | 'draft'
-  | 'scheduled'
-  | 'live'
-  | 'paused'
-  | 'completed'
-  | 'archived';
+  | "draft"
+  | "scheduled"
+  | "live"
+  | "paused"
+  | "completed"
+  | "archived";
 
 export type GoalType =
-  | 'revenue'
-  | 'leads'
-  | 'traffic'
-  | 'conversion'
-  | 'awareness';
+  | "revenue"
+  | "leads"
+  | "traffic"
+  | "conversion"
+  | "awareness";
 
 // Using a Record or any for JSON metadata fields
 export type JsonMetadata = Record<string, any>;
-
 
 // ============= INTERFACES =============
 
@@ -584,11 +608,13 @@ export interface Delivery {
   actualDuration: number; // | null;
   instructions: string; // | null;
   proofOfDelivery: any; // | null;
+
   deliveryFee: string;
-  subtotal: string;
   discount: string;
-  // earnings: string;
   commissionPercentage: string; // | null;
+  // pctcut: string; // | null;
+  // subtotal: string;
+  // earnings: string;
   createdAt: string; // Date;
   updatedAt: string; // Date;
 
@@ -751,6 +777,9 @@ export interface Coupon {
   usages?: CouponUsage[];
   logs?: CouponAuditLog[];
   orders?: Order[];
+  _count?: {
+    usage: number
+  }
 }
 
 export interface CouponTarget {
@@ -854,16 +883,20 @@ export interface Order {
   code: string; // | null;
   vendorId: string;
   userId: string;
+
   subtotal: string;
   discount: string;
+  commissionPercentage: string; // | null;
   // earnings: string;
   // total: string;
   type: OrderType;
+
   productCount: number;
-  paymentProvider: string; // | null;
   paymentStatus: TransactionStatus;
+  paymentProvider: string; // | null;
+
   status: OrderStatus;
-  commissionPercentage: string; // | null;
+
   customerNote: string; // | null;
   currency: string;
   preOrderable: boolean;
@@ -1011,7 +1044,7 @@ export interface Campaign {
 
   // Relations
   assets: CampaignAsset[]; // New: images, videos, landing pages
-  stats: CampaignStats; // New: aggregated performance 
+  stats: CampaignStats; // New: aggregated performance
   coupons: Coupon[];
 }
 

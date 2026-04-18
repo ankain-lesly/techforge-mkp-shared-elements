@@ -30,20 +30,19 @@ export default function NetworkStatusBar() {
 
   if (isConnected) return null;
 
-  const barHeight = Math.max(30, insets.top);
-
+  const textHeight = 30;
   return (
     <Animated.View
       className="bg-destructive z-50"
       style={{
-        marginBottom: -barHeight,
+        marginTop: -textHeight,
         transform: [{ translateY: slideAnim }],
-        paddingTop: insets.top,
+        paddingBottom: insets.bottom
       }}>
       <View
-        className="px-4 py-2 flex-row items-center justify-center"
+        className="px-4 flex-row items-center justify-center"
         style={{
-          height: barHeight,
+          height: textHeight,
         }}>
         <Feather name="wifi-off" size={16} color="white" />
         <Text className="text-white font-medium ml-2">No Connections</Text>

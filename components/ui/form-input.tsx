@@ -16,6 +16,7 @@ import { FeatherIconType } from "./button";
 /* ------------------------------------------------ */
 
 interface BaseInputProps extends TextInputProps {
+  notes?: string;
   label?: string;
   disabled?: boolean;
 
@@ -46,6 +47,7 @@ interface BaseInputProps extends TextInputProps {
 
 function BaseInput({
   label,
+  notes,
   disabled,
   leftIcon,
   rightIcon,
@@ -157,6 +159,12 @@ function BaseInput({
           )}
         </View>
 
+        {/* Notes */}
+        {notes && (
+          <Text className={cn("text-sm mt-1 px-1 font-semibold",
+            errorText ? "text-destructive" : "text-foreground-muted"
+          )}>{notes}</Text>
+        )}
         {/* Error */}
         {errorText && (
           <Text className="text-sm text-destructive mt-1 px-1 font-semibold">{errorText}</Text>

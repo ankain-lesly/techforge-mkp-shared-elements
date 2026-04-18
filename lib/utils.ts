@@ -10,7 +10,14 @@ import {
 import { twMerge } from "tailwind-merge";
 import { ThemeColorsMap } from "../constants/colors";
 import { useThemeColor } from "../hooks/useThemeColor";
-import { Address, Category, CouponUsage, Delivery, Order, Vendor } from "../types/schema";
+import {
+  Address,
+  Category,
+  CouponUsage,
+  Delivery,
+  Order,
+  Vendor,
+} from "../types/schema";
 import { getBoxShadowStyle } from "./styles.util";
 
 export function cn(...inputs: ClassValue[]) {
@@ -697,15 +704,12 @@ export const hasObjectData = (inputContext: any): boolean => {
   );
 };
 
-
-
 // ===========================================
 // ORDER UTILITIES
 // ===========================================
 export function calculateDeliveryTotal(
   delivery: Pick<Delivery, "deliveryFee" | "discount">,
 ) {
-
   return Number(delivery.deliveryFee) - Number(delivery.discount);
 }
 export function calculateOrderTotal(
@@ -723,10 +727,9 @@ export function calculateOrderTotal(
 
 export function calculateDeliverySummary(
   delivery: Pick<Delivery, "deliveryFee" | "discount" | "commissionPercentage">,
-  couponusage?: CouponUsage[],
+  couponUsage?: CouponUsage[],
 ) {
-
-  const fundedBy = couponusage?.[0]?.coupon.fundedBy;
+  const fundedBy = couponUsage?.[0]?.coupon.fundedBy;
 
   const deliveryFee = Number(delivery.deliveryFee);
   const discount = Number(delivery.discount);
@@ -753,10 +756,9 @@ export function calculateDeliverySummary(
 
 export function calculateOrderSummary(
   order: Pick<Order, "subtotal" | "discount" | "commissionPercentage">,
-  couponusage?: CouponUsage[],
+  couponUsage?: CouponUsage[],
 ) {
-
-  const fundedBy = couponusage?.[0]?.coupon.fundedBy;
+  const fundedBy = couponUsage?.[0]?.coupon.fundedBy;
 
   const subtotal = Number(order.subtotal);
   const discount = Number(order.discount);
@@ -782,8 +784,10 @@ export function calculateOrderSummary(
 }
 
 export const getOrderSummary = (order: Order) => {
-  const orderAmt = calculateOrderSummary(order)
-  const deliveryAmt = order.delivery ? calculateDeliverySummary(order.delivery) : null
+  const orderAmt = calculateOrderSummary(order);
+  const deliveryAmt = order.delivery
+    ? calculateDeliverySummary(order.delivery)
+    : null;
 
   return {
     subtotal: orderAmt.subtotal,
@@ -791,6 +795,6 @@ export const getOrderSummary = (order: Order) => {
     deliveryFee: Number(deliveryAmt?.deliveryFee || 0),
     deliveryDiscount: Number(deliveryAmt?.discount || 0),
     total: orderAmt.total + Number(deliveryAmt?.total || 0),
-    _discount: orderAmt.discount || deliveryAmt?.discount
+    _discount: orderAmt.discount || deliveryAmt?.discount || 0,
   };
-}
+};
