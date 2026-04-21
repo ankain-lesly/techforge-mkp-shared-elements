@@ -244,7 +244,9 @@ export const CustomHeader: React.FC<HeaderProps> = ({
         <HeaderContainer
           noBackground
           className={`px-6 pt-0 ${contentBottomClassName}`}>
-          {contentBottom}
+          <View className="w-full">
+            {contentBottom}
+          </View>
         </HeaderContainer>
       )}
     </View>

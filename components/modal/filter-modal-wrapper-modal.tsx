@@ -113,16 +113,19 @@ export const FilterChip = ({
   label,
   selected = false,
   onSelect,
+  disabled = false,
   colors,
 }: {
   label: string;
   selected?: boolean;
   onSelect: () => void;
+  disabled?: boolean;
   colors?: ThemeColorsMap;
 }) => (
   <TouchableOpacity
+    disabled={disabled}
     onPress={onSelect}
-    className={`px-4 py-2 rounded-full border ${selected ? "bg-primary border-primary" : "bg-card border-border"}`}>
+    className={cn(`px-4 py-2 rounded-full border ${selected ? "bg-primary border-primary" : "bg-card border-border"}`, disabled && "opacity-50")}>
     <Text
       className={`text-sm font-semibold ${selected ? "text-white" : "text-foreground"}`}>
       {label}
@@ -135,16 +138,19 @@ export const StarButton = ({
   rating,
   selected,
   onSelect,
+  disabled = false,
   colors,
 }: {
   rating: number;
   selected: boolean;
   onSelect: () => void;
+  disabled?: boolean;
   colors: ThemeColorsMap;
 }) => (
   <TouchableOpacity
+    disabled={disabled}
     onPress={onSelect}
-    className={`flex-1 flex-row items-center justify-center h-12 rounded-xl border ${selected ? "bg-primary border-primary" : "bg-card border-border"}`}>
+    className={cn(`flex-1 flex-row items-center justify-center h-12 rounded-xl border ${selected ? "bg-primary border-primary" : "bg-card border-border"}`, disabled && "opacity-50")}>
     <Text
       className={`text-lg font-extrabold mr-1 ${selected ? "text-white" : "text-foreground"}`}>
       {rating}
@@ -162,18 +168,21 @@ interface OptionsSelectProps {
   label: string;
   selected: boolean;
   multiple?: boolean;
+  disabled?: boolean;
   onSelect: () => void;
 }
 export const OptionSelect = ({
   label,
   selected,
   multiple,
+  disabled = false,
   onSelect,
 }: OptionsSelectProps) => {
   return (
     <TouchableOpacity
+      disabled={disabled}
       onPress={onSelect}
-      className={cn("flex-row items-center p-2.5 rounded-xl bg-card border border-border", selected && "border-primary bg-primary/10")}>
+      className={cn("flex-row items-center p-2.5 rounded-xl bg-card border border-border", selected && "border-primary bg-primary/10", disabled && "opacity-50")}>
       {/* Radio or Checkbox */}
       {multiple && (
         // Checkbox style
@@ -267,9 +276,9 @@ export function DropdownFilterButton({
           isSelected: isEqual(option.value, selectedOption?.value),
         })),
       },
-      onComplete: (actionId: string) => {
-        setSelectedOption(options.find((o) => o.value === actionId));
-        onSelect(actionId);
+      onComplete: ({ id }) => {
+        setSelectedOption(options.find((o) => o.value === id));
+        onSelect(id);
       },
     });
   }, [modal, label, options, selectedOption?.value, onSelect]);
@@ -343,6 +352,7 @@ export interface FilterChipsGroupProps {
   values?: string[] | string | object;
   onOptionChange: (option: FormSelectOption) => void;
   maxVisible?: number;
+  disabled?: boolean;
   className?: string;
 }
 
@@ -355,6 +365,7 @@ const checkSelected = (value: any, values: any) => {
 
 export const FilterChipsGroup: React.FC<FilterChipsGroupProps> = ({
   label,
+  disabled,
   options,
   values = "",
   className,
@@ -381,7 +392,7 @@ export const FilterChipsGroup: React.FC<FilterChipsGroupProps> = ({
       component: ActionSheetModal,
       presentation: "bottomFullScreen",
       data: { title: "Categories", subTitle: "Filter by", actions },
-      onComplete: (id) => {
+      onComplete: ({ id }) => {
         onOptionChange(options.find((a) => a.value === id)!);
       },
     });
@@ -405,6 +416,7 @@ export const FilterChipsGroup: React.FC<FilterChipsGroupProps> = ({
               label={chip.label}
               onSelect={() => onOptionChange(chip)}
               selected={isSelected}
+              disabled={disabled}
             />
           );
         })}
@@ -421,11 +433,12 @@ export const FilterChipsGroup: React.FC<FilterChipsGroupProps> = ({
 
 export const FilterOptionsGroup: React.FC<
   Omit<FilterChipsGroupProps, "maxVisible"> & { multiple?: boolean }
-> = ({ label, options, values = "", className, onOptionChange, multiple }) => {
+> = ({ label, options, values = "", disabled = false, className, onOptionChange, multiple }) => {
+
   return (
     <View className={cn(className)}>
       {typeof label === "string" ? (
-        <ThemeText className="text-sm font-semibold fx__nt-raleway-semibold text-foreground mb-2">
+        <ThemeText className="text-base font-semibold fx__nt-raleway-semibold text-foreground mb-2">
           {label}
         </ThemeText>
       ) : (
@@ -437,6 +450,7 @@ export const FilterOptionsGroup: React.FC<
             multiple={multiple}
             key={String(opt.value)}
             label={opt.label}
+            disabled={disabled}
             selected={checkSelected(opt.value, values)}
             onSelect={() => onOptionChange(opt)}
           />

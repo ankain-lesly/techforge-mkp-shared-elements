@@ -1,6 +1,12 @@
+import ActionSheetModal, {
+  ActionSheetModalProps,
+  type ActionSheetAction,
+} from "@/@package/shared/components/modal/action-sheet-modal";
+import { useLeeModal } from "@/@package/shared/components/modal/core/lee-modal-hook";
 import { useThemeColor } from "@/@package/shared/hooks/useThemeColor";
 import { cn } from "@/@package/shared/lib/utils";
 import { Feather } from "@expo/vector-icons";
+import { Picker } from "@react-native-picker/picker";
 import React, { useCallback, useMemo, useState } from "react";
 import {
   Controller,
@@ -15,31 +21,26 @@ import {
   View,
   type ViewProps,
 } from "react-native";
-import { Picker } from "@react-native-picker/picker";
-import { useLeeModal } from "@/@package/shared/components/modal/core/lee-modal-hook";
-import ActionSheetModal, {
-  type ActionSheetAction,
-} from "@/@package/shared/components/modal/action-sheet-modal";
+
+export interface FormSelectOption {
+  value: string;
+  label: string;
+  disabled?: boolean;
+}
 
 /* ------------------------------------------------ */
 /* Types                                            */
 /* ------------------------------------------------ */
-
-export interface SelectOption {
-  value: string;
-  label: string;
-  disabled?: boolean;
-  group?: string;
-}
 
 export interface BaseSelectProps extends Omit<ViewProps, "value" | "onChange"> {
   label?: string;
   notes?: string;
   disabled?: boolean;
   placeholder?: string;
-  options: SelectOption[];
+  options: FormSelectOption[];
   value?: string | string[];
-  onChange?: (value: string | string[]) => void;
+  onChange?: (value: FormSelectOption) => void;
+  onChangeMultiple?: (value: FormSelectOption[]) => void;
   onBlur?: () => void;
   errorText?: string;
   className?: string;
@@ -73,6 +74,7 @@ function BaseSelect({
   options,
   value,
   onChange,
+  onChangeMultiple,
   onBlur,
   errorText,
   className,
@@ -84,35 +86,44 @@ function BaseSelect({
   ...props
 }: BaseSelectProps) {
   const { colors } = useThemeColor();
-  const { open: openModal } = useLeeModal();
+  const modal = useLeeModal();
   const [isPickerFocused, setIsPickerFocused] = useState(false);
 
   // Determine which UI to use
   const useNativePicker = mode === "picker" || (mode === "auto" && isNativePickerReliable);
 
   // Normalize value to array for internal handling
-  const selectedValues = useMemo(() => {
-    if (selectionMode === "multiple") {
-      return Array.isArray(value) ? value : value ? [value] : [];
-    }
-    return value ? [value as string] : [];
-  }, [value, selectionMode]);
+  // const selectedValues = useMemo(() => {
+  //   if (selectionMode === "multiple") {
+  //     return Array.isArray(value) ? value : value ? [value] : [];
+  //   }
+  //   return value ? [value as string] : [];
+  // }, [value, selectionMode]);
+
+  // Get display label for the selected value(s)
+  // const displayLabel = useMemo(() => {
+  //   if (selectedValues.length === 0) return null;
+  //   if (selectionMode === "multiple" && selectedValues.length > 1) {
+  //     return `${selectedValues.length} items selected`;
+  //   }
+  //   const option = options.find((opt) => opt.value === selectedValues[0]);
+  //   return option?.label || selectedValues[0];
+  // }, [selectedValues, options, selectionMode]);
+
+  // Find the currently selected options
+  const selectedOptions = useMemo(() => {
+    const val = Array.isArray(value) ? value : value ? [value] : [];
+    return options.filter((opt) => val.find(v => v === opt.value)) || [];
+  }, [options, value, selectionMode]);
 
   // Get display label for the selected value(s)
   const displayLabel = useMemo(() => {
-    if (selectedValues.length === 0) return null;
-    if (selectionMode === "multiple" && selectedValues.length > 1) {
-      return `${selectedValues.length} items selected`;
+    if (selectedOptions.length === 0) return null;
+    if (selectionMode === "multiple" && selectedOptions.length > 1) {
+      return `${selectedOptions.length} items selected`;
     }
-    const option = options.find((opt) => opt.value === selectedValues[0]);
-    return option?.label || selectedValues[0];
-  }, [selectedValues, options, selectionMode]);
-
-  // Find the currently selected option
-  const selectedOption = useMemo(() => {
-    if (selectionMode === "multiple") return null;
-    return options.find((opt) => opt.value === value) || null;
-  }, [options, value, selectionMode]);
+    return selectedOptions[0]?.label || null;
+  }, [selectedOptions, selectionMode]);
 
   /* ---------------------------------------------- */
   /* Action Sheet Handler                           */
@@ -124,13 +135,12 @@ function BaseSelect({
     const actions: ActionSheetAction[] = options.map((opt) => ({
       id: opt.value,
       title: opt.label,
-      isSelected: selectedValues.includes(opt.value),
+      isSelected: !!selectedOptions.find(o => o.value === opt.value),
       isMuted: opt.disabled,
-      featherIcon: selectedValues.includes(opt.value) ? "check" : undefined,
     }));
 
     // Add clear option if clearable and has selection
-    if (clearable && selectedValues.length > 0) {
+    if (clearable && selectedOptions.length > 0) {
       actions.unshift({
         id: "__clear__",
         title: "Clear selection",
@@ -139,29 +149,42 @@ function BaseSelect({
       });
     }
 
-    const result = await openModal<string>({
+    modal.show<ActionSheetModalProps>({
       component: ActionSheetModal,
       data: {
         title: label || "Select an option",
         subTitle: selectionMode === "multiple" ? "Tap to select multiple" : undefined,
         actions,
       },
+      onComplete: (result: ActionSheetAction) => {
+        if (result) {
+          if (result.id === "__clear__") {
+            // onChange?.(undefined);
+            // onChangeMultiple?.([]);
+          } else if (selectionMode === "multiple") {
+            const selectedOption = options.find(o => o.value === result.id);
+            if (!selectedOption) return;
+
+            const isSelected = selectedOptions.some(o => o.value === result.id);
+            const newOptions = isSelected
+              ? selectedOptions.filter((o) => o.value !== result.id)
+              : [...selectedOptions, selectedOption];
+
+            onChange?.(newOptions?.[0]);
+            onChangeMultiple?.(newOptions);
+          } else {
+            const selectedOption = options.find(o => o.value === result.id);
+            if (selectedOption) {
+              onChange?.(selectedOption);
+              onBlur?.();
+            }
+          }
+        }
+      }
     });
 
-    if (result) {
-      if (result === "__clear__") {
-        onChange?.(selectionMode === "multiple" ? [] : "");
-      } else if (selectionMode === "multiple") {
-        const newValues = selectedValues.includes(result)
-          ? selectedValues.filter((v) => v !== result)
-          : [...selectedValues, result];
-        onChange?.(newValues);
-      } else {
-        onChange?.(result);
-        onBlur?.();
-      }
-    }
-  }, [disabled, options, selectedValues, selectionMode, clearable, openModal, label, onChange, onBlur]);
+
+  }, [disabled, options, selectedOptions, selectionMode, clearable, modal, label, onChange, onChangeMultiple, onBlur]);
 
   /* ---------------------------------------------- */
   /* Native Picker Change Handler                   */
@@ -170,10 +193,13 @@ function BaseSelect({
   const handlePickerChange = useCallback(
     (itemValue: string) => {
       if (itemValue === "__placeholder__") return;
-      onChange?.(itemValue);
-      onBlur?.();
+      const selectedOption = options.find(o => o.value === itemValue);
+      if (selectedOption) {
+        onChange?.(selectedOption);
+        onBlur?.();
+      }
     },
-    [onChange, onBlur]
+    [onChange, onBlur, options]
   );
 
   /* ---------------------------------------------- */
@@ -184,7 +210,7 @@ function BaseSelect({
     return (
       <View className={cn("", className)} {...props}>
         {label && (
-          <Text className="text-md_ font-semibold text-foreground mb-2">
+          <Text className="text-base font-semibold text-foreground mb-2">
             {label}
           </Text>
         )}
@@ -192,10 +218,10 @@ function BaseSelect({
         <View>
           <View
             className={cn(
-              "border-2 rounded-2xl bg-background-primary overflow-hidden",
+              "border-[1.5px] rounded-xl bg-background-primary__ overflow-hidden",
               leftIcon && "flex-row items-center",
-              errorText ? "border-destructive" : "border-border",
-              isPickerFocused && "border-foreground/50",
+              errorText ? "border-destructive" : "border-foreground/40",
+              isPickerFocused && "border-primary",
               disabled && "opacity-50",
               inputClassName
             )}
@@ -203,43 +229,36 @@ function BaseSelect({
             {leftIcon && (
               <View className="pl-4">{leftIcon}</View>
             )}
-
-            <View className="flex-1">
-                  <Picker
-                    selectedValue={(value as string) || ""}
-                    onValueChange={handlePickerChange}
-                    enabled={!disabled}
-                    onFocus={() => setIsPickerFocused(true)}
-                    onBlur={() => {
-                      setIsPickerFocused(false);
-                      onBlur?.();
-                    }}
-                    style={{
-                      height: 48,
-                    }}
-                    itemStyle={{
-                      fontSize: 16,
-                      color: colors.foreground,
-                    }}
-                  >
-                    <Picker.Item
-                      label={placeholder}
-                      value="__placeholder__"
-                      enabled={false}
-                      color={colors.foregroundMuted}
-                    />
-                    {options.map((opt) => (
-                      <Picker.Item
-                        key={opt.value}
-                        label={opt.label}
-                        value={opt.value}
-                        enabled={!opt.disabled}
-                        color={colors.foreground}
-                      />
-                    ))}
-                  </Picker>
-
-            </View>
+            <Picker
+              selectedValue={(value as string) || ""}
+              onValueChange={handlePickerChange}
+              enabled={!disabled}
+              onFocus={() => setIsPickerFocused(true)}
+              onBlur={() => {
+                setIsPickerFocused(false);
+                onBlur?.();
+              }}
+              itemStyle={{
+                fontSize: 16,
+                color: colors.foreground,
+              }}
+            >
+              <Picker.Item
+                label={placeholder}
+                value="__placeholder__"
+                enabled={false}
+                color={colors.foregroundMuted}
+              />
+              {options.map((opt) => (
+                <Picker.Item
+                  key={opt.value}
+                  label={opt.label}
+                  value={opt.value}
+                  enabled={!opt.disabled}
+                  color={colors.foreground}
+                />
+              ))}
+            </Picker>
           </View>
 
           {/* Notes */}
@@ -247,7 +266,7 @@ function BaseSelect({
             <Text
               className={cn(
                 "text-sm mt-1 px-1 font-semibold",
-                errorText ? "text-destructive" : "text-foreground-muted"
+                errorText ? "text-foreground-muted" : "text-foreground-muted"
               )}
             >
               {notes}
@@ -272,7 +291,7 @@ function BaseSelect({
   return (
     <View className={cn("", className)} {...props}>
       {label && (
-        <Text className="text-md_ font-semibold text-foreground mb-2">
+        <Text className="text-base font-semibold text-foreground mb-2">
           {label}
         </Text>
       )}
@@ -282,11 +301,11 @@ function BaseSelect({
           onPress={handleOpenActionSheet}
           disabled={disabled}
           className={cn(
-            "border-2 rounded-2xl bg-background-primary py-3 px-4 flex-row items-center",
+            "border-[1.5px] rounded-2xl bg-background-primary__ py-3 px-4 flex-row items-center",
             leftIcon ? "pl-12" : "pl-4",
             errorText
               ? "border-destructive"
-              : "border-border active:border-foreground/50",
+              : "border-foreground/40 active:border-primary",
             disabled && "opacity-50"
           )}
         >
@@ -312,11 +331,12 @@ function BaseSelect({
             color={colors.foregroundMuted}
           />
 
-          {clearable && selectedValues.length > 0 && !disabled && (
+          {clearable && selectedOptions.length > 0 && !disabled && (
             <Pressable
               onPress={(e) => {
                 e.stopPropagation();
-                onChange?.(selectionMode === "multiple" ? [] : "");
+                // onChange?.(undefined);
+                // onChangeMultiple?.([]);
               }}
               hitSlop={10}
               className="ml-2"
@@ -331,7 +351,7 @@ function BaseSelect({
           <Text
             className={cn(
               "text-sm mt-1 px-1 font-semibold",
-              errorText ? "text-destructive" : "text-foreground-muted"
+              errorText ? "text-foreground-muted" : "text-foreground-muted"
             )}
           >
             {notes}
@@ -358,15 +378,18 @@ export interface FormSelectProps<
   TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>,
 >
   extends Omit<
-      ControllerProps<TFieldValues, TName>,
-      "render" | "defaultValue"
-    >,
-    Omit<
-      BaseSelectProps,
-      "value" | "onChange" | "onBlur" | "errorText"
-    > {
+    ControllerProps<TFieldValues, TName>,
+    "render" | "defaultValue"
+  >,
+  Omit<
+    BaseSelectProps,
+    // "value" | "onChange" | "onChangeMultiple" | "onBlur" | "errorText"
+    ""
+  > {
   value?: string | string[];
-  onChange?: (value: string | string[]) => void;
+  // errorText?: string;
+  // onChange?: (value: string | string[]) => void;
+  // onChangeMultiple?: (value: string[]) => void;
   onBlur?: () => void;
 }
 
@@ -384,10 +407,25 @@ export function FormSelect<
     rules,
     value,
     onChange,
+    onChangeMultiple,
     onBlur,
     errorText,
+    options,
     ...rest
   } = props;
+
+  // Wrapper to convert FormSelectOption to string value for RHF
+  const handleChange = useCallback((val: FormSelectOption | FormSelectOption[]) => {
+    if (Array.isArray(val)) {
+      // const stringValues = val.map(v => v.value);
+      onChange?.(val?.[0]);
+      onChangeMultiple?.(val);
+    } else if (val) {
+      onChange?.(val);
+      // } else {
+      // onChange?.();
+    }
+  }, [onChange, onChangeMultiple, rest.selectionMode]);
 
   /* RHF MODE */
 
@@ -403,8 +441,19 @@ export function FormSelect<
         }) => (
           <BaseSelect
             {...rest}
-            value={rhfValue ?? (rest.selectionMode === "multiple" ? [] : "")}
-            onChange={rhfOnChange}
+            options={options}
+            // value={rhfValue ?? (rest.selectionMode === "multiple" ? [] : "")}
+            value={rhfValue}
+            onChange={(val) => {
+              console.log(val)
+              rhfOnChange(val.value)
+              // handleChange(val)
+            }}
+            onChangeMultiple={(vals) => {
+              console.log(vals)
+              rhfOnChange(vals?.map(v => v.value))
+              // handleChange(vals)
+            }}
             onBlur={rhfBlur}
             errorText={error?.message}
           />
@@ -418,8 +467,9 @@ export function FormSelect<
   return (
     <BaseSelect
       {...rest}
+      options={options}
       value={value}
-      onChange={onChange}
+      onChange={handleChange}
       onBlur={onBlur}
       errorText={errorText}
     />

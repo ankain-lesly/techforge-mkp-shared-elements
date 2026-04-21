@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(cd /c/Users/Dev Lee/Documents/@DevLee/apps/Delivo/delivo-mobile/apps/vendor)",
+      "Bash(npm run *)"
+    ]
+  }
+}

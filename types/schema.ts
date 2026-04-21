@@ -113,7 +113,6 @@ export type VehicleType = "bicycle" | "motorbike" | "taxi" | "van" | "truck";
 export type DiscountType =
   | "percentage"
   | "fixed_amount"
-  | "free_delivery"
   | "payable_amount";
 export type CouponStatus =
   | "pending"
@@ -142,7 +141,7 @@ export type CampaignType =
 export type CouponVisibility = "public" | "hidden" | "targeted" | "admin_only";
 export type CouponFundingType = "platform" | "vendor" | "driver" | "hybrid";
 export type DiscountTarget = "order" | "delivery";
-export type CouponTargetType = "vendor" | "product" | "category" | "driver";
+export type CouponTargetType = "vendor" | "product" | "category" | "driver" | "customer";
 export type NotifyPlatformType = "mobile" | "web";
 export type NotificationChannel =
   | "default"
@@ -260,6 +259,10 @@ export interface User {
   createdAt: string; // Date;
   updatedAt: string; // Date;
   status: ModelStatus;
+
+  _count: {
+    orders: number,
+  },
 
   // Relations
   auth?: Auth; // | null;
@@ -611,8 +614,7 @@ export interface Delivery {
 
   deliveryFee: string;
   discount: string;
-  commissionPercentage: string; // | null;
-  // pctcut: string; // | null;
+  pctcut: string; // | null;
   // subtotal: string;
   // earnings: string;
   createdAt: string; // Date;
@@ -750,12 +752,12 @@ export interface Coupon {
   code: string;
   creatorId: string;
   creatorType: UserType;
-  targets: CouponTarget[];
   discountType: DiscountType;
   discountValue: string;
   discountTarget: DiscountTarget;
   maxDiscount: string | null;
   minOrderValue: string | null;
+  maxOrderValue: string | null;
   startsAt: string;
   expiresAt: string;
   status: CouponStatus;
@@ -771,14 +773,16 @@ export interface Coupon {
   metadata: any | null;
   createdAt: string;
   updatedAt: string;
-
+  
   // Relations
+  targets: CouponTarget[];
   campaign?: Campaign | null;
   usages?: CouponUsage[];
   logs?: CouponAuditLog[];
   orders?: Order[];
   _count?: {
-    usage: number
+    usages: number
+    targets: number
   }
 }
 
@@ -786,7 +790,7 @@ export interface CouponTarget {
   id: string;
   couponId: string;
   type: CouponTargetType;
-  targetIds: string[];
+  targetId: string;
   name?: string | null;
   imageUrl?: string | null;
   createdAt: string;
@@ -886,7 +890,7 @@ export interface Order {
 
   subtotal: string;
   discount: string;
-  commissionPercentage: string; // | null;
+  pctcut: string; // | null;
   // earnings: string;
   // total: string;
   type: OrderType;
@@ -1029,18 +1033,18 @@ export interface Campaign {
   status: CampaignStatus; // Draft, Scheduled, Live, Paused, Completed
 
   // Budget & Performance Tracking
-  budget: string; // Decimal?       @db.Decimal(10, 2)
+  budget?: string; // Decimal?       @db.Decimal(10, 2)
   currency: string; // String         @default("USD")
-  goalValue: number; // Float?         // Target metric value (e.g., 5000 leads)
+  goalValue?: number; // Float?         // Target metric value (e.g., 5000 leads)
   goalType: GoalType; // REVENUE, LEADS, TRAFFIC, CONVERSION
 
   // Attribution (UTM Parameters)
-  utmSource: string; // e.g., "newsletter"
-  utmMedium: string; // e.g., "email"
-  utmContent: string; // e.g., "banner-v1"
+  utmSource?: string; // e.g., "newsletter"
+  utmMedium?: string; // e.g., "email"
+  utmContent?: string; // e.g., "banner-v1"
 
   // Audience Targeting (JSON for complex rules)
-  targetRules: JsonMetadata; // e.g., { "segments": ["VIP"], "region": "US" }
+  targetRules?: JsonMetadata; // e.g., { "segments": ["VIP"], "region": "US" }
 
   // Relations
   assets: CampaignAsset[]; // New: images, videos, landing pages
@@ -1179,6 +1183,10 @@ export interface Category {
   status: ModelStatus;
   seoInfo: any; // | null;
   sortOrder: number;
+
+  _count: {
+    products: number;
+  };
 
   // Relations
   user?: User;

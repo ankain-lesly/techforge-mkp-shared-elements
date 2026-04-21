@@ -1,6 +1,10 @@
 import { useThemeColor } from "@/@package/shared/hooks/useThemeColor";
 import { cn } from "@/@package/shared/lib/utils";
 import { Feather } from "@expo/vector-icons";
+import RNDateTimePicker, {
+  type DateTimePickerEvent
+} from "@react-native-community/datetimepicker";
+import { format, isValid, parseISO } from "date-fns";
 import React, { useCallback, useMemo, useState } from "react";
 import {
   Controller,
@@ -13,28 +17,25 @@ import {
   Pressable,
   Text,
   View,
-  type ViewProps,
+  type ViewProps
 } from "react-native";
-import RNDateTimePicker, {
-  type DateTimePickerEvent,
-} from "@react-native-community/datetimepicker";
-import { format, parseISO, isValid } from "date-fns";
 
 /* ------------------------------------------------ */
 /* Types                                            */
 /* ------------------------------------------------ */
 
-export type DatePickerMode = "date" | "time" | "datetime";
+// type PickerMode = IOSNativeProps['mode'] | AndroidNativeProps['mode'];
+type PickerMode = "date" | "time"
 
 export interface BaseDateProps extends Omit<ViewProps, "value" | "onChange"> {
   label?: string;
   notes?: string;
   disabled?: boolean;
-  placeholder?: string;
+  // placeholder?: string;
 
   // Value handling
   value?: Date | string | null;
-  onChange?: (value: Date | string | null) => void;
+  onChange?: (value: string) => void;
   onBlur?: () => void;
 
   // Validation/Error
@@ -43,15 +44,14 @@ export interface BaseDateProps extends Omit<ViewProps, "value" | "onChange"> {
   inputClassName?: string;
 
   // Date Picker Configuration
-  mode?: DatePickerMode;
+  mode?: PickerMode;
   minimumDate?: Date;
   maximumDate?: Date;
   minuteInterval?: number;
 
   // Display Options
   displayFormat?: string; // date-fns format string
-  useStringValue?: boolean; // Return ISO string instead of Date object
-  clearable?: boolean;
+  // clearable?: boolean;
 
   // Icons
   leftIcon?: React.ReactNode;
@@ -71,12 +71,12 @@ const parseDateValue = (value: Date | string | null | undefined): Date | null =>
   return null;
 };
 
-const getDisplayFormat = (mode: DatePickerMode): string => {
+const getDisplayFormat = (mode: PickerMode): string => {
   switch (mode) {
     case "time":
       return "h:mm a";
-    case "datetime":
-      return "MMM d, yyyy h:mm a";
+    // case "datetime":
+    //   return "MMM d, yyyy h:mm a";
     case "date":
     default:
       return "MMM d, yyyy";
@@ -91,7 +91,7 @@ function BaseDate({
   label,
   notes,
   disabled,
-  placeholder = "Select date",
+  // placeholder: _placeholder,
   value,
   onChange,
   onBlur,
@@ -103,13 +103,24 @@ function BaseDate({
   maximumDate,
   minuteInterval = 1,
   displayFormat,
-  useStringValue = true,
-  clearable,
+  // clearable,
   leftIcon,
   ...props
 }: BaseDateProps) {
   const { colors } = useThemeColor();
   const [showPicker, setShowPicker] = useState(false);
+
+  const placeholder = useMemo(() => {
+    // if (_placeholder) return _placeholder;
+
+    const now = new Date();
+
+    if (mode === "time") return format(now, "HH:mm");       // "13:00"
+    if (mode === "date") return format(now, "MMM dd, yyyy"); // "Apr 18, 2026"
+
+    // return "Select date";
+    return format(now, "MMM dd, yyyy"); // "Apr 18, 2026"
+  }, [mode]);
 
   // Parse the value to a Date object
   const dateValue = useMemo(() => parseDateValue(value), [value]);
@@ -128,8 +139,8 @@ function BaseDate({
     switch (mode) {
       case "time":
         return "clock";
-      case "datetime":
-        return "calendar";
+      // case "datetime":
+      //   return "calendar";
       case "date":
       default:
         return "calendar";
@@ -150,9 +161,7 @@ function BaseDate({
 
         // Android: event.type indicates if selection was made or dismissed
         if (event.type === "set" && selectedDate) {
-          const outputValue = useStringValue
-            ? selectedDate.toISOString()
-            : selectedDate;
+          const outputValue = selectedDate.toISOString()
           onChange?.(outputValue);
           onBlur?.();
         }
@@ -160,14 +169,12 @@ function BaseDate({
         // iOS: onChange fires for every change
         // We keep picker open and wait for dismissal
         if (selectedDate) {
-          const outputValue = useStringValue
-            ? selectedDate.toISOString()
-            : selectedDate;
+          const outputValue = selectedDate.toISOString()
           onChange?.(outputValue);
         }
       }
     },
-    [onChange, onBlur, useStringValue]
+    [onChange, onBlur]
   );
 
   /* ---------------------------------------------- */
@@ -183,14 +190,14 @@ function BaseDate({
   /* Clear Handler                                    */
   /* ---------------------------------------------- */
 
-  const handleClear = useCallback(
-    (e: React.MouseEvent | React.TouchEvent) => {
-      e.stopPropagation?.();
-      onChange?.(null);
-      onBlur?.();
-    },
-    [onChange, onBlur]
-  );
+  // const handleClear = useCallback(
+  //   (e: GestureResponderEvent) => {
+  //     e.stopPropagation?.();
+  //     // onChange?.(null);
+  //     onBlur?.();
+  //   },
+  //   [onChange, onBlur]
+  // );
 
   /* ---------------------------------------------- */
   /* Open Picker Handler                              */
@@ -210,7 +217,7 @@ function BaseDate({
     return (
       <View className={cn("", className)} {...props}>
         {label && (
-          <Text className="text-md_ font-semibold text-foreground mb-2">
+          <Text className="text-base font-semibold text-foreground mb-2">
             {label}
           </Text>
         )}
@@ -218,10 +225,11 @@ function BaseDate({
         <View>
           <View
             className={cn(
-              "border-2 rounded-2xl bg-background-primary overflow-hidden",
+              "border-[1.5px] rounded-2xl bg-background-primary__ overflow-hidden",
               leftIcon && "flex-row items-center",
-              errorText ? "border-destructive" : "border-border",
+              errorText ? "border-destructive" : "border-foreground/40",
               disabled && "opacity-50",
+              showPicker && "border-primary",
               inputClassName
             )}
           >
@@ -229,25 +237,25 @@ function BaseDate({
               <View className="pl-4">{leftIcon}</View>
             )}
 
-            <View className="flex-1">
-              <RNDateTimePicker
-                value={dateValue || new Date()}
-                mode={mode}
-                disabled={disabled}
-                minimumDate={minimumDate}
-                maximumDate={maximumDate}
-                minuteInterval={minuteInterval}
-                onChange={handleDateChange}
-                onTouchEnd={handleDismiss}
-                display="spinner"
-                style={{
-                  height: 48,
-                }}
-                textColor={colors.foreground}
-              />
-            </View>
+            {/* <View className="flex-1"> */}
+            <RNDateTimePicker
+              value={dateValue || new Date()}
+              mode={mode}
+              // disabled={disabled}
+              minimumDate={minimumDate}
+              maximumDate={maximumDate}
+              minuteInterval={minuteInterval}
+              onChange={handleDateChange}
+              onTouchEnd={handleDismiss}
+              display="spinner"
+              style={{
+                height: 48,
+              }}
+            // textColor={colors.foreground}
+            />
+            {/* </View> */}
 
-            {clearable && dateValue && !disabled && (
+            {/* {clearable && dateValue && !disabled && (
               <Pressable
                 onPress={handleClear}
                 hitSlop={10}
@@ -255,7 +263,7 @@ function BaseDate({
               >
                 <Feather name="x" size={18} color={colors.foregroundMuted} />
               </Pressable>
-            )}
+            )} */}
           </View>
 
           {/* Notes */}
@@ -263,7 +271,7 @@ function BaseDate({
             <Text
               className={cn(
                 "text-sm mt-1 px-1 font-semibold",
-                errorText ? "text-destructive" : "text-foreground-muted"
+                errorText ? "text-foreground-muted" : "text-foreground-muted"
               )}
             >
               {notes}
@@ -288,7 +296,7 @@ function BaseDate({
   return (
     <View className={cn("", className)} {...props}>
       {label && (
-        <Text className="text-md_ font-semibold text-foreground mb-2">
+        <Text className="text-base font-semibold text-foreground mb-2">
           {label}
         </Text>
       )}
@@ -298,12 +306,13 @@ function BaseDate({
           onPress={handleOpenPicker}
           disabled={disabled}
           className={cn(
-            "border-2 rounded-2xl bg-background-primary py-3 px-4 flex-row items-center",
+            "border-[1.5px] rounded-xl bg-background-primary__ py-3 px-4 flex-row items-center",
             leftIcon ? "pl-12" : "pl-4",
             errorText
               ? "border-destructive"
-              : "border-border active:border-foreground/50",
-            disabled && "opacity-50"
+              : "border-foreground/40 active:border-primary",
+            disabled && "opacity-50",
+            showPicker && "border-primary"
           )}
         >
           {leftIcon ? (
@@ -313,7 +322,7 @@ function BaseDate({
           ) : (
             <View className="mr-3">
               <Feather
-                name={defaultIcon as any}
+                name={defaultIcon}
                 size={18}
                 color={colors.foregroundMuted}
               />
@@ -322,7 +331,7 @@ function BaseDate({
 
           <Text
             className={cn(
-              "flex-1 text-base",
+              "flex-1 text-sm",
               displayValue ? "text-foreground" : "text-foreground-muted"
             )}
             numberOfLines={1}
@@ -336,7 +345,7 @@ function BaseDate({
             color={colors.foregroundMuted}
           />
 
-          {clearable && dateValue && !disabled && (
+          {/* {clearable && dateValue && !disabled && (
             <Pressable
               onPress={handleClear}
               hitSlop={10}
@@ -344,7 +353,7 @@ function BaseDate({
             >
               <Feather name="x" size={18} color={colors.foregroundMuted} />
             </Pressable>
-          )}
+          )} */}
         </Pressable>
 
         {/* Android Modal Picker */}
@@ -365,7 +374,7 @@ function BaseDate({
           <Text
             className={cn(
               "text-sm mt-1 px-1 font-semibold",
-              errorText ? "text-destructive" : "text-foreground-muted"
+              errorText ? "text-foreground-muted" : "text-foreground-muted"
             )}
           >
             {notes}
@@ -384,34 +393,35 @@ function BaseDate({
 }
 
 /* ------------------------------------------------ */
-/* FormDateProps                                    */
+/* FormDatePickerProps                                    */
 /* ------------------------------------------------ */
 
-export interface FormDateProps<
+export interface FormDatePickerProps<
   TFieldValues extends FieldValues = FieldValues,
   TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>,
 >
   extends Omit<
-      ControllerProps<TFieldValues, TName>,
-      "render" | "defaultValue"
-    >,
-    Omit<
-      BaseDateProps,
-      "value" | "onChange" | "onBlur" | "errorText"
-    > {
+    ControllerProps<TFieldValues, TName>,
+    "render" | "defaultValue"
+  >,
+  Omit<
+    BaseDateProps,
+    "value" | "onChange" | "onBlur" | "errorText"
+  > {
   value?: Date | string | null;
-  onChange?: (value: Date | string | null) => void;
+  errorText?: string;
+  onChange?: (value: string) => void;
   onBlur?: () => void;
 }
 
 /* ------------------------------------------------ */
-/* FormDate Component                               */
+/* FormDatePicker Component                               */
 /* ------------------------------------------------ */
 
-export function FormDate<
+export function FormDatePicker<
   TFieldValues extends FieldValues = FieldValues,
   TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>,
->(props: FormDateProps<TFieldValues, TName>) {
+>(props: FormDatePickerProps<TFieldValues, TName>) {
   const {
     control,
     name,
@@ -438,7 +448,7 @@ export function FormDate<
           <BaseDate
             {...rest}
             value={rhfValue ?? null}
-            onChange={rhfOnChange}
+            onChange={(v) => rhfOnChange(parseISO(v))}
             onBlur={rhfBlur}
             errorText={error?.message}
           />
@@ -460,4 +470,4 @@ export function FormDate<
   );
 }
 
-export const FormDateSimple = BaseDate;
+export const FormDatePickerSimple = BaseDate;

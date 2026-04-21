@@ -95,7 +95,7 @@ function BaseInput({
   return (
     <View className={cn("", className)}>
       {label && (
-        <Text className="text-md_ font-semibold text-foreground mb-2">
+        <Text className="text-base font-semibold text-foreground mb-2">
           {label}
         </Text>
       )}
@@ -121,10 +121,10 @@ function BaseInput({
             returnKeyType={nextInputRef ? "next" : "done"}
             onSubmitEditing={() => nextInputRef?.current?.focus()}
             className={cn(
-              "border-2 rounded-2xl text-foreground text-base bg-background-primary py-3 focus:border-foreground/50",
+              "border-[1.5px] rounded-xl text-foreground text-base bg-background-primary__ py-3 focus:border-primary",
               leftIcon ? "pl-12" : "pl-4",
               rightIcon || isPassword ? "pr-12" : "pr-4",
-              errorText ? "border-destructive focus:border-destructive/50" : "border-border",
+              errorText ? "border-destructive focus:border-destructive/50" : "border-foreground/40",
               disabled && "opacity-50",
               props.multiline && "min-h-[100px]",
               inputClassName,
@@ -162,7 +162,7 @@ function BaseInput({
         {/* Notes */}
         {notes && (
           <Text className={cn("text-sm mt-1 px-1 font-semibold",
-            errorText ? "text-destructive" : "text-foreground-muted"
+            errorText ? "text-foreground-muted" : "text-foreground-muted"
           )}>{notes}</Text>
         )}
         {/* Error */}

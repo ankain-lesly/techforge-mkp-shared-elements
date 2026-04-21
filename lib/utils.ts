@@ -726,7 +726,7 @@ export function calculateOrderTotal(
 }
 
 export function calculateDeliverySummary(
-  delivery: Pick<Delivery, "deliveryFee" | "discount" | "commissionPercentage">,
+  delivery: Pick<Delivery, "deliveryFee" | "discount" | "pctcut">,
   couponUsage?: CouponUsage[],
 ) {
   const fundedBy = couponUsage?.[0]?.coupon.fundedBy;
@@ -736,7 +736,7 @@ export function calculateDeliverySummary(
 
   const { commission } = calculatePercentageSplit(
     deliveryFee,
-    Number(delivery.commissionPercentage),
+    Number(delivery.pctcut),
   );
 
   let driverEarnings = deliveryFee - commission;
@@ -755,7 +755,7 @@ export function calculateDeliverySummary(
 }
 
 export function calculateOrderSummary(
-  order: Pick<Order, "subtotal" | "discount" | "commissionPercentage">,
+  order: Pick<Order, "subtotal" | "discount" | "pctcut">,
   couponUsage?: CouponUsage[],
 ) {
   const fundedBy = couponUsage?.[0]?.coupon.fundedBy;
@@ -765,7 +765,7 @@ export function calculateOrderSummary(
 
   const { commission } = calculatePercentageSplit(
     subtotal,
-    Number(order.commissionPercentage),
+    Number(order.pctcut),
   );
 
   let vendorEarnings = subtotal - commission;

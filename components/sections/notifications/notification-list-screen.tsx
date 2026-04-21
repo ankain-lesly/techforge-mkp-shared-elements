@@ -26,7 +26,7 @@ export function NotificationsListScreen() {
   const modal = useLeeModal();
   const { colors } = useThemeColor();
   const { isAuthenticated } = useAuth();
-  const { unreadCount } = useNotifications();
+  const { unreadCount, hasNotifications } = useNotifications();
 
   // const markAllMutation = useMarkAllAsRead()
 
@@ -55,7 +55,7 @@ export function NotificationsListScreen() {
         actions: options,
       },
       presentation: "bottomFullScreen",
-      onComplete: (id: string) => {
+      onComplete: ({ id }) => {
         switch (id) {
           case "clear_all":
             // TODO: --
@@ -90,7 +90,7 @@ export function NotificationsListScreen() {
               {/* Mark All as Read */}
               {/* Mark All as Read */}
 
-              <TouchableOpacity
+              {hasNotifications && <TouchableOpacity
                 // onPress={() => router.push("/(drawer)/(tabs)/notifications")}
                 onPress={handleMenuOptions}
                 className="p-2 rounded-lg">
@@ -99,7 +99,7 @@ export function NotificationsListScreen() {
                   size={20}
                   color={colors.foreground}
                 />
-              </TouchableOpacity>
+              </TouchableOpacity>}
             </View>
           )
         }

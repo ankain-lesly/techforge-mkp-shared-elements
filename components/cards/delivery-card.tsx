@@ -204,7 +204,7 @@ export function DeliveryActionsButton({ delivery, ref, filter }: ButtonProps) {
         actions: actionsConfig
       },
       presentation: "bottomFullScreen",
-      onComplete: (id: DeliveryContextActionsKeys) => {
+      onComplete: ({ id }) => {
         handleMenuAction(id);
       },
     });

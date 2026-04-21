@@ -171,9 +171,9 @@ const Button: React.FC<ButtonProps> = ({
               <ThemeText className={cn(textClasses)} numberOfLines={1}>
                 {text}
               </ThemeText>
-            ) : <View>
+            ) : text ? <View>
               {text}
-            </View>}
+            </View> : null}
             {rightIcon && renderIcon(rightIcon)}
           </>
         )}

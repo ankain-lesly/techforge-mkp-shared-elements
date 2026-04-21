@@ -226,6 +226,7 @@ export function useNotifications() {
 
     // Computed values
     unreadCount,
+    // overallCount: notifications?.length || 0,
     hasNotifications: notifications.length > 0,
 
     // Utilities

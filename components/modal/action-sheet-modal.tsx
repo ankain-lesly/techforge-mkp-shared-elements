@@ -36,21 +36,22 @@ export default function ActionSheetModal({
 
   const actions = _actions.filter((a) => a?._remove !== true);
 
-  const handleActionPress = (actionId: string) => {
+  const handleActionPress = (action: ActionSheetAction) => {
     if (Platform.OS !== "web") {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     }
-    onComplete(actionId);
+    onComplete(action);
   };
 
   return (
     <CustomModalWrapper
-      className="bg-background rounded-t-3xl pb-6"
-      contentClassName="px-6 py-4">
-      {/* Grabber for bottom-sheet affordance */}
-      <View className="self-center w-10 h-1 rounded-full bg-foreground/20 mb-4" />
+      nudge
+      closeBtn
+      // title="Action sheet"
+      className="bg-background rounded-t-3xl"
+      contentClassName="px-0">
       {title ? (
-        <View className="pb-3">
+        <View className="pb-3 px-8">
           {subTitle && (
             <ThemeText className="text-sm text-foreground-muted">
               {subTitle}
@@ -59,12 +60,6 @@ export default function ActionSheetModal({
           <ThemeText className="text-lg font-semibold text-foreground">
             {title}
           </ThemeText>
-          <Pressable
-            onPress={onClose}
-            hitSlop={12}
-            className="absolute right-0 top-0 min-w-11 min-h-11 items-center justify-center">
-            <Feather name="x" size={20} color={colors.foregroundMuted} />
-          </Pressable>
         </View>
       ) : null}
       <View className="rounded-xl overflow-hidden max-h-[70vh]">
@@ -72,10 +67,9 @@ export default function ActionSheetModal({
           {actions.map((action, index) => (
             <Pressable
               key={index}
-              onPress={() => handleActionPress(action.id.toString())}
-              className={`flex-row items-center gap-3 px-4 py-3 rounded-xl active:bg-foreground/5 active:opacity-70 min-h-12 ${
-                index < actions.length - 1 ? "border-b border-border/50" : ""
-              }`}
+              onPress={() => handleActionPress(action)}
+              className={`flex-row items-center gap-3 px-8 py-3 rounded-xl active:bg-foreground/5 active:opacity-70 min-h-12 ${index < actions.length - 1 ? "border-b_border-border/50" : ""
+                }`}
               style={{ minHeight: 48 }}>
               {action.isSelected ? (
                 <Feather name="check-circle" size={18} color={colors.primary} />
@@ -100,7 +94,7 @@ export default function ActionSheetModal({
               )}
               <ThemeText
                 className={cn(
-                  `flex-1 text-base_ font-normal ${action.isSelected ? "text-primary" : action.isDestructive ? "text-destructive font-medium" : "text-foreground"}`,
+                  `flex-1 text-base_ font-medium ${action.isSelected ? "text-primary" : action.isDestructive ? "text-destructive font-medium" : "text-foreground"}`,
                   action.isMuted && "text-foreground-muted",
                 )}>
                 {action.title}

@@ -108,7 +108,7 @@ export const CustomTabs = ({
           data={TABS}
           keyExtractor={(item) => item.value}
           contentContainerStyle={{
-            paddingHorizontal: 16,
+            // paddingHorizontal: 16,
             gap: 4,
           }}
           renderItem={({ item, index }) => {
@@ -144,8 +144,8 @@ const TabItem = ({ item, onPress, isActive, className }: TabItemListProps) => {
   return (
     <View className={cn("relative", className)} style={{ marginBottom: -1 }}>
       <TouchableOpacity
-        className="flex-row w-full_ items-center justify-center px-4 py-1.5 gap-2"
-        style={{ height: 34 }}
+        className="flex-row w-full_ items-center justify-center px-4 gap-2"
+        style={{ height: 44 }}
         onPress={onPress}
         accessibilityRole="button"
         accessibilityLabel={`Filter by ${item.label}`}>
