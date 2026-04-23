@@ -1098,6 +1098,7 @@ export interface CouponAuditLog {
   couponId: string;
   actorId: string;
   actorType: UserType;
+  actorName?: string;
   action: string;
   changes: any | null;
   reason: string | null;
