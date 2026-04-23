@@ -8,6 +8,7 @@ import { CustomModalProps } from "@/@package/shared/types/modal";
 import React, { useCallback } from "react";
 import { CustomModal } from "../../ui/custom-modal";
 import GlobalLoadingModal from "../ui/global-loading-modal";
+import { PromptModal } from "../ui/prompt-modal";
 
 /**
  * Enhanced Modal Options with DX-friendly callback functions
@@ -93,6 +94,14 @@ interface ShowModalOptions<T = any> extends ShowModalBase<T> {
   data?: T;
 }
 
+interface PromptModalOptions<T = any> extends ShowModalBase<T> {
+  onUpdate?: (...result: any[]) => void; // Callback when modal updates
+  priority?: number;
+  onComplete?: (...result: any[]) => void;
+  onClose?: () => void;
+  data?: T;
+}
+
 export interface UseGlobalModalReturn {
   // Core modal methods
   alert: (
@@ -118,6 +127,9 @@ export interface UseGlobalModalReturn {
   ) => void;
   show: <T = any>(
     options: Omit<ShowModalOptions<T>, "onError" | "onConfirm" | "onSuccess">,
+  ) => string;
+  prompt: <T = any>(
+    options: Omit<ShowModalOptions<T>, "onError" | "onConfirm" | "onSuccess" | "component">,
   ) => string;
   loading: (
     options?: Omit<ModalOptions, "onError" | "onConfirm" | "onSuccess">,
@@ -365,6 +377,41 @@ export const useLeeModal = (): UseGlobalModalReturn => {
     [generateModalId, showModal, hideModal],
   );
 
+  const prompt = useCallback(
+    (options: PromptModalOptions) => {
+      // Production validation
+
+      const { onUpdate, presentation, onComplete, ...rest } = options;
+      const modalId = generateModalId("custom");
+
+      const baseProps =
+        presentation === "bottomFullScreen"
+          ? {
+            position: "bottom" as const,
+            animationType: "slide" as const,
+            bottomInsets: false,
+            className: cn("px-0 w-full", rest.className),
+          }
+          : {};
+
+      showModal(
+        modalId,
+        CustomModal,
+        PromptModal,
+        {
+          ...rest,
+          ...baseProps,
+          onComplete: onUpdate || onComplete,
+          onClose: () => hideModal(modalId),
+          visible: true,
+        },
+        options.priority || 1000,
+      );
+      return modalId;
+    },
+    [generateModalId, showModal, hideModal],
+  );
+
   const loading = useCallback(
     (options?: ModalOptions) => {
       // Production validation
@@ -406,8 +453,9 @@ export const useLeeModal = (): UseGlobalModalReturn => {
   }, [hideAllModals]);
 
   return {
-    alert,
     confirm,
+    prompt,
+    alert,
     success,
     error,
     show,

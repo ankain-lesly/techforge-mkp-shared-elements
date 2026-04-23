@@ -11,46 +11,127 @@ import { log } from "../../lib/utils";
 
 /* ---------- Types ---------- */
 
-export type NotificationCategoryConfig = {
-  id: string;
-  actions: Notifications.NotificationAction[];
-};
+export type NotificationCategory =
+  | "order_update"
+  | "delivery_update"
+  | "marketing"
+// | "inventory"
 
-export type NotificationChannelConfig = {
-  id: string;
-  name: string;
-  importance: Notifications.AndroidImportance;
-  vibrationPattern?: number[];
-  lightColor?: string;
-  sound?: string;
-  description?: string;
-};
+export type NotificationChannel =
+  | "orders"
+  | "marketing"
+  | "delivery"
+  | "support"
 
-const NOTIFICATION_DEFAULT_SOUND = "notification_sound_default.wav";
-const NOTIFICATION_CHANNELS_KEYS = {
-  DEFAULT: "default",
-  DRIVE: "drive",
-};
+// export type NotificationCategoryConfig<T = NotificationCategory> = {
+//   id: T;
+//   actions: Notifications.NotificationAction[];
+// };
+
+export type NotificationCategoryConfig<T extends string = NotificationCategory> = Record<T, Notifications.NotificationAction[]>
+
+const defaultCategories: NotificationCategoryConfig =
+{
+  "delivery_update": [
+    {
+      buttonTitle: "View Delivery",
+      identifier: "ACTION_VIEW_DELIVERY",
+      options: { opensAppToForeground: true, isDestructive: false },
+    },
+    {
+      buttonTitle: "Contact Support",
+      identifier: "ACTION_CONTACT_DELIVERY_SUPPORT",
+      options: { opensAppToForeground: true, isDestructive: false },
+    },
+  ],
+  "order_update": [
+    {
+      buttonTitle: "View Order",
+      identifier: "ACTION_VIEW_ORDER",
+      options: { opensAppToForeground: true, isDestructive: false },
+    },
+    {
+      buttonTitle: "Contact Support",
+      identifier: "ACTION_CONTACT_ORDER_SUPPORT",
+      options: { opensAppToForeground: true, isDestructive: false },
+    },
+  ],
+  "marketing": [
+    {
+      buttonTitle: "View Details",
+      identifier: "ACTION_VIEW_OFFER",
+      options: { opensAppToForeground: true, isDestructive: false },
+    },
+    {
+      buttonTitle: "Dismiss",
+      identifier: "ACTION_DISMISS",
+      options: { opensAppToForeground: false, isDestructive: false },
+    },
+  ],
+  // {
+  //   id: "logout",
+  //   actions: [
+  //     {
+  //       buttonTitle: "Login",
+  //       identifier: "ACTION_LOGIN",
+  //       options: { opensAppToForeground: true, isDestructive: false },
+  //     },
+  //   ],
+  // },
+  // {
+  //   id: "store_status",
+  //   actions: [
+  //     {
+  //       buttonTitle: "Update Status",
+  //       identifier: "ACTION_UPDATE_STATUS",
+  //       options: { opensAppToForeground: true, isDestructive: false },
+  //     },
+  //   ],
+  // },
+
+}
+// export type NotificationChannelConfig<T = NotificationChannels> = {
+//   id: T;
+//   name: string;
+//   importance: Notifications.AndroidImportance;
+//   vibrationPattern?: number[];
+//   lightColor?: string;
+//   sound?: string;
+//   description?: string;
+// };
+export type NotificationChannelConfig<T extends string = NotificationChannel> = Record<T, Notifications.NotificationChannelInput>
 
 /* Default Notification Channels Config */
-export const defaultChannels: NotificationChannelConfig[] = [
-  {
-    id: NOTIFICATION_CHANNELS_KEYS.DEFAULT,
-    name: "Default",
-    importance: Notifications.AndroidImportance.MAX,
-    vibrationPattern: [0, 250, 250, 250],
-    lightColor: "#FF231F7C",
-    sound: NOTIFICATION_DEFAULT_SOUND,
-  },
-  {
-    id: NOTIFICATION_CHANNELS_KEYS.DRIVE,
-    name: "Drive Notifications",
+export const defaultChannels: NotificationChannelConfig = {
+  support: {
+    name: "Support",
     importance: Notifications.AndroidImportance.HIGH,
     vibrationPattern: [0, 250, 250, 250],
-    sound: NOTIFICATION_CHANNELS_KEYS.DRIVE,
-    description: "Notifications for new drive notifications",
+    // sound: NOTIFICATION_CHANNELS_KEYS.ORDERS,
+    description: "Notifications for suport",
   },
-];
+  orders: {
+    name: "Orders Notifications",
+    importance: Notifications.AndroidImportance.HIGH,
+    vibrationPattern: [0, 250, 250, 250],
+    // sound: NOTIFICATION_CHANNELS_KEYS.ORDERS,
+    description: "Notifications for new orders",
+  },
+  marketing: {
+    name: "Marketing Notifications",
+    importance: Notifications.AndroidImportance.MAX,
+    vibrationPattern: [0, 250, 250, 250],
+    // sound: NOTIFICATION_CHANNELS_KEYS.MARKETING,
+    description: "Notifications for new marketing",
+  },
+  delivery: {
+    name: "Delivery Notifications",
+    importance: Notifications.AndroidImportance.HIGH,
+    vibrationPattern: [0, 250, 250, 250],
+    // sound: NOTIFICATION_CHANNELS_KEYS.DELIVERY,
+    description: "Notifications for new delivery",
+  },
+}
 
 /* Utils */
 function resolveDefaultProjectId(): string | undefined {
@@ -113,12 +194,22 @@ export abstract class NotificationServiceCore {
 
   /* ---------- configuration hooks ---------- */
 
-  protected abstract getCategories(): NotificationCategoryConfig[];
+  protected abstract getCategories(): NotificationCategoryConfig<string>;
+
+  private _getCategories(): NotificationCategoryConfig {
+    return { ...(this.getCategories() || {}), ...defaultCategories };
+  }
+
   /**
    * Optional. Override to provide additional custom notification channels.
    */
-  protected getChannels(): NotificationChannelConfig[] {
-    return defaultChannels;
+  // protected getChannels(): NotificationChannelConfig {
+  //   return defaultChannels;
+  // }
+  protected abstract getChannels(): NotificationChannelConfig<string>;
+
+  private _getChannels(): NotificationChannelConfig {
+    return { ...(this.getChannels() || {}), ...defaultChannels };
   }
 
   /**
@@ -135,8 +226,9 @@ export abstract class NotificationServiceCore {
   // Setup notification channels for Android only
   protected async setupAndroidChannels() {
     if (Platform.OS !== "android") return;
-    for (const channel of this.getChannels()) {
-      await Notifications.setNotificationChannelAsync(channel.id, {
+    for (const [channelId, channel] of Object.entries(this._getChannels())) {
+      // notifyLog({ channelId, channel })
+      await Notifications.setNotificationChannelAsync(channelId, {
         name: channel.name,
         importance: channel.importance,
         vibrationPattern: channel.vibrationPattern,
@@ -148,10 +240,11 @@ export abstract class NotificationServiceCore {
   }
 
   protected async setupCategories() {
-    for (const category of this.getCategories()) {
+    for (const [identifier, actions] of Object.entries(this._getCategories())) {
+      // notifyLog({ identifier, actions })
       await Notifications.setNotificationCategoryAsync(
-        category.id,
-        category.actions
+        identifier,
+        actions
       );
     }
   }
@@ -190,8 +283,10 @@ export abstract class NotificationServiceCore {
           body: randomMotivation,
           data: {
             type: "greeting",
+            greeting,
             userName,
             motivation: randomMotivation,
+            timestamp: Date.now()
           },
           sound: "default",
         },
@@ -319,9 +414,10 @@ export abstract class NotificationServiceCore {
     return Notifications.scheduleNotificationAsync({
       content,
       trigger: {
+        // @ts-ignore
         type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
         seconds: 1,
-        channelId: config?.channelId ?? NOTIFICATION_CHANNELS_KEYS.DEFAULT,
+        channelId: config?.channelId,
         ...config,
       },
     });

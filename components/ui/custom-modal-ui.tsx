@@ -43,7 +43,7 @@ export const DefaultBackdrop = ({
     ) : (
       <View
         className={cn("absolute inset-0 bg-black/60", className)}
-        // style={{ backgroundColor: "rgba(0, 0, 0, 0.5)" }}
+      // style={{ backgroundColor: "rgba(0, 0, 0, 0.5)" }}
       />
     )}
   </AnimatedPressable>
@@ -87,6 +87,7 @@ function extractSlots(children?: ReactNode) {
 interface WrapperProps extends ViewProps {
   className?: string;
   title?: string;
+  subTitle?: string;
   nudge?: boolean;
   contentClassName?: string;
   children: ReactNode;
@@ -102,6 +103,7 @@ export const CustomModalWrapper = ({
   footer: footerProp,
   style,
   title,
+  subTitle,
   nudge,
   closeBtn,
   ...props
@@ -156,9 +158,17 @@ export const CustomModalWrapper = ({
 
       {title && (
         <View className="flex-row items-center justify-between px-6 py-4 border-b_border-border">
-          <ThemeText className="text-xl font-normal text-foreground">
-            {title}
-          </ThemeText>
+          <View>
+            <ThemeText className="text-xl font-normal text-foreground">
+              {title}
+            </ThemeText>
+            {subTitle && (
+              <ThemeText className="text-xs text-foreground-muted font-semibold tracking-wider">
+                {subTitle}
+              </ThemeText>
+            )}
+          </View>
+
           {renderCloseBtn()}
         </View>
       )}

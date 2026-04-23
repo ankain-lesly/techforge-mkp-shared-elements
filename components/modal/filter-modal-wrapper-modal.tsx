@@ -19,7 +19,7 @@ import {
 } from "react-native";
 import { ThemeColorsMap } from "../../constants/colors";
 import { ALL_VALUE, cn, isEqual } from "../../lib/utils";
-import { CustomModalWrapper } from "../ui/custom-modal";
+import { CustomModalWrapper } from "../ui/custom-modal-ui";
 import { FormSelectOption } from "../ui/form-select";
 import { ThemeText } from "../ui/theme-text";
 import ActionSheetModal, {
@@ -125,9 +125,9 @@ export const FilterChip = ({
   <TouchableOpacity
     disabled={disabled}
     onPress={onSelect}
-    className={cn(`px-4 py-2 rounded-full border ${selected ? "bg-primary border-primary" : "bg-card border-border"}`, disabled && "opacity-50")}>
+    className={cn(`px-4 py-2 rounded-2xl border ${selected ? "bg-primary border-primary" : "bg-card border-border"}`, disabled && "opacity-50")}>
     <Text
-      className={`text-sm font-semibold ${selected ? "text-white" : "text-foreground"}`}>
+      className={`text-sm font-medium ${selected ? "text-white" : "text-foreground-muted"}`}>
       {label}
     </Text>
   </TouchableOpacity>
