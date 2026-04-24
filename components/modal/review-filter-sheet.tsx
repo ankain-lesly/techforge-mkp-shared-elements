@@ -2,7 +2,7 @@ import type { LeeModalProps } from "@/@package/shared/components/modal/core/lee-
 import { CustomModalWrapper } from "@/@package/shared/components/ui/custom-modal";
 import { ThemeText } from "@/@package/shared/components/ui/theme-text";
 import { useThemeColor } from "@/@package/shared/hooks/useThemeColor";
-import type { ReviewFilters } from "@/lib/api/reviews.query";
+import type { ReviewFilters } from "@/@package/shared/lib/api/reviews.query";
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import React, { useState } from "react";

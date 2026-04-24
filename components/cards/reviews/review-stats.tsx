@@ -5,7 +5,7 @@ import {
   calculateRatingPercentages,
   formatRating,
   getRatingColorClass,
-} from "@/lib/api/reviews.query";
+} from "@/@package/shared/lib/api/reviews.query";
 import { Feather } from "@expo/vector-icons";
 import React from "react";
 import { Pressable, View } from "react-native";

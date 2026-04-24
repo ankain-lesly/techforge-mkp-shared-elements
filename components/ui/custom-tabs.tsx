@@ -6,7 +6,7 @@ import {
   MaterialCommunityIcons,
   MaterialIcons,
 } from "@expo/vector-icons";
-import React, { useImperativeHandle, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import { FlatList, TouchableOpacity, View } from "react-native";
 import { useThemeColor } from "../../hooks/useThemeColor";
 import { RenderIcon } from "./render-icon";
@@ -40,6 +40,7 @@ export interface CustomTabsProps {
   allLabel?: string;
   showAllLabel?: boolean;
   fillTab?: boolean;
+  activeIndex?: number;
   ref?: React.RefObject<CustomTabsRef | undefined>
 }
 
@@ -49,14 +50,17 @@ export const CustomTabs = ({
   onTabPress,
   fillTab = false,
   ref,
+  activeIndex: _activeIndex,
   allLabel = "All",
-  showAllLabel = true,
+  showAllLabel = false,
 }: CustomTabsProps) => {
   const [activeIndex, setActiveIndex] = useState(0);
+
+
   const topTabsRef = useRef<any>(null);
 
   // Sync Content when tapping a top tab
-  const handleTabPress = (index: number) => {
+  const handleTabPress = useCallback((index: number) => {
     setActiveIndex(index);
 
     topTabsRef.current?.scrollToIndex({
@@ -64,7 +68,11 @@ export const CustomTabs = ({
       animated: true,
       viewPosition: 0.5,
     });
-  };
+  }, []);
+
+  useEffect(() => {
+    if (_activeIndex !== undefined) handleTabPress(_activeIndex)
+  }, [_activeIndex])
 
   useImperativeHandle(ref, () => ({
     scrollToIndex: handleTabPress,
