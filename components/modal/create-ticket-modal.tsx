@@ -16,25 +16,23 @@ import { FormSelectOption } from "../ui/form-select";
 import { ThemeText } from "../ui/theme-text";
 import { FilterChipsGroup, FilterOptionsGroup } from "./filter-modal-wrapper-modal";
 
-
-interface DataProps {
+export interface CreateTicketModalDateProps {
   orderId?: string;
   vendorId?: string;
   orderNumber?: string;
-  ticketCategries?: FormSelectOption[]
+  categories?: FormSelectOption[]
 }
 
 export default function CreateTicketModal({
   data,
   onComplete,
-}: LeeModalProps<DataProps>) {
-  const { orderId, vendorId, ticketCategries = [] } = data
+}: LeeModalProps<CreateTicketModalDateProps>) {
+  const { orderId, vendorId, categories = [] } = data
   const createTicket = useCreateTicket();
   const [category, setCategory] = useState(VENDOR_TICKET_CATEGORIES[0].value);
   const [priority, setPriority] = useState("medium");
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
-
 
   const handleSubmit = async () => {
     const trimmedSubject = subject.trim();
@@ -69,7 +67,7 @@ export default function CreateTicketModal({
           <FilterChipsGroup
             label="Category"
             values={category}
-            options={[...ticketCategries, ...VENDOR_TICKET_CATEGORIES]}
+            options={[...categories, ...VENDOR_TICKET_CATEGORIES]}
             onOptionChange={o => setCategory(o.value)}
           />
           <FilterOptionsGroup
