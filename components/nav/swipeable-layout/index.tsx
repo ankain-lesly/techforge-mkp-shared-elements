@@ -19,8 +19,8 @@
  *    the nearest page on every gesture end.
  */
 
-import { ThemeColorsMap } from "@/@package/shared/constants/colors";
 import { useThemeColor } from "@/@package/shared/hooks/useThemeColor";
+import { cn } from "@/@package/shared/lib/utils";
 import React, {
   forwardRef,
   ReactNode,
@@ -37,13 +37,10 @@ import {
   NativeScrollEvent,
   NativeSyntheticEvent,
   StyleSheet,
-  TextStyle,
   useWindowDimensions,
-  View,
-  ViewStyle
+  View
 } from "react-native";
-import { TabItemProps } from "../../ui/custom-tabs";
-import { TabBar } from "./tab-bar";
+import { CustomTabs, TabItemProps } from "../../ui/custom-tabs";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -95,39 +92,16 @@ export interface SwipeableLayoutProps {
   /** Called when the active tab changes (after animation settles) */
   onTabChange?: (tab: Tab, index: number) => void;
 
-  // ── Styling overrides ──────────────────────────────────────────────────────
-
-  /** Override the tab bar container style */
-  tabBarStyle?: ViewStyle;
-
-  /** Override the individual tab touchable style */
-  tabStyle?: ViewStyle;
-
-  /** Override the active tab label style */
-  activeTabLabelStyle?: TextStyle;
-
-  /** Override the inactive tab label style */
-  inactiveTabLabelStyle?: TextStyle;
-
-  /** Override the animated indicator style */
-  indicatorStyle?: ViewStyle;
-
-  /** Override the outer container style */
-  containerStyle?: ViewStyle;
-
-  /** Override the slide content wrapper style */
-  slideStyle?: ViewStyle;
-
   // ── Color tokens (convenience shortcuts over full style overrides) ─────────
 
-  /** Active tab / indicator color. Default: #007AFF */
-  accentColor?: string;
+  /** Active tab / indicator color for animations. Default: colors.primary */
+  activeColor?: string;
 
-  /** Tab bar background color. Default: #FFFFFF */
-  tabBarBackgroundColor?: string;
+  /** Inactive label color for animations. Default: colors.foregroundMuted */
+  inactiveColor?: string;
 
-  /** Inactive label color. Default: #8E8E93 */
-  inactiveLabelColor?: string;
+  /** ClassName for the tab bar container (e.g. "bg-card border-b border-border") */
+  tabBarClassName?: string;
 
   // ── Behaviour ──────────────────────────────────────────────────────────────
 
@@ -145,6 +119,14 @@ export interface SwipeableLayoutProps {
    * Pass your own if you need to drive external animations from scroll.
    */
   scrollX?: Animated.Value;
+
+  // ── ClassName based styling ──────────────────────────────────────────────
+  activeTabClassName?: string;
+  inactiveTabClassName?: string;
+  indicatorClassName?: string;
+
+  /** Whether to disable (hide) the tabs. Default: false */
+  disableTabs?: boolean;
 }
 
 /** Imperative handle exposed via ref */
@@ -210,22 +192,16 @@ const SwipeableLayoutComponent = forwardRef<
       renderFooter,
       initialIndex = 0,
       onTabChange,
-      tabBarStyle,
-      tabStyle,
-      activeTabLabelStyle,
-      inactiveTabLabelStyle,
-      indicatorStyle,
-      containerStyle,
-      slideStyle,
-      accentColor: _accentColor,
-      // accentColor = "#007AFF",
-      tabBarBackgroundColor: _tabBarBackgroundColor,
-      // tabBarBackgroundColor = "#FFFFFF",
-      inactiveLabelColor: _inactiveLabelColor,
-      // inactiveLabelColor = "#8E8E93",
       scrollableTabs = false,
       swipeEnabled = true,
       scrollX: externalScrollX,
+      activeTabClassName,
+      inactiveTabClassName,
+      indicatorClassName,
+      activeColor: _activeColor,
+      inactiveColor: _inactiveColor,
+      tabBarClassName,
+      disableTabs = false,
     },
     ref
   ) => {
@@ -233,11 +209,9 @@ const SwipeableLayoutComponent = forwardRef<
 
     const { colors } = useThemeColor()
 
-    const accentColor = _accentColor || colors.primary;
-    const tabBarBackgroundColor = _tabBarBackgroundColor || colors.background;
-    const inactiveLabelColor = _inactiveLabelColor || colors.foregroundMuted;
+    const activeColor = _activeColor || colors.primary;
+    const inactiveColor = _inactiveColor || colors.foregroundMuted;
 
-    const styles = createStyles(colors)
     // ── Internal state ──────────────────────────────────────────────────────
 
     const [containerWidth, setContainerWidth] = useState(windowWidth);
@@ -306,7 +280,7 @@ const SwipeableLayoutComponent = forwardRef<
         Animated.event(
           [{ nativeEvent: { contentOffset: { x: scrollX } } }],
           {
-            useNativeDriver: true,
+            useNativeDriver: false,
             // JS-side listener to update active index after scroll settles
             listener: (e: NativeSyntheticEvent<NativeScrollEvent>) => {
               if (isDragging.current) return; // Don't fire while user is dragging
@@ -365,7 +339,6 @@ const SwipeableLayoutComponent = forwardRef<
           style={[
             styles.slide,
             { width: containerWidth },
-            slideStyle,
           ]}
         >
           {/* {renderContent({
@@ -378,7 +351,7 @@ const SwipeableLayoutComponent = forwardRef<
           <item.tab.component />
         </View>
       ),
-      [containerWidth, slideStyle, activeIndex]
+      [containerWidth, activeIndex]
     );
 
     const keyExtractor = useCallback((item: SlideItem) => item.tab.value, []);
@@ -426,35 +399,27 @@ const SwipeableLayoutComponent = forwardRef<
     // ── Render ──────────────────────────────────────────────────────────────
 
     return (
-      <View style={[styles.container, containerStyle]} onLayout={onContainerLayout}>
+      <View style={styles.container} onLayout={onContainerLayout}>
         {/* Header — rendered above the tab bar */}
         {renderHeader ? renderHeader(activeTab) : null}
 
         {/* Tab bar */}
-        <TabBar
-          tabs={tabs}
-          activeIndex={activeIndex}
-          scrollX={scrollX}
-          containerWidth={containerWidth}
-          onTabPress={handleTabPress}
-          accentColor={accentColor}
-          tabBarBackgroundColor={tabBarBackgroundColor}
-          inactiveLabelColor={inactiveLabelColor}
-          scrollableTabs={scrollableTabs}
-        // tabBarStyle={tabBarStyle}
-        // tabStyle={tabStyle}
-        // activeTabLabelStyle={activeTabLabelStyle}
-        // inactiveTabLabelStyle={inactiveTabLabelStyle}
-        // indicatorStyle={indicatorStyle}
-        />
-
-        {/* TODO: --- */}
-        {/* 
-        <CustomTabs
-          activeIndex={activeIndex}
-          fillTab
-          tabs={tabs}
-        /> */}
+        {!disableTabs && (
+          <CustomTabs
+            tabs={tabs}
+            activeIndex={activeIndex}
+            scrollX={scrollX}
+            containerWidth={containerWidth}
+            onTabPress={(_, index) => handleTabPress(index)}
+            activeColor={activeColor}
+            inactiveColor={inactiveColor}
+            fillTab={!scrollableTabs}
+            activeTabClassName={activeTabClassName}
+            inactiveTabClassName={inactiveTabClassName}
+            indicatorClassName={indicatorClassName}
+            className={cn("border-b-0", tabBarClassName)}
+          />
+        )}
 
         {/* Slide container */}
         <Animated.FlatList<SlideItem>
@@ -502,7 +467,7 @@ export const SwipeableLayout = SwipeableLayoutComponent;
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
-const createStyles = (colors: ThemeColorsMap) => StyleSheet.create({
+const styles = StyleSheet.create({
   container: {
     flex: 1,
     overflow: "hidden",

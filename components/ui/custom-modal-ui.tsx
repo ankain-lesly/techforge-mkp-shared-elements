@@ -234,8 +234,8 @@ export const CustomModalFooter = ({
     <View
       {...props}
       className={cn(
-        "px-6 py-4 border-t border-t-border bg-card rounded-b-2xl gap-0.5",
-        isBottomSheet && "pb-safe-offset-4",
+        "px-6 py-2 border-t border-t-border bg-card rounded-b-2xl gap-0.5",
+        isBottomSheet && "pb-safe-offset-2",
         // isBottomSheet && "rounded-b-none",
         className,
       )}

@@ -93,6 +93,7 @@ function BaseInput({
     return icon;
   };
   return (
+    // <KeyboardStickyView offset={{ closed: 0, opened: 0 }}>
     <View className={cn("", className)}>
       {label && (
         <Text className="text-base font-semibold text-foreground mb-2">
@@ -178,6 +179,7 @@ function BaseInput({
         )}
       </View>
     </View>
+    // </KeyboardStickyView>
   );
 }
 

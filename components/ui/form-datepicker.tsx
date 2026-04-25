@@ -448,7 +448,7 @@ export function FormDatePicker<
           <BaseDate
             {...rest}
             value={rhfValue ?? null}
-            onChange={(v) => rhfOnChange(parseISO(v))}
+            onChange={(v) => rhfOnChange(v)}
             onBlur={rhfBlur}
             errorText={error?.message}
           />

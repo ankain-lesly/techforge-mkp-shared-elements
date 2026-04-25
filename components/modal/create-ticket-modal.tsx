@@ -13,6 +13,7 @@ import * as Haptics from "expo-haptics";
 import React, { useState } from "react";
 import { ScrollView, View } from "react-native";
 import { FormSelectOption } from "../ui/form-select";
+import { ThemeText } from "../ui/theme-text";
 import { FilterChipsGroup, FilterOptionsGroup } from "./filter-modal-wrapper-modal";
 
 
@@ -55,21 +56,20 @@ export default function CreateTicketModal({
       LToast.success("We'll get back to you soon.");
       onComplete(payload);
     } catch {
-      LToast.error("Could not create ticket.");
+      // LToast.error("Could not create ticket.");
     }
   };
 
   const submitting = createTicket.isPending;
 
   return (
-    <CustomModalWrapper title="New ticket" closeBtn nudge contentClassName="pb-safe">
+    <CustomModalWrapper title="New ticket" closeBtn nudge>
       <ScrollView className="pb-24 max-h-[60vh]" showsVerticalScrollIndicator={false}>
         <View className="gap-4">
           <FilterChipsGroup
             label="Category"
-            maxVisible={3}
             values={category}
-            options={[...VENDOR_TICKET_CATEGORIES, ...ticketCategries]}
+            options={[...ticketCategries, ...VENDOR_TICKET_CATEGORIES]}
             onOptionChange={o => setCategory(o.value)}
           />
           <FilterOptionsGroup
@@ -85,7 +85,7 @@ export default function CreateTicketModal({
             value={subject}
             onChangeText={setSubject} />
           <FormInputSimple
-            label="Message"
+            label="Your issue"
             editable={!submitting}
             multiline
             numberOfLines={4}
@@ -103,6 +103,9 @@ export default function CreateTicketModal({
           onPress={handleSubmit}
           disabled={!subject.trim() || !message.trim() || submitting}
         />
+        {createTicket.error && (
+          <ThemeText className="text-sm text-destructive font-semibold px-2 text-center">{createTicket.error?.message}</ThemeText>
+        )}
       </CustomModalWrapper.Footer>
     </CustomModalWrapper>
   );

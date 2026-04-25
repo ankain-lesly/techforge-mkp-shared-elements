@@ -15,18 +15,12 @@ export type NotificationCategory =
   | "order_update"
   | "delivery_update"
   | "marketing"
-// | "inventory"
 
 export type NotificationChannel =
-  | "orders"
+  | "order"
   | "marketing"
   | "delivery"
   | "support"
-
-// export type NotificationCategoryConfig<T = NotificationCategory> = {
-//   id: T;
-//   actions: Notifications.NotificationAction[];
-// };
 
 export type NotificationCategoryConfig<T extends string = NotificationCategory> = Record<T, Notifications.NotificationAction[]>
 
@@ -68,37 +62,8 @@ const defaultCategories: NotificationCategoryConfig =
       options: { opensAppToForeground: false, isDestructive: false },
     },
   ],
-  // {
-  //   id: "logout",
-  //   actions: [
-  //     {
-  //       buttonTitle: "Login",
-  //       identifier: "ACTION_LOGIN",
-  //       options: { opensAppToForeground: true, isDestructive: false },
-  //     },
-  //   ],
-  // },
-  // {
-  //   id: "store_status",
-  //   actions: [
-  //     {
-  //       buttonTitle: "Update Status",
-  //       identifier: "ACTION_UPDATE_STATUS",
-  //       options: { opensAppToForeground: true, isDestructive: false },
-  //     },
-  //   ],
-  // },
-
 }
-// export type NotificationChannelConfig<T = NotificationChannels> = {
-//   id: T;
-//   name: string;
-//   importance: Notifications.AndroidImportance;
-//   vibrationPattern?: number[];
-//   lightColor?: string;
-//   sound?: string;
-//   description?: string;
-// };
+
 export type NotificationChannelConfig<T extends string = NotificationChannel> = Record<T, Notifications.NotificationChannelInput>
 
 /* Default Notification Channels Config */
@@ -110,7 +75,7 @@ export const defaultChannels: NotificationChannelConfig = {
     // sound: NOTIFICATION_CHANNELS_KEYS.ORDERS,
     description: "Notifications for suport",
   },
-  orders: {
+  order: {
     name: "Orders Notifications",
     importance: Notifications.AndroidImportance.HIGH,
     vibrationPattern: [0, 250, 250, 250],
@@ -368,7 +333,7 @@ export abstract class NotificationServiceCore {
       const message = e instanceof Error ? e.message : String(e);
       notifyLog("Expo push token failed:", message);
       if (__DEV__) {
-        console.warn(
+        notifyLog(
           "[Notifications] Dev/production builds need FCM (Android) and APNs (iOS) credentials. Run `eas credentials` or add FCM key + google-services.json for Android. See https://docs.expo.dev/push-notifications/push-notifications-setup"
         );
       }
