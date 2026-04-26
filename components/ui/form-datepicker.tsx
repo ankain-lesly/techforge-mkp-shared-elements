@@ -55,6 +55,7 @@ export interface BaseDateProps extends Omit<ViewProps, "value" | "onChange"> {
 
   // Icons
   leftIcon?: React.ReactNode;
+  hideErrorText?: boolean;
 }
 
 /* ------------------------------------------------ */
@@ -105,6 +106,7 @@ function BaseDate({
   displayFormat,
   // clearable,
   leftIcon,
+  hideErrorText,
   ...props
 }: BaseDateProps) {
   const { colors } = useThemeColor();
@@ -279,7 +281,7 @@ function BaseDate({
           )}
 
           {/* Error */}
-          {errorText && (
+          {errorText && !hideErrorText && (
             <Text className="text-sm text-destructive mt-1 px-1 font-semibold">
               {errorText}
             </Text>
@@ -382,7 +384,7 @@ function BaseDate({
         )}
 
         {/* Error */}
-        {errorText && (
+        {errorText && !hideErrorText && (
           <Text className="text-sm text-destructive mt-1 px-1 font-semibold">
             {errorText}
           </Text>

@@ -198,6 +198,8 @@ export function calculatePercentageSplit(
 
 // Improved Pretty Console Log for Debug/Tests
 export function log(...data: unknown[]) {
+  if (!__DEV__) return;
+
   const prettyData = data
     .map((d) => {
       if (d === null || d === undefined) return String(d); // Handle null/undefined explicitly
@@ -795,6 +797,6 @@ export const getOrderSummary = (order: Order) => {
     deliveryFee: Number(deliveryAmt?.deliveryFee || 0),
     deliveryDiscount: Number(deliveryAmt?.discount || 0),
     total: orderAmt.total + Number(deliveryAmt?.total || 0),
-    _discount: orderAmt.discount || deliveryAmt?.discount || 0,
+    _discount: (orderAmt.discount || 0) + (deliveryAmt?.discount || 0),
   };
 };

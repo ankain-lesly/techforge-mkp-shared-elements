@@ -1,4 +1,4 @@
-import { View, ViewProps, TextStyle, Text } from "react-native";
+import { StyleProp, Text, View, ViewProps, ViewStyle } from "react-native";
 import { cn } from "../lib/utils";
 
 type BadgeVariant =
@@ -18,6 +18,9 @@ interface BadgeProps extends ViewProps {
   label?: React.ReactNode; // for label prop style usage
   size?: BadgeSize; // for supporting sizes like "xs"
   textClassName?: string;
+  style?: StyleProp<ViewStyle> & {
+    color?: string;
+  }
 }
 
 const badgeVariants: Record<BadgeVariant, string> = {
@@ -48,7 +51,7 @@ export const Badge = ({
   children,
   variant = "default",
   label,
-  color,
+  color: _color,
   bgColor,
   size = "sm",
   style,
@@ -59,6 +62,7 @@ export const Badge = ({
   if (bgColor) customStyle.backgroundColor = bgColor;
 
   const content = label ?? children;
+  const color = _color || style?.color
 
   return (
     <View

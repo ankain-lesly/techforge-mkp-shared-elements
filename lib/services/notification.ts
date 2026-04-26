@@ -129,9 +129,9 @@ export abstract class NotificationServiceCore {
 
   async initialize() {
     notifyLog("Initializeing Notification")
-    if (this.initialized) return;
+    if (this.initialized) return notifyLog("App Already initialized");
     if (!this.appId) {
-      console.error("Please provide platform app id")
+      notifyLog("⚠️⚠️⚠️⚠️⚠️⚠️Please provide platform app id")
       throw new Error("Please provide platform app id")
     }
 
@@ -299,8 +299,18 @@ export abstract class NotificationServiceCore {
     }
 
     try {
-      const token = (await Notifications.getExpoPushTokenAsync({ projectId }))
-        .data;
+      const tokenResponse = await Notifications.getExpoPushTokenAsync({ projectId });
+      const token = tokenResponse.data;
+
+      // 1. Check if token already registered in storage
+      const PUSH_TOKEN_STORAGE_KEY = "expo_push_token";
+      const savedToken = await storageUtil.get<string>(PUSH_TOKEN_STORAGE_KEY);
+
+      if (savedToken === token) {
+        this.expoPushToken = token;
+        notifyLog("Push token already registered, skipping backend call.");
+        return token;
+      }
 
       // Application version (from app.json)
       const appVersion = Application.nativeApplicationVersion || Constants.expoConfig?.version;
@@ -325,18 +335,21 @@ export abstract class NotificationServiceCore {
         appId: this.appId!,               // e.g., "iPhone 13"
       };
 
+      // 3. Register with backend
       await registerExpoPushToken(deviceData);
 
+      // 4. Save to storage only ON SUCCESS
+      await storageUtil.set(PUSH_TOKEN_STORAGE_KEY, token);
+
       this.expoPushToken = token;
-      notifyLog("Expo push token registered:", token);
+      notifyLog("Expo push token registered and saved to storage:", token);
+      return token;
     } catch (e: unknown) {
       const message = e instanceof Error ? e.message : String(e);
       notifyLog("Expo push token failed:", message);
-      if (__DEV__) {
-        notifyLog(
-          "[Notifications] Dev/production builds need FCM (Android) and APNs (iOS) credentials. Run `eas credentials` or add FCM key + google-services.json for Android. See https://docs.expo.dev/push-notifications/push-notifications-setup"
-        );
-      }
+      notifyLog(
+        "[Notifications] Dev/production builds need FCM (Android) and APNs (iOS) credentials. Run `eas credentials` or add FCM key + google-services.json for Android. See https://docs.expo.dev/push-notifications/push-notifications-setup"
+      );
     }
   }
 

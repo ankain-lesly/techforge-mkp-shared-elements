@@ -125,7 +125,7 @@ export const CustomModalWrapper = ({
 
   const isBottomSheet =
     activeModal?.props?.position === "bottom" &&
-    activeModal?.props?.className.includes("px-0");
+    activeModal?.props?.className?.includes("px-0");
 
   const renderCloseBtn = (absolute = false) => {
     return (
