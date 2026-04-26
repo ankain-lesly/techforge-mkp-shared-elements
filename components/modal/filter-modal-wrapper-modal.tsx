@@ -166,6 +166,7 @@ export const StarButton = ({
 // Internal Sub-component for Payment Options/Filters (Radio or Checkbox)
 interface OptionsSelectProps {
   label: string;
+  description?: string;
   selected: boolean;
   multiple?: boolean;
   disabled?: boolean;
@@ -175,6 +176,7 @@ export const OptionSelect = ({
   label,
   selected,
   multiple,
+  description,
   disabled = false,
   onSelect,
 }: OptionsSelectProps) => {
@@ -202,17 +204,20 @@ export const OptionSelect = ({
       //     {selected && <View className="size-3 rounded-full bg-primary" />}
       //   </View>
       // )} */}
-      <Text className={cn("flex-1 ml-3 font-semibold text-foreground", selected && "text-primary")}>
-        {label}
-      </Text>
+      <View className="flex-1 ml-3">
+        <ThemeText className={cn("font-semibold text-foreground", selected && "text-primary")}>
+          {label}
+        </ThemeText>
+        {description && (
+          <ThemeText className="text-xs text-foreground-muted mt-0.5">
+            {description}
+          </ThemeText>
+        )}
+      </View>
 
-      {selected && (
-        <View
-          className={`size-5 rounded-full border-2 items-center justify-center ${selected
-            ? "border-primary bg-primary"
-            : "border-border bg-transparent"
-            }`}>
-          {selected && <Feather name="check" size={14} color={"#fff"} />}
+      {!multiple && selected && (
+        <View className="size-5 rounded-full border-2 border-primary bg-primary items-center justify-center">
+          <Feather name="check" size={14} color={"#fff"} />
         </View>
       )}
     </TouchableOpacity>
@@ -277,8 +282,11 @@ export function DropdownFilterButton({
         })),
       },
       onComplete: ({ id }) => {
-        setSelectedOption(options.find((o) => o.value === id));
-        onSelect(id);
+        const found = options.find((o) => isEqual(o.value, id) || String(o.value) === String(id));
+        if (found) {
+          setSelectedOption(found);
+          onSelect(found.value);
+        }
       },
     });
   }, [modal, label, options, selectedOption?.value, onSelect]);
@@ -346,15 +354,26 @@ export function DropdownFilterButton({
  * - maxVisible: how many chips to show before the "+X More" chip (default: 7)
  * - onShowMore?: optional callback for showing the rest (if not provided, all chips shown in overflow)
  */
-export interface FilterChipsGroupProps {
+export interface FilterChipsGroupProps<T = any> {
   label?: ReactNode;
-  options: FormSelectOption[];
-  values?: string[] | string | object;
-  onOptionChange: (option: FormSelectOption) => void;
+  description?: string;
+  options: FormSelectOption<T>[];
+  values?: T[] | T;
+  onOptionChange?: (option: FormSelectOption<T>) => void;
+  onMultipleChange?: (option: FormSelectOption<T>[]) => void;
   maxVisible?: number;
   disabled?: boolean;
   className?: string;
 }
+
+export const getNewMultiValues = <T = any>(currentValues: any, newValue: T): T[] => {
+  const values = Array.isArray(currentValues) ? currentValues : (currentValues ? [currentValues] : []);
+  const exists = values.find(v => isEqual(v, newValue));
+  if (exists) {
+    return values.filter((v) => !isEqual(v, newValue));
+  }
+  return [...values, newValue];
+};
 
 const checkSelected = (value: any, values: any) => {
   // log({ value, values });
@@ -363,15 +382,16 @@ const checkSelected = (value: any, values: any) => {
   return isEqual(value, values);
 };
 
-export const FilterChipsGroup: React.FC<FilterChipsGroupProps> = ({
+export const FilterChipsGroup = <T = any>({
   label,
+  description,
   disabled,
   options,
-  values = "",
+  values,
   className,
   onOptionChange,
   maxVisible = 7,
-}) => {
+}: FilterChipsGroupProps<T>) => {
   const modal = useLeeModal();
 
   const visibleChips = useMemo(
@@ -383,7 +403,7 @@ export const FilterChipsGroup: React.FC<FilterChipsGroupProps> = ({
 
   const onShowMore = useCallback(() => {
     const actions: ActionSheetAction[] = options.map((c) => ({
-      id: c.value.toString(),
+      id: (typeof c.value === "string" || typeof c.value === "number") ? c.value : String(c.value),
       title: c.label,
       isSelected: checkSelected(c.value, values),
     }));
@@ -393,7 +413,8 @@ export const FilterChipsGroup: React.FC<FilterChipsGroupProps> = ({
       presentation: "bottomFullScreen",
       data: { title: "Categories", subTitle: "Filter by", actions },
       onComplete: ({ id }) => {
-        onOptionChange(options.find((a) => a.value === id)!);
+        const found = options.find((a) => isEqual(a.value, id) || String(a.value) === String(id));
+        if (found) onOptionChange?.(found);
       },
     });
   }, [options, modal, onOptionChange, values]);
@@ -401,9 +422,16 @@ export const FilterChipsGroup: React.FC<FilterChipsGroupProps> = ({
   return (
     <View className={cn(className)}>
       {typeof label === "string" ? (
-        <ThemeText className="text-sm font-semibold fx__nt-raleway-semibold text-foreground mb-2">
-          {label}
-        </ThemeText>
+        <View className="mb-2">
+          <ThemeText className="text-sm font-semibold fx__nt-raleway-semibold text-foreground">
+            {label}
+          </ThemeText>
+          {description && (
+            <ThemeText className="text-xs text-foreground-muted mt-0.5">
+              {description}
+            </ThemeText>
+          )}
+        </View>
       ) : (
         <View>{label}</View>
       )}
@@ -414,7 +442,7 @@ export const FilterChipsGroup: React.FC<FilterChipsGroupProps> = ({
             <FilterChip
               key={chip.value?.toString()}
               label={chip.label}
-              onSelect={() => onOptionChange(chip)}
+              onSelect={() => onOptionChange?.(chip)}
               selected={isSelected}
               disabled={disabled}
             />
@@ -431,16 +459,30 @@ export const FilterChipsGroup: React.FC<FilterChipsGroupProps> = ({
   );
 };
 
-export const FilterOptionsGroup: React.FC<
-  Omit<FilterChipsGroupProps, "maxVisible"> & { multiple?: boolean }
-> = ({ label, options, values = "", disabled = false, className, onOptionChange, multiple }) => {
+export const FilterOptionsGroup = <T = any>({
+  label,
+  description,
+  options,
+  values,
+  disabled = false,
+  className,
+  onOptionChange,
+  multiple,
+}: Omit<FilterChipsGroupProps<T>, "maxVisible"> & { multiple?: boolean }) => {
 
   return (
     <View className={cn(className)}>
       {typeof label === "string" ? (
-        <ThemeText className="text-base font-semibold fx__nt-raleway-semibold text-foreground mb-2">
-          {label}
-        </ThemeText>
+        <View className="mb-2">
+          <ThemeText className="text-base font-semibold fx__nt-raleway-semibold text-foreground">
+            {label}
+          </ThemeText>
+          {description && (
+            <ThemeText className="text-xs text-foreground-muted mt-0.5">
+              {description}
+            </ThemeText>
+          )}
+        </View>
       ) : (
         <View>{label}</View>
       )}
@@ -450,9 +492,10 @@ export const FilterOptionsGroup: React.FC<
             multiple={multiple}
             key={String(opt.value)}
             label={opt.label}
+            description={opt.description}
             disabled={disabled}
             selected={checkSelected(opt.value, values)}
-            onSelect={() => onOptionChange(opt)}
+            onSelect={() => onOptionChange?.(opt)}
           />
         ))}
       </View>

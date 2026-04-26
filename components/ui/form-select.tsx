@@ -22,9 +22,10 @@ import {
   type ViewProps,
 } from "react-native";
 
-export interface FormSelectOption {
-  value: string;
+export interface FormSelectOption<T = string> {
+  value: T;
   label: string;
+  description?: string;
   disabled?: boolean;
 }
 
