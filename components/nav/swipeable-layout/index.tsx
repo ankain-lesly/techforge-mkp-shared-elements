@@ -398,13 +398,14 @@ const SwipeableLayoutComponent = forwardRef<
 
     // ── Render ──────────────────────────────────────────────────────────────
 
+    if (tabs.length === 0) return null
     return (
       <View style={styles.container} onLayout={onContainerLayout}>
         {/* Header — rendered above the tab bar */}
         {renderHeader ? renderHeader(activeTab) : null}
 
         {/* Tab bar */}
-        {!disableTabs && (
+        {(!disableTabs && tabs.length > 1) && (
           <CustomTabs
             tabs={tabs}
             activeIndex={activeIndex}

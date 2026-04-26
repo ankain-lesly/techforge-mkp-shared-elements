@@ -192,10 +192,15 @@ export const ORDER_FLOWS: Record<OrderType, OrderStatus[]> = {
   pre_order: ["placed", "preparing", "ready", "completed"],
 };
 
+// TODO: Verify better name
 // Active/Processing statuses (orders that need attention)
-export const ACTIVE_STATUSES: OrderStatus[] = [
+export const PENDING_STATUSES: OrderStatus[] = [
   "placed",
   "confirmed",
+];
+
+// Active/Processing statuses (orders that need attention)
+export const ACTIVE_STATUSES: OrderStatus[] = [
   "paid",
   "preparing",
   "ready",
@@ -364,6 +369,11 @@ export function isActiveStatus(status: OrderStatus): boolean {
   return ACTIVE_STATUSES.includes(status);
 }
 
+// Check if status is active
+export function isPendingStatus(status: OrderStatus): boolean {
+  return PENDING_STATUSES.includes(status);
+}
+
 // Check if status is exception
 export function isExceptionStatus(status: OrderStatus): boolean {
   return EXCEPTION_STATUSES.includes(status);
@@ -452,5 +462,5 @@ export function getPaymentStatusConfig(
 export const openPhone = (number?: string) => {
   if (!number) return;
   const url = `tel:${number}`;
-  Linking.openURL(url).catch(() => {});
+  Linking.openURL(url).catch(() => { });
 };

@@ -282,8 +282,9 @@ export const NotificationCard = React.memo(
                 <Feather
                   name={typeConfig.icon}
                   size={20}
-                  color={typeConfig.bgColor}
-                // color={colors.foreground}
+                  // color={typeConfig.bgColor}
+                  // color={colors.foreground}
+                  color={"grey"}
                 />
               </View>
 

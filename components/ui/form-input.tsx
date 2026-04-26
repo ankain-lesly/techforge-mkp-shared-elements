@@ -23,7 +23,6 @@ interface BaseInputProps extends TextInputProps {
   // leftIcon?: keyof typeof Feather.glyphMap;
   // rightIcon?: keyof typeof Feather.glyphMap;
 
-
   leftIcon?: React.ReactElement | FeatherIconType;
   rightIcon?: React.ReactElement | FeatherIconType;
 
@@ -77,8 +76,6 @@ function BaseInput({
 
   const characterLength = value?.toString().length ?? 0;
 
-
-
   // Render Icons
   const renderIcon = (
     icon: React.ReactElement | FeatherIconType,
@@ -87,7 +84,7 @@ function BaseInput({
       return <Feather
         name={icon}
         size={18}
-        color={colors.foregroundPrimary}
+        color={colors.foregroundMuted}
       />;
     }
     return icon;

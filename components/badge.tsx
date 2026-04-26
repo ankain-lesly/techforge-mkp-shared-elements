@@ -32,6 +32,15 @@ const badgeVariants: Record<BadgeVariant, string> = {
   outline: "border border-border bg-transparent",
 };
 
+const badgeVariantsText: Record<BadgeVariant, string> = {
+  default: "text-white",
+  secondary: "text-white",
+  success: "text-white",
+  destructive: "text-white",
+  warning: "text-white",
+  outline: "text-foreground",
+};
+
 const badgeSizes: Record<BadgeSize, string> = {
   xs: "px-2 py-0.5",
   sm: "px-2.5 py-0.5",
@@ -79,7 +88,7 @@ export const Badge = ({
           className={cn(
             "font-medium",
             textSizes[size],
-            variant === "outline" ? "text-foreground" : "text-white",
+            badgeVariantsText[variant],
             textClassName
           )}
           style={color ? { color } : undefined}>
