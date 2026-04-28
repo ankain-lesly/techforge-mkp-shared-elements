@@ -6,7 +6,6 @@ import {
   Vendor,
 } from "@/@package/shared/types/schema";
 import { Feather, Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
-import { Linking } from "react-native";
 
 export interface StatusConfigItem {
   icon: keyof typeof Feather.glyphMap;
@@ -457,10 +456,3 @@ export function getPaymentStatusConfig(
 
   return config[status] || config.processing;
 }
-
-// Helper to open external links/calls on mobile
-export const openPhone = (number?: string) => {
-  if (!number) return;
-  const url = `tel:${number}`;
-  Linking.openURL(url).catch(() => { });
-};
