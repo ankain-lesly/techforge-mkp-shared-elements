@@ -7,6 +7,7 @@ import {
   isToday,
   isYesterday,
 } from "date-fns";
+import { Linking } from "react-native";
 import { twMerge } from "tailwind-merge";
 import { ThemeColorsMap } from "../constants/colors";
 import { useThemeColor } from "../hooks/useThemeColor";
@@ -799,4 +800,11 @@ export const getOrderSummary = (order: Order) => {
     total: orderAmt.total + Number(deliveryAmt?.total || 0),
     _discount: (orderAmt.discount || 0) + (deliveryAmt?.discount || 0),
   };
+};
+
+// Helper to open external links/calls on mobile
+export const openPhoneNumber = (number?: string) => {
+  if (!number) return;
+  const url = `tel:${number}`;
+  Linking.openURL(url).catch(() => {});
 };

@@ -67,12 +67,7 @@ export function DeliveryStatusBadge({
       )}>
       {showIcon && (
         <View className="mr-1.5">
-          <RenderIcon
-            icon={config.icon}
-            color={config.color}
-            iconFamily={config.iconFamily}
-            size={iconSize}
-          />
+          <RenderIcon {...config} size={iconSize} />
         </View>
       )}
       <Text

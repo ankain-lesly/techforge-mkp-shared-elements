@@ -194,10 +194,7 @@ export const ORDER_FLOWS: Record<OrderType, OrderStatus[]> = {
 
 // TODO: Verify better name
 // Active/Processing statuses (orders that need attention)
-export const PENDING_STATUSES: OrderStatus[] = [
-  "placed",
-  "confirmed",
-];
+export const PENDING_STATUSES: OrderStatus[] = ["placed", "confirmed"];
 
 // Active/Processing statuses (orders that need attention)
 export const ACTIVE_STATUSES: OrderStatus[] = [
@@ -462,5 +459,5 @@ export function getPaymentStatusConfig(
 export const openPhone = (number?: string) => {
   if (!number) return;
   const url = `tel:${number}`;
-  Linking.openURL(url).catch(() => { });
+  Linking.openURL(url).catch(() => {});
 };
