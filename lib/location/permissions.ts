@@ -1,8 +1,8 @@
 import type { UseGlobalModalReturn } from "@/@package/shared/components/modal/core/lee-modal-hook";
-import { RequestLocationServicesModal } from "@/components/modal/request-location-services-modal";
 import * as Location from "expo-location";
 import React from "react";
 import { Alert, Linking, Platform } from "react-native";
+import { RequestLocationServicesModal } from "../../components/modal/request-location-services-modal";
 import { log } from "../utils";
 
 export interface RequestLocationPermissionOptions {
@@ -35,7 +35,6 @@ export async function requestLocationPermission(
         modal.show({
           component: RequestLocationServicesModal,
           position: "bottom",
-          animationType: "slide",
           onComplete: async () => {
             // Retry permission check after user enables services
             const isNowEnabled = await Location.hasServicesEnabledAsync();

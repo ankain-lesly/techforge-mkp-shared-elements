@@ -20,7 +20,7 @@ const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 // Custom Modal Backdrop
 
 type DefaultBackdropProps = {
-  onPress: () => void;
+  onPress?: () => void;
   className?: string;
   blurIntensity?: number;
   blurTint?: CustomModalProps["blurTint"];
@@ -43,7 +43,7 @@ export const DefaultBackdrop = ({
     ) : (
       <View
         className={cn("absolute inset-0 bg-black/60", className)}
-      // style={{ backgroundColor: "rgba(0, 0, 0, 0.5)" }}
+        // style={{ backgroundColor: "rgba(0, 0, 0, 0.5)" }}
       />
     )}
   </AnimatedPressable>

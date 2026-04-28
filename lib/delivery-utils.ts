@@ -12,8 +12,8 @@ import {
   MaterialIcons,
 } from "@expo/vector-icons";
 import { Alert, Linking, Platform } from "react-native";
-import { ButtonProps } from "../components/ui/button";
 import { LocationCoords } from "../types";
+import { openPhoneNumber } from "./utils";
 
 // Driver-controlled statuses that drivers can update
 export const DRIVER_CONTROLLED_STATUSES: DeliveryStatus[] = [
@@ -42,16 +42,10 @@ export const DRIVER_CONTROLLED_STATUSES: DeliveryStatus[] = [
 // ];
 
 export interface DeliveryStatusConfigProps {
-  icon?:
-    | keyof typeof MaterialIcons.glyphMap
-    | keyof typeof MaterialCommunityIcons.glyphMap
-    | keyof typeof Ionicons.glyphMap
-    | keyof typeof Feather.glyphMap;
-  iconFamily?:
-    | "MaterialIcons"
-    | "MaterialCommunityIcons"
-    | "Ionicons"
-    | "Feather";
+  featherIcon?: keyof typeof Feather.glyphMap;
+  ioniconsIcon?: keyof typeof Ionicons.glyphMap;
+  materialIcon?: keyof typeof MaterialIcons.glyphMap;
+  materialCommunityIcon?: keyof typeof MaterialCommunityIcons.glyphMap;
   color?: string;
   bgColor?: string;
   label: string;
@@ -65,8 +59,7 @@ export const DELIVERY_STATUS_CONFIG: Record<
 > = {
   // === INITIAL STATES ===
   pending: {
-    icon: "schedule",
-    iconFamily: "MaterialIcons",
+    materialIcon: "schedule",
     color: "text-amber-500",
     bgColor: "bg-amber-100",
     label: "Pending",
@@ -74,8 +67,7 @@ export const DELIVERY_STATUS_CONFIG: Record<
     progress: 0,
   },
   confirmed: {
-    icon: "check-circle",
-    iconFamily: "MaterialIcons",
+    materialIcon: "check-circle",
     color: "text-green-500",
     bgColor: "bg-green-100",
     label: "Confirmed",
@@ -83,8 +75,7 @@ export const DELIVERY_STATUS_CONFIG: Record<
     progress: 10,
   },
   assigned: {
-    icon: "assignment-ind",
-    iconFamily: "MaterialIcons",
+    materialIcon: "assignment-ind",
     color: "text-purple-500",
     bgColor: "bg-purple-100",
     label: "Assigned",
@@ -94,8 +85,7 @@ export const DELIVERY_STATUS_CONFIG: Record<
 
   // === DRIVER ACTION STATES ===
   accepted: {
-    icon: "check-circle-outline",
-    iconFamily: "MaterialIcons",
+    materialIcon: "check-circle-outline",
     color: "text-emerald-500",
     bgColor: "bg-emerald-100",
     label: "Accepted",
@@ -103,8 +93,7 @@ export const DELIVERY_STATUS_CONFIG: Record<
     progress: 30,
   },
   enroute_to_pickup: {
-    icon: "navigation",
-    iconFamily: "Feather",
+    featherIcon: "navigation",
     color: "text-blue-500",
     bgColor: "bg-blue-100",
     label: "En Route to Pickup",
@@ -112,8 +101,7 @@ export const DELIVERY_STATUS_CONFIG: Record<
     progress: 40,
   },
   arrived_at_pickup: {
-    icon: "place",
-    iconFamily: "MaterialIcons",
+    materialIcon: "place",
     color: "text-indigo-500",
     bgColor: "bg-indigo-100",
     label: "Arrived at Pickup",
@@ -121,8 +109,7 @@ export const DELIVERY_STATUS_CONFIG: Record<
     progress: 50,
   },
   picked_up: {
-    icon: "inventory",
-    iconFamily: "MaterialIcons",
+    materialIcon: "inventory",
     color: "text-orange-500",
     bgColor: "bg-orange-100",
     label: "Picked Up",
@@ -130,8 +117,7 @@ export const DELIVERY_STATUS_CONFIG: Record<
     progress: 60,
   },
   in_transit: {
-    icon: "local-shipping",
-    iconFamily: "MaterialIcons",
+    materialIcon: "local-shipping",
     color: "text-cyan-500",
     bgColor: "bg-cyan-100",
     label: "In Transit",
@@ -139,8 +125,7 @@ export const DELIVERY_STATUS_CONFIG: Record<
     progress: 70,
   },
   arrived_at_dropoff: {
-    icon: "home",
-    iconFamily: "MaterialIcons",
+    materialIcon: "home",
     color: "text-teal-500",
     bgColor: "bg-teal-100",
     label: "Arrived at Destination",
@@ -148,8 +133,7 @@ export const DELIVERY_STATUS_CONFIG: Record<
     progress: 80,
   },
   delivered: {
-    icon: "delivery-dining",
-    iconFamily: "MaterialIcons",
+    materialIcon: "delivery-dining",
     color: "text-green-600",
     bgColor: "bg-green-100",
     label: "Delivered",
@@ -158,8 +142,7 @@ export const DELIVERY_STATUS_CONFIG: Record<
   },
   // === COMPLETION STATES ===
   completed: {
-    icon: "check-circle-outline",
-    iconFamily: "MaterialIcons",
+    materialIcon: "check-circle-outline",
     color: "text-emerald-600",
     bgColor: "bg-emerald-100",
     label: "Completed",
@@ -169,8 +152,7 @@ export const DELIVERY_STATUS_CONFIG: Record<
 
   // === EXCEPTION STATES ===
   cancelled: {
-    icon: "cancel",
-    iconFamily: "MaterialIcons",
+    materialIcon: "cancel",
     color: "text-red-500",
     bgColor: "bg-red-100",
     label: "Cancelled",
@@ -178,8 +160,7 @@ export const DELIVERY_STATUS_CONFIG: Record<
     progress: 100,
   },
   rejected: {
-    icon: "close-circle",
-    iconFamily: "MaterialIcons",
+    materialIcon: "close",
     color: "text-red-500",
     bgColor: "bg-red-100",
     label: "Rejected",
@@ -187,8 +168,7 @@ export const DELIVERY_STATUS_CONFIG: Record<
     progress: 100,
   },
   failed: {
-    icon: "error",
-    iconFamily: "MaterialIcons",
+    materialIcon: "error",
     color: "text-red-500",
     bgColor: "bg-red-100",
     label: "Failed",
@@ -196,8 +176,7 @@ export const DELIVERY_STATUS_CONFIG: Record<
     progress: 100,
   },
   reassigned: {
-    icon: "refresh",
-    iconFamily: "MaterialIcons",
+    materialIcon: "refresh",
     color: "text-blue-500",
     bgColor: "bg-blue-100",
     label: "Reassigned",
@@ -205,8 +184,7 @@ export const DELIVERY_STATUS_CONFIG: Record<
     progress: 20,
   },
   returned_to_vendor: {
-    icon: "undo",
-    iconFamily: "MaterialIcons",
+    materialIcon: "undo",
     color: "text-orange-500",
     bgColor: "bg-orange-100",
     label: "Returned to Vendor",
@@ -214,8 +192,7 @@ export const DELIVERY_STATUS_CONFIG: Record<
     progress: 100,
   },
   rescheduled: {
-    icon: "event",
-    iconFamily: "MaterialIcons",
+    materialIcon: "event",
     color: "text-yellow-500",
     bgColor: "bg-yellow-100",
     label: "Rescheduled",
@@ -223,8 +200,7 @@ export const DELIVERY_STATUS_CONFIG: Record<
     progress: 10,
   },
   hold: {
-    icon: "pause-circle",
-    iconFamily: "MaterialIcons",
+    materialIcon: "pause-circle",
     color: "text-gray-500",
     bgColor: "bg-gray-100",
     label: "On Hold",
@@ -302,173 +278,6 @@ export function getDeliveryStatusColorClasses(status: DeliveryStatus) {
 }
 
 // ====================
-// Delivery Next Action
-// ====================
-
-// const handleNavigate = (type) => {
-//   if (!data) return;
-
-//   const location =
-//     type === "pickup"
-//       ? `${data.pickupCoordinates.latitude},${data.pickupCoordinates.longitude}`
-//       : `${data.dropoffCoordinates.latitude},${data.dropoffCoordinates.longitude}`;
-
-//   const url = `https://www.google.com/maps/dir/?api=1&destination=${location}&travelmode=driving`;
-//   Linking.openURL(url);
-// };
-
-// const handleCall = () => {
-//   if (!data?.customerPhone) return;
-//   Linking.openURL(`tel:${data.customerPhone}`);
-// };
-
-// ====================
-// Delivery Next Action
-// ====================
-
-// export const getDeliveryNextAction = (
-//   status: DeliveryStatus,
-//   deliveryId: string,
-// ): {
-//   text: string;
-//   action: () => void;
-//   route: Href;
-// } => {
-//   if (!status || !deliveryId) {
-//     return {
-//       text: "Invalid Delivery",
-//       action: () => router.push("/(drawer)/(tabs)/dashboard"),
-//       route: "/(drawer)/(tabs)/dashboard",
-//     };
-//   }
-
-//   switch (status) {
-//     case "confirmed":
-//     case "assigned":
-//       return {
-//         text: "Accept Delivery",
-//         // action: () => handleUpdateStatus("IN_TRANSIT"),
-//         action: () => router.push(`/requests`),
-//         route: `/requests`,
-//       };
-//     case "arrived_at_pickup":
-//     case "enroute_to_pickup":
-//     case "accepted":
-//       return {
-//         text: "Proceed To Pickup",
-//         // action: () => handleUpdateStatus("IN_TRANSIT"),
-//         action: () => router.push(`/delivery/${deliveryId}/pickup`),
-//         route: `/delivery/${deliveryId}/pickup`,
-//       };
-//     case "arrived_at_dropoff":
-//     case "in_transit":
-//     case "picked_up":
-//       return {
-//         text: "Continue Delivery",
-//         action: () => {
-//           showToast.success("Order Delivery Started", { position: "top" });
-//           router.push(`/delivery/${deliveryId}/dropoff`);
-//         },
-//         route: `/delivery/${deliveryId}/dropoff`,
-//       };
-//     case "delivered":
-//     case "completed":
-//       return {
-//         text: "Find New Delivery",
-//         action: () => router.push("/requests"),
-//         route: "/requests",
-//       };
-//     case "cancelled":
-//       return {
-//         text: "Report Issue",
-//         action: () => router.push(`/delivery/${deliveryId}/issues`),
-//         route: `/delivery/${deliveryId}/issues`,
-//       };
-//     default:
-//       return {
-//         text: "Delivery Halted",
-//         action: () => router.push(`/(drawer)/(tabs)/dashboard`),
-//         route: `/(drawer)/(tabs)/dashboard`,
-//       };
-//   }
-// };
-
-interface NextAction {
-  id: DeliveryContextActionsKeys;
-  button: ButtonProps;
-}
-
-export function getDeliveryNextActionNew(
-  status: DeliveryStatus,
-): NextAction | NextAction[] {
-  switch (status) {
-    case "confirmed":
-    case "assigned":
-      return [
-        {
-          id: "reject",
-          button: {
-            variant: "outline",
-            text: "Reject",
-            className: "px-12",
-          },
-        },
-        {
-          id: "accept",
-          button: {
-            variant: "theme",
-            text: "Accept Delivery",
-            className: "flex-1",
-            rightIcon: "arrow-right",
-          },
-        },
-      ];
-    case "arrived_at_pickup":
-    case "enroute_to_pickup":
-    case "accepted":
-      return {
-        id: "confirm_pickup",
-        button: {
-          variant: "theme",
-          text: "Next: Pickup & Confirm",
-          className: "flex-1",
-          rightIcon: "arrow-right",
-        },
-      };
-    case "arrived_at_dropoff":
-    case "in_transit":
-    case "picked_up":
-      return {
-        id: "confirm_delivery",
-        button: {
-          variant: "theme",
-          text: "Next: Confirm Delivery",
-          className: "flex-1",
-          rightIcon: "arrow-right",
-        },
-      };
-    // case "delivered":
-    // case "completed":
-    //   return {
-    //     id: "find_new_delivery",
-    //     button: {
-    //       variant: "theme",
-    //       text: "Find New Delivery",
-    //       className: "flex-1",
-    //       rightIcon: "arrow-right",
-    //     }
-    //   };
-    default:
-      return [];
-  }
-}
-
-export const getDeliveryPrimaryAction = (status: DeliveryStatus) => {
-  const action = getDeliveryNextActionNew(status);
-  return Array.isArray(action) ? action : [action];
-};
-
-// ====================
 // Flow Management Functions
 // ====================
 
@@ -513,6 +322,7 @@ export type DeliveryContextActionsKeys =
   | "confirm_pickup"
   | "confirm_delivery"
   | "view_receipt"
+  | "find_new_delivery"
   | "report_issue"
   | "cancel"
   | "reopen";
@@ -520,153 +330,6 @@ export interface DeliveryContextActions extends ActionSheetAction {
   id: DeliveryContextActionsKeys;
 }
 
-export function getDeliveryContextActions(
-  delivery: Delivery,
-  userType: UserType,
-  filter: DeliveryContextActionsKeys[] = [],
-): DeliveryContextActions[] {
-  const actions: DeliveryContextActions[] = [];
-
-  // Universal Actions
-  actions.push(
-    {
-      id: "view_details",
-      title: "View Details",
-      featherIcon: "file-text",
-      systemIcon: "doc.text",
-    },
-    {
-      id: "navigate",
-      title: "Open Navigation",
-      featherIcon: "navigation",
-      systemIcon: "map",
-    },
-  );
-
-  if (userType === "driver") {
-    actions.push(
-      {
-        id: "call_customer",
-        title: "Call Customer",
-        featherIcon: "phone",
-        systemIcon: "phone",
-      },
-      {
-        id: "call_vendor",
-        title: "Call Vendor",
-        featherIcon: "phone",
-        systemIcon: "phone",
-      },
-    );
-  } else if (userType === "vendor") {
-    actions.push({
-      id: "call_customer",
-      title: "Call Customer",
-      featherIcon: "phone",
-      systemIcon: "phone",
-    });
-  } else if (userType === "customer") {
-    actions.push(
-      {
-        id: "call_vendor",
-        title: "Call Vendor",
-        featherIcon: "phone",
-        systemIcon: "phone",
-      },
-      {
-        id: "call_driver",
-        title: "Call Driver",
-        featherIcon: "phone",
-        systemIcon: "phone",
-      },
-    );
-  }
-
-  // Status Based Actions
-  if (delivery.status === "assigned") {
-    actions.push(
-      {
-        id: "accept",
-        title: "Accept Delivery",
-        systemIcon: "checkmark.circle",
-        featherIcon: "check-circle",
-        isSelected: true,
-      },
-      // CODE: ---
-      {
-        id: "reject",
-        title: "Reject Delivery",
-        systemIcon: "xmark.circle",
-        featherIcon: "x-circle",
-        isMuted: true,
-      },
-    );
-  } else if (delivery.status === "enroute_to_pickup") {
-    actions.push({
-      id: "confirm_pickup",
-      title: "Confirm Pickup",
-      systemIcon: "mappin.and.ellipse",
-      featherIcon: "map-pin",
-    });
-  } else if (delivery.status === "in_transit") {
-    actions.push({
-      id: "confirm_delivery",
-      title: "Confirm Delivery",
-      systemIcon: "checkmark.seal",
-      featherIcon: "package",
-    });
-  } else if (delivery.status === "delivered") {
-    actions.push({
-      id: "view_receipt",
-      title: "View Receipt",
-      systemIcon: "doc.text",
-      featherIcon: "file-text",
-      isMuted: true,
-    });
-  } else if (delivery.status === "cancelled") {
-    actions.push({
-      id: "reopen",
-      title: "Reopen Delivery",
-      systemIcon: "arrow.uturn.backward.circle",
-      featherIcon: "rotate-ccw",
-      isSelected: true,
-    });
-  }
-
-  if (
-    delivery.status !== "cancelled" &&
-    delivery.status !== "delivered" &&
-    delivery.status !== "completed"
-  ) {
-    // CODE: ---
-    actions.push({
-      id: "cancel",
-      title: "Cancel Delivery",
-      featherIcon: "slash",
-      systemIcon: "xmark.circle",
-      isMuted: true,
-    });
-  }
-
-  // Safety Actions
-  actions.push({
-    id: "report_issue",
-    title: "Report Issue",
-    featherIcon: "alert-triangle",
-    systemIcon: "exclamationmark.triangle",
-    isDestructive: true,
-  });
-
-  return actions.filter((o) => !filter.includes(o.id));
-}
-
-// Delivery Context Menu
-
-// Delivery Menu Handler
-
-function handleDeliveryMenuAction(id: DeliveryContextActionsKeys) {
-  // switch
-}
 // Delivery Actions
 export const DeliveryActions = {
   handleCall(delivery: Delivery, user: UserType) {
@@ -684,11 +347,10 @@ export const DeliveryActions = {
         break;
     }
     if (!tel) return;
-    Linking.openURL(`tel:${tel}`);
+    openPhoneNumber(tel);
+    // Linking.openURL(`tel:${tel}`);
   },
 };
-
-// dd
 
 export function getLocations(d: Delivery) {
   const pickup = d.locations?.find((l) => l.type === "pickup");

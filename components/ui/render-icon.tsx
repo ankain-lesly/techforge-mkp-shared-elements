@@ -4,34 +4,35 @@ import {
   MaterialCommunityIcons,
   MaterialIcons,
 } from "@expo/vector-icons";
-import { DeliveryStatusConfigProps } from "../../lib/delivery-utils";
+import { useThemeColor } from "../../hooks/useThemeColor";
 
-// Only use icon, color, and iconFamily from DeliveryStatusConfigProps
-export const RenderIcon = ({
-  icon,
-  color,
-  iconFamily,
-  // Accepts optional size prop (default 14), even though not from interface
-  size = 14,
-}: Pick<DeliveryStatusConfigProps, "icon" | "color" | "iconFamily"> & {
+export interface RenderIconProps {
+  featherIcon?: keyof typeof Feather.glyphMap;
+  ioniconsIcon?: keyof typeof Ionicons.glyphMap;
+  materialIcon?: keyof typeof MaterialIcons.glyphMap;
+  materialCommunityIcon?: keyof typeof MaterialCommunityIcons.glyphMap;
+  color?: string;
   size?: number;
-}) => {
+}
+
+export const RenderIcon = ({ color, size = 16, ...props }: RenderIconProps) => {
+  const { colors } = useThemeColor();
   const iconProps = {
-    name: icon || ("home" as any),
-    size: size,
-    color: color || "grey",
+    size,
+    color: color || colors.foregroundMuted,
   };
 
-  switch (iconFamily) {
-    case "MaterialIcons":
-      return <MaterialIcons {...iconProps} />;
-    case "MaterialCommunityIcons":
-      return <MaterialCommunityIcons {...iconProps} />;
-    case "Ionicons":
-      return <Ionicons {...iconProps} />;
-    case "Feather":
-      return <Feather {...iconProps} />;
-    // default:
-    // return <MaterialIcons {...iconProps} />;
-  }
+  if (props.featherIcon)
+    return <Feather name={props.featherIcon} {...iconProps} />;
+  if (props.ioniconsIcon)
+    return <Ionicons name={props.ioniconsIcon} {...iconProps} />;
+  if (props.materialIcon)
+    return <MaterialIcons name={props.materialIcon} {...iconProps} />;
+  if (props.materialCommunityIcon)
+    return (
+      <MaterialCommunityIcons
+        name={props.materialCommunityIcon}
+        {...iconProps}
+      />
+    );
 };

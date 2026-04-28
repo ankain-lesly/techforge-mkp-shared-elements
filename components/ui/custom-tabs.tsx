@@ -6,9 +6,18 @@ import {
   MaterialCommunityIcons,
   MaterialIcons,
 } from "@expo/vector-icons";
-import React, { ReactNode, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
+import React, {
+  ReactNode,
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { Animated, FlatList, TouchableOpacity, View } from "react-native";
 import { useThemeColor } from "../../hooks/useThemeColor";
+import { RenderIcon } from "./render-icon";
 
 export interface TabItemProps {
   featherIcon?: keyof typeof Feather.glyphMap;
@@ -26,7 +35,7 @@ export interface TabItemProps {
 
 export type CustomTabsRef = {
   scrollToIndex?: (index: number) => void;
-}
+};
 export interface CustomTabsProps {
   tabs: TabItemProps[];
   className?: string;
@@ -35,7 +44,7 @@ export interface CustomTabsProps {
   showAllLabel?: boolean;
   fillTab?: boolean;
   activeIndex?: number;
-  ref?: React.RefObject<CustomTabsRef | undefined>
+  ref?: React.RefObject<CustomTabsRef | undefined>;
 
   // Animation props (passed from SwipeableLayout or similar)
   scrollX?: Animated.Value;
@@ -76,7 +85,7 @@ export const CustomTabs = ({
 
   // Track measured widths for scrollable tab mode
   const [tabWidths, setTabWidths] = useState<number[]>(
-    new Array(tabs.length).fill(0)
+    new Array(tabs.length).fill(0),
   );
   const [containerWidth, setContainerWidth] = useState(_containerWidth || 0);
 
@@ -95,7 +104,7 @@ export const CustomTabs = ({
 
   useEffect(() => {
     if (_activeIndex !== undefined) handleTabPress(_activeIndex);
-  }, [_activeIndex]);
+  }, [_activeIndex, handleTabPress]);
 
   useImperativeHandle(ref, () => ({
     scrollToIndex: handleTabPress,
@@ -106,22 +115,22 @@ export const CustomTabs = ({
     return [{ value: ALL_VALUE, label: allLabel }, ...tabs];
   }, [allLabel, showAllLabel, tabs]);
 
-  const handleTabLayout = useCallback(
-    (index: number, width: number) => {
-      setTabWidths((prev) => {
-        const next = [...prev];
-        next[index] = width;
-        return next;
-      });
-    },
-    []
-  );
+  const handleTabLayout = useCallback((index: number, width: number) => {
+    setTabWidths((prev) => {
+      const next = [...prev];
+      next[index] = width;
+      return next;
+    });
+  }, []);
 
-  const onLayout = useCallback((e: any) => {
-    if (!_containerWidth) {
-      setContainerWidth(e.nativeEvent.layout.width);
-    }
-  }, [_containerWidth]);
+  const onLayout = useCallback(
+    (e: any) => {
+      if (!_containerWidth) {
+        setContainerWidth(e.nativeEvent.layout.width);
+      }
+    },
+    [_containerWidth],
+  );
 
   const renderTabItem = (item: TabItemProps, index: number) => {
     const isActive = activeIndex === index;
@@ -131,7 +140,12 @@ export const CustomTabs = ({
         index={index}
         onPress={() => {
           handleTabPress(index);
-          onTabPress?.(item.value === ALL_VALUE ? ({ ...item, value: undefined as any }) : item, index);
+          onTabPress?.(
+            item.value === ALL_VALUE
+              ? { ...item, value: undefined as any }
+              : item,
+            index,
+          );
         }}
         onLayout={handleTabLayout}
         className={fillTab ? "flex-1" : ""}
@@ -151,11 +165,7 @@ export const CustomTabs = ({
   return (
     <View
       onLayout={onLayout}
-      className={cn(
-        "border-b border-b-border w-full relative",
-        className,
-      )}>
-
+      className={cn("border-b border-b-border w-full relative", className)}>
       {fillTab ? (
         <View className="flex-row px-5 w-full">
           {TABS.map((item, index) => renderTabItem(item, index))}
@@ -167,16 +177,18 @@ export const CustomTabs = ({
           showsHorizontalScrollIndicator={false}
           data={TABS}
           keyExtractor={(item) => item.value}
-          contentContainerStyle={{
-            // paddingHorizontal: 16,
-            // gap: 4,
-          }}
+          contentContainerStyle={
+            {
+              // paddingHorizontal: 16,
+              // gap: 4,
+            }
+          }
           onScrollToIndexFailed={(info) => {
             setTimeout(() => {
               topTabsRef.current?.scrollToIndex({
                 index: info.index,
                 animated: true,
-                viewPosition: 0.5
+                viewPosition: 0.5,
               });
             }, 100);
           }}
@@ -231,18 +243,18 @@ const Indicator: React.FC<IndicatorProps> = ({
     inputRange: tabs.map((_, i) => i * containerWidth),
     outputRange: !fillTab
       ? tabWidths.map((_, i) =>
-        tabWidths.slice(0, i).reduce((acc, w) => acc + w, 0)
-      )
+          tabWidths.slice(0, i).reduce((acc, w) => acc + w, 0),
+        )
       : tabs.map((_, i) => i * tabWidth),
     extrapolate: "clamp",
   });
 
   const width = !fillTab
     ? scrollX.interpolate({
-      inputRange: tabs.map((_, i) => i * containerWidth),
-      outputRange: tabWidths,
-      extrapolate: "clamp",
-    })
+        inputRange: tabs.map((_, i) => i * containerWidth),
+        outputRange: tabWidths,
+        extrapolate: "clamp",
+      })
     : tabWidth;
 
   return (
@@ -295,22 +307,13 @@ const TabItem = ({
   activeColor,
   inactiveColor,
   activeTabClassName,
-  inactiveTabClassName
+  inactiveTabClassName,
 }: TabItemListProps) => {
   const { colors } = useThemeColor();
 
-  const renderTabIcon = () => {
-    const iconProps = {
-      size: 16,
-      color: isActive ? (activeColor || colors.primary) : (inactiveColor || colors.foregroundMuted),
-    };
-
-    if (item.featherIcon) return <Feather name={item.featherIcon} {...iconProps} />;
-    if (item.ioniconsIcon) return <Ionicons name={item.ioniconsIcon} {...iconProps} />;
-    if (item.materialIcon) return <MaterialIcons name={item.materialIcon} {...iconProps} />;
-    if (item.materialCommunityIcon) return <MaterialCommunityIcons name={item.materialCommunityIcon} {...iconProps} />;
-    return null;
-  };
+  const iconColor = isActive
+    ? activeColor || colors.primary
+    : inactiveColor || colors.foregroundMuted;
 
   // Animation for label color and weight
   const labelStyle = useMemo(() => {
@@ -344,51 +347,49 @@ const TabItem = ({
         onLayout={(e) => onLayout(index, e.nativeEvent.layout.width)}
         accessibilityRole="button"
         accessibilityLabel={`Filter by ${item.label}`}>
-        {renderTabIcon()}
+        <RenderIcon {...item} color={iconColor} size={16} />
+
         <View className="flex-row items-center gap-1.5">
           {scrollX ? (
             <Animated.Text
-              style={[
-                { fontSize: 14, fontWeight: "600" },
-                labelStyle,
-              ]}
-              className={cn(isActive ? activeTabClassName : inactiveTabClassName)}
-              numberOfLines={1}
-            >
+              style={[{ fontSize: 14, fontWeight: "600" }, labelStyle]}
+              className={cn(
+                isActive ? activeTabClassName : inactiveTabClassName,
+              )}
+              numberOfLines={1}>
               {item.label}
             </Animated.Text>
           ) : (
             <ThemeText
               className={cn(
                 "text-sm font-semibold",
-                isActive ? (activeTabClassName || "text-primary") : (inactiveTabClassName || "text-foreground-muted")
+                isActive
+                  ? activeTabClassName || "text-primary"
+                  : inactiveTabClassName || "text-foreground-muted",
               )}>
               {item.label}
             </ThemeText>
           )}
 
-          {item.badge !== undefined && (
-            React.isValidElement(item.badge) ? (
+          {item.badge !== undefined &&
+            (React.isValidElement(item.badge) ? (
               item.badge
             ) : (
               <View
                 className={cn(
-                  "min-w-[18px] h-[18px] rounded-full items-center justify-center px-1",
-                  isActive ? "bg-primary" : "bg-foreground-muted/20"
-                )}
-              >
+                  "min-w-4.5 h-4.5 not-first-of-type:rounded-full items-center justify-center px-1",
+                  isActive ? "bg-primary" : "bg-foreground-muted/20",
+                )}>
                 <ThemeText
                   className={cn(
                     "text-[10px] font-bold",
-                    isActive ? "text-white" : "text-foreground-muted"
+                    isActive ? "text-white" : "text-foreground-muted",
                   )}
-                  style={{ lineHeight: 14 }}
-                >
+                  style={{ lineHeight: 14 }}>
                   {item.badge?.toString()}
                 </ThemeText>
               </View>
-            )
-          )}
+            ))}
         </View>
       </TouchableOpacity>
       {!scrollX && isActive && (
@@ -398,4 +399,4 @@ const TabItem = ({
       )}
     </View>
   );
-}
+};
