@@ -1,4 +1,5 @@
 import { ActionSheetAction } from "@/@package/shared/components/modal/action-sheet-modal";
+import { ButtonProps } from "@/@package/shared/components/ui/button";
 import {
   Delivery,
   DeliveryLocation,
@@ -430,3 +431,222 @@ export function getDropoffAddress(d: Delivery): string {
   const drop = d.locations?.find((l) => l.type === "dropoff");
   return drop?.address ?? "Delivery";
 }
+
+// =================================
+// CORE DELIVERY UTIlS
+// =================================
+
+interface NextAction {
+  id: DeliveryContextActionsKeys;
+  button: ButtonProps;
+}
+
+export function getDeliveryContextActions(
+  delivery: Delivery,
+  userType: UserType,
+  filter: DeliveryContextActionsKeys[] = [],
+): DeliveryContextActions[] {
+  const actions: DeliveryContextActions[] = [];
+
+  // Universal Actions
+  actions.push(
+    {
+      id: "view_details",
+      title: "View Details",
+      featherIcon: "file-text",
+      systemIcon: "doc.text",
+    },
+    {
+      id: "navigate",
+      title: "Open Navigation",
+      featherIcon: "navigation",
+      systemIcon: "map",
+    },
+  );
+
+  if (userType === "driver") {
+    actions.push(
+      {
+        id: "call_customer",
+        title: "Call Customer",
+        featherIcon: "phone",
+        systemIcon: "phone",
+      },
+      {
+        id: "call_vendor",
+        title: "Call Vendor",
+        featherIcon: "phone",
+        systemIcon: "phone",
+      },
+    );
+  } else if (userType === "vendor") {
+    actions.push({
+      id: "call_customer",
+      title: "Call Customer",
+      featherIcon: "phone",
+      systemIcon: "phone",
+    });
+  } else if (userType === "customer") {
+    actions.push(
+      {
+        id: "call_vendor",
+        title: "Call Vendor",
+        featherIcon: "phone",
+        systemIcon: "phone",
+      },
+      {
+        id: "call_driver",
+        title: "Call Driver",
+        featherIcon: "phone",
+        systemIcon: "phone",
+      },
+    );
+  }
+
+  // Status Based Actions
+  if (delivery.status === "assigned") {
+    actions.push(
+      {
+        id: "accept",
+        title: "Accept Delivery",
+        systemIcon: "checkmark.circle",
+        featherIcon: "check-circle",
+        isSelected: true,
+      },
+      // CODE: ---
+      {
+        id: "reject",
+        title: "Reject Delivery",
+        systemIcon: "xmark.circle",
+        featherIcon: "x-circle",
+        isMuted: true,
+      },
+    );
+  } else if (delivery.status === "enroute_to_pickup") {
+    actions.push({
+      id: "confirm_pickup",
+      title: "Confirm Pickup",
+      systemIcon: "mappin.and.ellipse",
+      featherIcon: "map-pin",
+    });
+  } else if (delivery.status === "in_transit") {
+    actions.push({
+      id: "confirm_delivery",
+      title: "Confirm Delivery",
+      systemIcon: "checkmark.seal",
+      featherIcon: "package",
+    });
+  } else if (delivery.status === "delivered") {
+    actions.push({
+      id: "view_receipt",
+      title: "View Receipt",
+      systemIcon: "doc.text",
+      featherIcon: "file-text",
+      isMuted: true,
+    });
+  } else if (delivery.status === "cancelled") {
+    actions.push({
+      id: "reopen",
+      title: "Reopen Delivery",
+      systemIcon: "arrow.uturn.backward.circle",
+      featherIcon: "rotate-ccw",
+      isSelected: true,
+    });
+  }
+
+  if (
+    delivery.status !== "cancelled" &&
+    delivery.status !== "delivered" &&
+    delivery.status !== "completed"
+  ) {
+    // CODE: ---
+    actions.push({
+      id: "cancel",
+      title: "Cancel Delivery",
+      featherIcon: "slash",
+      systemIcon: "xmark.circle",
+      isMuted: true,
+    });
+  }
+
+  // Safety Actions
+  actions.push({
+    id: "report_issue",
+    title: "Report Issue",
+    featherIcon: "alert-triangle",
+    systemIcon: "exclamationmark.triangle",
+    isDestructive: true,
+  });
+
+  return actions.filter((o) => !filter.includes(o.id));
+}
+
+export function getDeliveryNextActionNew(
+  status: DeliveryStatus,
+): NextAction | NextAction[] {
+  switch (status) {
+    case "confirmed":
+    case "assigned":
+      return [
+        {
+          id: "reject",
+          button: {
+            variant: "outline",
+            text: "Reject",
+            className: "px-12",
+          },
+        },
+        {
+          id: "accept",
+          button: {
+            variant: "theme",
+            text: "Accept Delivery",
+            className: "flex-1",
+            rightIcon: "arrow-right",
+          },
+        },
+      ];
+    case "arrived_at_pickup":
+    case "enroute_to_pickup":
+    case "accepted":
+      return {
+        id: "confirm_pickup",
+        button: {
+          variant: "theme",
+          text: "Next: Pickup & Confirm",
+          className: "flex-1",
+          rightIcon: "arrow-right",
+        },
+      };
+    case "arrived_at_dropoff":
+    case "in_transit":
+    case "picked_up":
+      return {
+        id: "confirm_delivery",
+        button: {
+          variant: "theme",
+          text: "Next: Confirm Delivery",
+          className: "flex-1",
+          rightIcon: "arrow-right",
+        },
+      };
+    case "delivered":
+    case "completed":
+      return {
+        id: "find_new_delivery",
+        button: {
+          variant: "theme",
+          text: "Find New Delivery",
+          className: "flex-1",
+          rightIcon: "arrow-right",
+        },
+      };
+    default:
+      return [];
+  }
+}
+
+export const getDeliveryPrimaryAction = (status: DeliveryStatus) => {
+  const action = getDeliveryNextActionNew(status);
+  return Array.isArray(action) ? action : [action];
+};
