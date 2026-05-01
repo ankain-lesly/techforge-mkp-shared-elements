@@ -1,16 +1,18 @@
 import { ThemeColorsMap } from "@/@package/shared/constants/colors";
 import {
+  Order,
   OrderStatus,
   OrderType,
   TransactionStatus,
   Vendor,
 } from "@/@package/shared/types/schema";
-import { Feather, Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
+import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
+import { RenderIconProps } from "../components/ui/render-icon";
 
-export interface StatusConfigItem {
-  icon: keyof typeof Feather.glyphMap;
-  ionicon?: keyof typeof Ionicons.glyphMap;
-  materialIcon?: keyof typeof MaterialCommunityIcons.glyphMap;
+export interface StatusConfigItem extends Omit<RenderIconProps, "size"> {
+  // featherIcon: keyof typeof Feather.glyphMap;
+  // ioniconsIcon?: keyof typeof Ionicons.glyphMap;
+  // materialIcon?: keyof typeof MaterialCommunityIcons.glyphMap;
   color: string;
   bgColor: string;
   label: string;
@@ -31,8 +33,8 @@ export const ORDER_TYPE_ICONS: Record<
 
 export const STATUS_CONFIG: Record<OrderStatus, StatusConfigItem> = {
   placed: {
-    icon: "package",
-    ionicon: "receipt-outline",
+    featherIcon: "package",
+    ioniconsIcon: "receipt-outline",
     color: "#3B82F6", // blue-500
     bgColor: "#DBEAFE", // blue-100
     label: "Placed",
@@ -40,8 +42,8 @@ export const STATUS_CONFIG: Record<OrderStatus, StatusConfigItem> = {
     progress: 15,
   },
   confirmed: {
-    icon: "check-circle",
-    ionicon: "checkmark-circle-outline",
+    featherIcon: "check-circle",
+    ioniconsIcon: "checkmark-circle-outline",
     color: "#22C55E", // green-500
     bgColor: "#DCFCE7", // green-100
     label: "Confirmed",
@@ -49,8 +51,8 @@ export const STATUS_CONFIG: Record<OrderStatus, StatusConfigItem> = {
     progress: 30,
   },
   paid: {
-    icon: "credit-card",
-    ionicon: "card-outline",
+    featherIcon: "credit-card",
+    ioniconsIcon: "card-outline",
     color: "#06B6D4", // cyan-500
     bgColor: "#CFFAFE", // cyan-100
     label: "Paid",
@@ -58,8 +60,8 @@ export const STATUS_CONFIG: Record<OrderStatus, StatusConfigItem> = {
     progress: 40,
   },
   preparing: {
-    icon: "clock",
-    materialIcon: "chef-hat",
+    featherIcon: "clock",
+    materialCommunityIcon: "chef-hat",
     color: "#F97316", // orange-500
     bgColor: "#FFEDD5", // orange-100
     label: "Preparing",
@@ -67,8 +69,8 @@ export const STATUS_CONFIG: Record<OrderStatus, StatusConfigItem> = {
     progress: 55,
   },
   ready: {
-    icon: "check-circle",
-    ionicon: "checkmark-done-circle-outline",
+    featherIcon: "check-circle",
+    ioniconsIcon: "checkmark-done-circle-outline",
     color: "#10B981", // emerald-500
     bgColor: "#D1FAE5", // emerald-100
     label: "Ready",
@@ -76,8 +78,8 @@ export const STATUS_CONFIG: Record<OrderStatus, StatusConfigItem> = {
     progress: 70,
   },
   assigned: {
-    icon: "user-check",
-    ionicon: "person-outline",
+    featherIcon: "user-check",
+    ioniconsIcon: "person-outline",
     color: "#8B5CF6", // purple-500
     bgColor: "#EDE9FE", // purple-100
     label: "Driver Assigned",
@@ -85,8 +87,8 @@ export const STATUS_CONFIG: Record<OrderStatus, StatusConfigItem> = {
     progress: 75,
   },
   picked_up: {
-    icon: "truck",
-    materialIcon: "bike-fast",
+    featherIcon: "truck",
+    materialCommunityIcon: "bike-fast",
     color: "#6366F1", // indigo-500
     bgColor: "#E0E7FF", // indigo-100
     label: "Picked Up",
@@ -94,8 +96,8 @@ export const STATUS_CONFIG: Record<OrderStatus, StatusConfigItem> = {
     progress: 85,
   },
   served: {
-    icon: "coffee",
-    materialIcon: "silverware-fork-knife",
+    featherIcon: "coffee",
+    materialCommunityIcon: "silverware-fork-knife",
     color: "#16A34A", // green-600
     bgColor: "#DCFCE7", // green-100
     label: "Served",
@@ -103,8 +105,8 @@ export const STATUS_CONFIG: Record<OrderStatus, StatusConfigItem> = {
     progress: 90,
   },
   delivered: {
-    icon: "home",
-    ionicon: "home-outline",
+    featherIcon: "home",
+    ioniconsIcon: "home-outline",
     color: "#16A34A", // green-600
     bgColor: "#DCFCE7", // green-100
     label: "Delivered",
@@ -112,8 +114,8 @@ export const STATUS_CONFIG: Record<OrderStatus, StatusConfigItem> = {
     progress: 95,
   },
   completed: {
-    icon: "check-circle",
-    ionicon: "checkmark-done-circle",
+    featherIcon: "check-circle",
+    ioniconsIcon: "checkmark-done-circle",
     color: "#059669", // emerald-600
     bgColor: "#D1FAE5", // emerald-100
     label: "Completed",
@@ -121,8 +123,8 @@ export const STATUS_CONFIG: Record<OrderStatus, StatusConfigItem> = {
     progress: 100,
   },
   cancelled: {
-    icon: "x-circle",
-    ionicon: "close-circle-outline",
+    featherIcon: "x-circle",
+    ioniconsIcon: "close-circle-outline",
     color: "#EF4444", // red-500
     bgColor: "#FEE2E2", // red-100
     label: "Cancelled",
@@ -130,8 +132,8 @@ export const STATUS_CONFIG: Record<OrderStatus, StatusConfigItem> = {
     progress: 100,
   },
   refunded: {
-    icon: "rotate-ccw",
-    ionicon: "refresh-outline",
+    featherIcon: "rotate-ccw",
+    ioniconsIcon: "refresh-outline",
     color: "#3B82F6", // blue-500
     bgColor: "#DBEAFE", // blue-100
     label: "Refunded",
@@ -139,8 +141,8 @@ export const STATUS_CONFIG: Record<OrderStatus, StatusConfigItem> = {
     progress: 100,
   },
   disputed: {
-    icon: "alert-triangle",
-    ionicon: "warning-outline",
+    featherIcon: "alert-triangle",
+    ioniconsIcon: "warning-outline",
     color: "#EF4444", // red-500
     bgColor: "#FEE2E2", // red-100
     label: "Disputed",
@@ -148,8 +150,8 @@ export const STATUS_CONFIG: Record<OrderStatus, StatusConfigItem> = {
     progress: 100,
   },
   returned: {
-    icon: "corner-down-left",
-    ionicon: "return-down-back-outline",
+    featherIcon: "corner-down-left",
+    ioniconsIcon: "return-down-back-outline",
     color: "#3B82F6", // blue-500
     bgColor: "#DBEAFE", // blue-100
     label: "Returned",
@@ -157,8 +159,8 @@ export const STATUS_CONFIG: Record<OrderStatus, StatusConfigItem> = {
     progress: 100,
   },
   expired: {
-    icon: "clock",
-    ionicon: "time-outline",
+    featherIcon: "clock",
+    ioniconsIcon: "time-outline",
     color: "#EF4444", // red-500
     bgColor: "#FEE2E2", // red-100
     label: "Expired",
@@ -166,6 +168,60 @@ export const STATUS_CONFIG: Record<OrderStatus, StatusConfigItem> = {
     progress: 100,
   },
 };
+
+// export const TERMINAL_ORDER_STATUSES: OrderStatus[] = [
+//   "completed",
+//   "cancelled",
+//   "refunded",
+//   "disputed",
+//   "returned",
+//   "expired",
+// ];
+
+
+
+// TODO: Verify better name
+// Active/Processing statuses (orders that need attention)
+export const PENDING_STATUSES: OrderStatus[] = ["placed", "confirmed"];
+
+// Active/Processing statuses (orders that need attention)
+export const ACTIVE_STATUSES: OrderStatus[] = [
+  "paid",
+  "preparing",
+  "ready",
+  "assigned",
+  "picked_up",
+];
+
+// Terminal/Completed statuses
+export const TERMINAL_STATUSES: OrderStatus[] = [
+  "served",
+  "delivered",
+  "completed",
+  // "cancelled",
+  // "refunded",
+  // "disputed",
+  // "returned",
+  // "expired",
+];
+
+// Exception statuses
+export const EXCEPTION_STATUSES: OrderStatus[] = [
+  "cancelled",
+  "refunded",
+  "disputed",
+  "returned",
+  "expired",
+];
+
+
+export const FULL_ORDER_FLOW: OrderStatus[] = [
+  // ...TERMINAL_ORDER_STATUSES,
+  ...PENDING_STATUSES,
+  ...ACTIVE_STATUSES,
+  ...TERMINAL_STATUSES,
+  ...EXCEPTION_STATUSES,
+];
 
 // Order type specific flows
 export const ORDER_FLOWS: Record<OrderType, OrderStatus[]> = {
@@ -191,39 +247,53 @@ export const ORDER_FLOWS: Record<OrderType, OrderStatus[]> = {
   pre_order: ["placed", "preparing", "ready", "completed"],
 };
 
-// TODO: Verify better name
-// Active/Processing statuses (orders that need attention)
-export const PENDING_STATUSES: OrderStatus[] = ["placed", "confirmed"];
+/**
+ * Generates a dynamic tracking flow based on the order's history and core lifecycle.
+ * Slots in exceptional statuses (like cancelled) and stops at terminal states.
+ */
+export const getOrderTrackingFlow = (order: Order) => {
+  const baseFlow = [...ORDER_FLOWS[order.type || "delivery"]];
+  const history = (order.statuses) || [];
+  const historyStatuses = history.map((s) => s.status);
 
-// Active/Processing statuses (orders that need attention)
-export const ACTIVE_STATUSES: OrderStatus[] = [
-  "paid",
-  "preparing",
-  "ready",
-  "assigned",
-  "picked_up",
-];
+  // 1. Start with base flow
+  let flow = [...baseFlow];
 
-// Terminal/Completed statuses
-export const TERMINAL_STATUSES: OrderStatus[] = [
-  "completed",
-  "delivered",
-  "served",
-  "cancelled",
-  "refunded",
-  "disputed",
-  "returned",
-  "expired",
-];
+  // 2. Slot in statuses from history that aren't in the base flow
+  historyStatuses.forEach((status, index) => {
+    if (!flow.includes(status)) {
+      if (index === 0) {
+        flow.unshift(status);
+      } else {
+        const prevStatus = historyStatuses[index - 1];
+        const prevIdxInFlow = flow.indexOf(prevStatus);
+        if (prevIdxInFlow !== -1) {
+          flow.splice(prevIdxInFlow + 1, 0, status);
+        } else {
+          // If previous history status isn't in flow either, just append before current or at end
+          const currentIdx = flow.indexOf(order.status);
+          if (currentIdx !== -1) {
+            flow.splice(currentIdx, 0, status);
+          } else {
+            flow.push(status);
+          }
+        }
+      }
+    }
+  });
 
-// Exception statuses
-export const EXCEPTION_STATUSES: OrderStatus[] = [
-  "cancelled",
-  "refunded",
-  "disputed",
-  "returned",
-  "expired",
-];
+  // 3. Truncate at terminal status if reached
+  const firstTerminalInFlow = flow.find((s) => TERMINAL_STATUSES.includes(s));
+  if (firstTerminalInFlow) {
+    const terminalIdx = flow.indexOf(firstTerminalInFlow);
+    // If the terminal status has occurred or is the current status, stop there
+    if (historyStatuses.includes(firstTerminalInFlow) || order.status === firstTerminalInFlow) {
+      flow = flow.slice(0, terminalIdx + 1);
+    }
+  }
+
+  return flow;
+};
 
 // Get flow for order type
 export function getOrderFlow(orderType: OrderType): OrderStatus[] {
@@ -245,8 +315,8 @@ export function getNextOrderStatus(
 export interface StatusTransition {
   from: OrderStatus;
   to: OrderStatus;
-  label: string;
-  description: string;
+  label?: string;
+  description?: string;
   requiresNote?: boolean;
 }
 
@@ -352,6 +422,41 @@ export function isStatusCompleted(
   const currentIndex = flow.indexOf(currentStatus);
   return (
     statusIndex <= currentIndex && statusIndex !== -1 && currentIndex !== -1
+  );
+}
+
+/**
+ * Gets the index of a status in the full order flow.
+ */
+export function getOrderStatusIndex(status: OrderStatus): number {
+  return FULL_ORDER_FLOW.indexOf(status);
+}
+
+/**
+ * Returns true if the current status has transitioned past the target status.
+ */
+export function isOrderStatusAfter(
+  current: OrderStatus,
+  target: OrderStatus,
+): boolean {
+  const currentIndex = getOrderStatusIndex(current);
+  const targetIndex = getOrderStatusIndex(target);
+  return (
+    currentIndex > targetIndex && currentIndex !== -1 && targetIndex !== -1
+  );
+}
+
+/**
+ * Returns true if the current status has reached or passed the target status.
+ */
+export function isOrderStatusAtOrAfter(
+  current: OrderStatus,
+  target: OrderStatus,
+): boolean {
+  const currentIndex = getOrderStatusIndex(current);
+  const targetIndex = getOrderStatusIndex(target);
+  return (
+    currentIndex >= targetIndex && currentIndex !== -1 && targetIndex !== -1
   );
 }
 

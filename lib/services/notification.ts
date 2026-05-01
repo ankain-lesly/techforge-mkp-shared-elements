@@ -138,7 +138,14 @@ export abstract class NotificationServiceCore {
     try {
       await this.setupAndroidChannels();
       await this.setupCategories();
-      await this.registerForPushNotifications();
+      
+      // Run push registration in the background. 
+      // This prevents the app from hanging if the Expo push server is unreachable 
+      // (e.g., when testing on a local network without internet access).
+      this.registerForPushNotifications().catch((e) => 
+        notifyLog("Background push registration failed:", e)
+      );
+
       this.setupListeners();
       await this.handleColdStartNotification();
 
@@ -299,18 +306,19 @@ export abstract class NotificationServiceCore {
     }
 
     try {
-      const tokenResponse = await Notifications.getExpoPushTokenAsync({ projectId });
-      const token = tokenResponse.data;
-
       // 1. Check if token already registered in storage
       const PUSH_TOKEN_STORAGE_KEY = "expo_push_token";
       const savedToken = await storageUtil.get<string>(PUSH_TOKEN_STORAGE_KEY);
 
-      if (savedToken === token) {
-        this.expoPushToken = token;
-        notifyLog("Push token already registered, skipping backend call.");
-        return token;
+      if (savedToken) {
+        this.expoPushToken = savedToken;
+        notifyLog("Push token found in storage, skipping Expo and backend calls.");
+        return savedToken;
       }
+
+      const tokenResponse = await Notifications.getExpoPushTokenAsync({ projectId });
+      const token = tokenResponse.data;
+
 
       // Application version (from app.json)
       const appVersion = Application.nativeApplicationVersion || Constants.expoConfig?.version;

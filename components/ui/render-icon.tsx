@@ -22,10 +22,6 @@ export const RenderIcon = ({ color, size = 16, ...props }: RenderIconProps) => {
     color: color || colors.foregroundMuted,
   };
 
-  if (props.featherIcon)
-    return <Feather name={props.featherIcon} {...iconProps} />;
-  if (props.ioniconsIcon)
-    return <Ionicons name={props.ioniconsIcon} {...iconProps} />;
   if (props.materialIcon)
     return <MaterialIcons name={props.materialIcon} {...iconProps} />;
   if (props.materialCommunityIcon)
@@ -35,4 +31,8 @@ export const RenderIcon = ({ color, size = 16, ...props }: RenderIconProps) => {
         {...iconProps}
       />
     );
+  if (props.ioniconsIcon)
+    return <Ionicons name={props.ioniconsIcon} {...iconProps} />;
+  if (props.featherIcon)
+    return <Feather name={props.featherIcon} {...iconProps} />;
 };

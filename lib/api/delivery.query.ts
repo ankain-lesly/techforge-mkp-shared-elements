@@ -61,15 +61,15 @@ export const useGetDeliveryRequests = (filter = "") => {
 };
 
 export interface DeliveryHistoryStats {
-    totalEarnings: number;
-    earningsChange: number;
-    deliveryCount: number;
-    activeHours: string;
-    dailyActivity: { day: string; value: number }[],
+  totalEarnings: number;
+  earningsChange: number;
+  deliveryCount: number;
+  activeHours: string;
+  dailyActivity: { day: string; value: number }[],
 }
 
 // Get Delivery History
-export const useGetDeliveryHistoryStats = (filter?: string) => {
+export const useGetDeliveryHistoryStats = (filter: string = "") => {
   return useQuery({
     queryKey: ["deliveries", "history-stats", filter].filter(Boolean),
     queryFn: async () => {
@@ -305,7 +305,7 @@ export const useReopenDelivery = () => {
 };
 
 
-function handleRevalidateQueries  (queryClient:QueryClient, deliveryId: string) {
+function handleRevalidateQueries(queryClient: QueryClient, deliveryId: string) {
   queryClient.invalidateQueries({
     queryKey: ["deliveries", deliveryId],
   });

@@ -6,6 +6,7 @@ import { useThemeColor } from "@/@package/shared/hooks/useThemeColor";
 import { useConfirmDelivery } from "@/@package/shared/lib/api/delivery.query";
 import { LToast } from "@/@package/shared/lib/toast-config";
 import { cn } from "@/@package/shared/lib/utils";
+import { Feather } from "@expo/vector-icons";
 import React, { useRef, useState } from "react";
 import { Text, TextInput, View } from "react-native";
 
@@ -18,7 +19,6 @@ interface DeliveryData {
 export default function DeliveryConfirmationModal({
   data,
   onComplete,
-  onClose,
 }: LeeModalProps<DeliveryData>) {
   const [pin, setPin] = useState(["", "", "", "", ""]);
   const { colors } = useThemeColor();
@@ -53,20 +53,19 @@ export default function DeliveryConfirmationModal({
       await confirmMutation.mutateAsync({ deliveryId: data.deliveryId, formData });
       LToast.success("Delivery completed successfully!");
       onComplete();
-    } catch (error: any) {
-      LToast.error(error?.message || "Invalid security code");
+    } catch {
+      // LToast.error(error?.message || "Invalid security code");
     }
   };
 
   const isComplete = pin.every(digit => digit !== "");
 
   return (
-    <CustomModalWrapper className="bg-card rounded-t-3xl" contentClassName="pb-safe">
+    <CustomModalWrapper nudge closeBtn>
       <View className="items-center mb-8">
-        <View className="w-12 h-1.5 bg-border rounded-full mb-6" />
         <ThemeText className="text-xl font-bold text-center">Final Delivery Check</ThemeText>
-        <Text className="text-foreground-muted text-center mt-2 px-4">
-          Ask {data.customerName || "the customer"} for their 5-digit code to complete Order #{data.orderNumber}
+        <Text className="text-foreground-muted text-center mt-2 px-6">
+          Ask {data.customerName || "the customer"} for a 5-digit code to verify and complete Order #{data.orderNumber}
         </Text>
       </View>
 
@@ -91,9 +90,15 @@ export default function DeliveryConfirmationModal({
       </View>
 
       <View className="flex-col gap-1">
-        <Button size="lg" disabled={!isComplete || confirmMutation.isPending} isLoading={confirmMutation.isPending} text="Verify & Complete" variant="theme" onPress={handleConfirm} />
-        <Text className="text-destructive text-center px-8 font-semibold">{confirmMutation.error?.message}</Text>
-        <Button text="Cancel" variant="ghost" onPress={onClose} className="px-10" />
+        <Button size="sm" disabled={!isComplete || confirmMutation.isPending} isLoading={confirmMutation.isPending} text="Validate Code" variant="theme" onPress={handleConfirm} />
+        {confirmMutation.error && (
+          <Text className="text-destructive text-center px-8 font-semibold">{confirmMutation.error?.message}</Text>
+        )}
+
+        <View className="flex-row items-center justify-center gap-2 mt-2">
+          <Feather name="lock" color={colors.foregroundMuted} />
+          <Text className="text-foreground-muted text-xs">End to end verification</Text>
+        </View>
       </View>
     </CustomModalWrapper>
   );

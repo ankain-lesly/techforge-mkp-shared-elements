@@ -5,15 +5,14 @@ import { ThemeText } from "@/@package/shared/components/ui/theme-text";
 import { useThemeColor } from "@/@package/shared/hooks/useThemeColor";
 import { cn } from "@/@package/shared/lib/utils";
 import { Feather } from "@expo/vector-icons";
-import * as Haptics from "expo-haptics";
 import React, { ReactNode } from "react";
-import { Platform, Pressable, ScrollView, View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
 
 export interface ActionSheetAction {
   id: string | number;
   title: ReactNode;
   featherIcon?: keyof typeof Feather.glyphMap;
-  systemIcon?: string;
+  // systemIcon?: string;
   isDestructive?: boolean;
   isMuted?: boolean;
   isSelected?: boolean;
@@ -37,9 +36,9 @@ export default function ActionSheetModal({
   const actions = _actions.filter((a) => a?._remove !== true);
 
   const handleActionPress = (action: ActionSheetAction) => {
-    if (Platform.OS !== "web") {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    }
+    // if (Platform.OS !== "web") {
+    //   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    // }
     onComplete(action);
   };
 
@@ -52,14 +51,14 @@ export default function ActionSheetModal({
       contentClassName="px-0">
       {title ? (
         <View className="pb-3 px-8">
+          <ThemeText className="text-lg font-semibold text-foreground">
+            {title}
+          </ThemeText>
           {subTitle && (
             <ThemeText className="text-sm text-foreground-muted">
               {subTitle}
             </ThemeText>
           )}
-          <ThemeText className="text-lg font-semibold text-foreground">
-            {title}
-          </ThemeText>
         </View>
       ) : null}
       <View className="rounded-xl overflow-hidden max-h-[70vh]">

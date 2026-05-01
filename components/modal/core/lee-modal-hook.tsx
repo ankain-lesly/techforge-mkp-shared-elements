@@ -8,7 +8,8 @@ import { CustomModalProps } from "@/@package/shared/types/modal";
 import React, { useCallback } from "react";
 import { CustomModal } from "../../ui/custom-modal";
 import GlobalLoadingModal from "../ui/global-loading-modal";
-import { PromptModal } from "../ui/prompt-modal";
+import { PromptModal, PromptModalInput } from "../ui/prompt-modal";
+import { ButtonVariants } from "../../ui/button";
 
 /**
  * Enhanced Modal Options with DX-friendly callback functions
@@ -64,6 +65,7 @@ interface ModalOptions extends Omit<
 }
 
 interface ConfirmModalExtraProps {
+  confirmVariant?: ButtonVariants;
   confirmText?: string;
   cancelText?: string;
 }
@@ -83,7 +85,10 @@ export interface LeeModalProps<T = any> extends Omit<
   onClose: () => void;
 }
 
-type ShowModalBase<T = any> = Omit<LeeModalProps<T>, "modalId" | "onClose" | "onComplete" | "data">;
+type ShowModalBase<T = any> = Omit<
+  LeeModalProps<T>,
+  "modalId" | "onClose" | "onComplete" | "data"
+>;
 
 interface ShowModalOptions<T = any> extends ShowModalBase<T> {
   component: React.ComponentType<any>;
@@ -128,13 +133,17 @@ export interface UseGlobalModalReturn {
   show: <T = any>(
     options: Omit<ShowModalOptions<T>, "onError" | "onConfirm" | "onSuccess">,
   ) => string;
-  prompt: <T = any>(
-    options: Omit<ShowModalOptions<T>, "onError" | "onConfirm" | "onSuccess" | "component">,
+  prompt: (
+    options: Omit<
+      PromptModalOptions<PromptModalInput>,
+      "onError" | "onConfirm" | "onSuccess" | "component"
+    >,
   ) => string;
   loading: (
     options?: Omit<ModalOptions, "onError" | "onConfirm" | "onSuccess">,
   ) => void;
   hide: (id?: string) => void;
+  // hideLoading: (id?: string) => void;
   hideAll: () => void;
 }
 
@@ -155,8 +164,8 @@ export const useLeeModal = (): UseGlobalModalReturn => {
   const createDefaultActions = useCallback(
     <
       T extends ConfirmModalExtraProps &
-      SuccessModalExtraProps &
-      ErrorModalExtraProps,
+        SuccessModalExtraProps &
+        ErrorModalExtraProps,
     >(
       type: "alert" | "confirm" | "success" | "error",
       options: ModalOptions & T,
@@ -189,7 +198,7 @@ export const useLeeModal = (): UseGlobalModalReturn => {
               options.onConfirm?.();
               hideModal(modalId);
             },
-            variant: "primary",
+            variant: options.confirmVariant || "primary",
           },
         ],
         success: options.actions || [
@@ -200,7 +209,7 @@ export const useLeeModal = (): UseGlobalModalReturn => {
               options.onSuccess?.();
               hideModal(modalId);
             },
-            variant: "success",
+            variant: "primary",
           },
         ],
         error: options.actions || [
@@ -240,7 +249,7 @@ export const useLeeModal = (): UseGlobalModalReturn => {
         {
           ...options,
           actions,
-          className: `${options.className} max-w-sm_ mx-auto`,
+          className: cn(options.className, `max-w-sm_ mx-auto`),
           type: "alert",
           visible: true,
           onClose: () => hideModal(modalId),
@@ -263,6 +272,7 @@ export const useLeeModal = (): UseGlobalModalReturn => {
         modalId,
       );
 
+      // log({})
       showModal(
         modalId,
         CustomModal,
@@ -270,7 +280,7 @@ export const useLeeModal = (): UseGlobalModalReturn => {
         {
           ...options,
           actions,
-          className: `${options.className} max-w-sm_ mx-auto`,
+          className: cn(options.className, `max-w-sm_ mx-auto`),
           type: "confirm",
           visible: true,
           // onClose: () => {
@@ -299,7 +309,7 @@ export const useLeeModal = (): UseGlobalModalReturn => {
         {
           ...options,
           actions,
-          className: `${options.className} max-w-sm_ mx-auto`,
+          className: cn(options.className, `max-w-sm_ mx-auto`),
           type: "success",
           autoClose: options.autoClose, // Default to true
           autoCloseTime: options.autoCloseTime || 3000,
@@ -330,7 +340,7 @@ export const useLeeModal = (): UseGlobalModalReturn => {
         {
           ...options,
           actions,
-          className: `${options.className} max-w-sm_ mx-auto`,
+          className: cn(options.className, `max-w-sm_ mx-auto`),
           type: "error",
           visible: true,
           onClose: () => hideModal(modalId),
@@ -346,23 +356,30 @@ export const useLeeModal = (): UseGlobalModalReturn => {
       // Production validation
       if (!options.component) return "";
 
-      const { component, priority, presentation, onComplete, onUpdate, ...rest } = options;
+      const {
+        component,
+        priority,
+        presentation,
+        onComplete,
+        onUpdate,
+        ...rest
+      } = options;
       const modalId = generateModalId("custom");
 
       const baseProps =
         presentation === "bottomFullScreen"
           ? {
-            position: "bottom" as const,
-            animationType: "slide" as const,
-            bottomInsets: false,
-            className: cn("px-0 w-full", rest.className),
-          }
+              position: "bottom" as const,
+              animationType: "slide" as const,
+              bottomInsets: false,
+              className: cn("px-0 w-full", rest.className),
+            }
           : {};
 
       showModal(
         modalId,
         CustomModal,
-        options.component,
+        component,
         {
           ...rest,
           ...baseProps,
@@ -381,17 +398,22 @@ export const useLeeModal = (): UseGlobalModalReturn => {
     (options: PromptModalOptions) => {
       // Production validation
 
-      const { onUpdate, presentation, onComplete, ...rest } = options;
+      const {
+        onUpdate,
+        presentation = "bottomFullScreen",
+        onComplete,
+        ...rest
+      } = options;
       const modalId = generateModalId("custom");
 
       const baseProps =
         presentation === "bottomFullScreen"
           ? {
-            position: "bottom" as const,
-            animationType: "slide" as const,
-            bottomInsets: false,
-            className: cn("px-0 w-full", rest.className),
-          }
+              position: "bottom" as const,
+              animationType: "slide" as const,
+              bottomInsets: false,
+              className: cn("px-0 w-full", rest.className),
+            }
           : {};
 
       showModal(
@@ -415,25 +437,24 @@ export const useLeeModal = (): UseGlobalModalReturn => {
   const loading = useCallback(
     (options?: ModalOptions) => {
       // Production validation
-      if (!options?.message) return;
+      // if (!options?.message) return;
 
       const modalId = generateModalId("loading");
-      const actions: ModalAction[] = []; // No actions for loading modal
 
       showModal(
         modalId,
         CustomModal,
         GlobalLoadingModal,
         {
-          title: options?.title,
-          message: options?.message,
+          ...options,
           icon: "hourglass",
           iconColor: "#6B7280",
           iconContainerClassName: "bg-gray-100",
-          actions,
           type: "loading",
           visible: true,
-          onClose: () => { }, // Prevent closing loading modal
+          preventDismiss: true,
+          // onClose: () => { }, // Prevent closing loading modal
+          onClose: () => hideModal(modalId),
         },
         2500, // Highest priority for loading
       );

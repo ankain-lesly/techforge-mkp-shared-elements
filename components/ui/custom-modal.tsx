@@ -2,11 +2,7 @@ import { cn } from "@/@package/shared/lib/utils";
 import { CustomModalProps } from "@/@package/shared/types/modal";
 import * as Haptics from "expo-haptics";
 import { useCallback, useEffect } from "react";
-import {
-  BackHandler,
-  Platform,
-  View
-} from "react-native";
+import { BackHandler, Platform, View } from "react-native";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -17,7 +13,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { DefaultBackdrop } from "./custom-modal-ui";
 
 export {
-  CustomModalFooter, CustomModalWrapper, DefaultBackdrop
+  CustomModalFooter,
+  CustomModalWrapper,
+  DefaultBackdrop,
 } from "./custom-modal-ui";
 
 export function CustomModal({
@@ -36,11 +34,11 @@ export function CustomModal({
   customBackdrop: CustomBackdrop,
   autoClose,
   autoCloseTime = 3000,
-  avoidKeyboard = false,
   topInsets = true,
   bottomInsets = true,
 }: CustomModalProps) {
-  const resolvedBlurTint = blurTint ?? (Platform.OS === "ios" ? "systemMaterial" : undefined);
+  const resolvedBlurTint =
+    blurTint ?? (Platform.OS === "ios" ? "systemMaterial" : undefined);
   const insets = useSafeAreaInsets();
 
   const opacity = useSharedValue(0);
@@ -77,7 +75,7 @@ export function CustomModal({
           return true; // Prevent default behavior
         }
         return false;
-      }
+      },
     );
 
     return () => backHandler.remove();
@@ -177,7 +175,7 @@ export function CustomModal({
           { zIndex: 100000 },
           Platform.OS === "ios" && { borderCurve: "continuous" as const },
         ]}
-        className={cn(`pointer-events-auto px-6`, className)}>
+        className={cn(`pointer-events-auto px-6 w-full`, className)}>
         {children}
       </Animated.View>
       {/* </View> */}

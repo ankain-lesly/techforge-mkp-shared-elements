@@ -81,11 +81,7 @@ function BaseInput({
     icon: React.ReactElement | FeatherIconType,
   ): React.ReactElement => {
     if (typeof icon === "string") {
-      return <Feather
-        name={icon}
-        size={18}
-        color={colors.foregroundMuted}
-      />;
+      return <Feather name={icon} size={18} color={colors.foregroundMuted} />;
     }
     return icon;
   };
@@ -108,7 +104,7 @@ function BaseInput({
 
           <TextInput
             ref={inputRef}
-            value={value ?? ""}
+            value={String(value ?? "")}
             editable={!disabled}
             placeholderTextColor={colors.foregroundMuted}
             secureTextEntry={secure}
@@ -122,9 +118,11 @@ function BaseInput({
               "border-[1.5px] rounded-xl text-foreground text-base bg-background-primary__ py-3 focus:border-primary",
               leftIcon ? "pl-12" : "pl-4",
               rightIcon || isPassword ? "pr-12" : "pr-4",
-              errorText ? "border-destructive focus:border-destructive/50" : "border-foreground/40",
+              errorText
+                ? "border-destructive focus:border-destructive/50"
+                : "border-foreground/40",
               disabled && "opacity-50",
-              props.multiline && "min-h-[100px]",
+              props.multiline && "min-h-25",
               inputClassName,
             )}
             textAlignVertical={textAlignVertical}
@@ -152,20 +150,25 @@ function BaseInput({
               className="absolute right-4 top-1/2 -translate-y-1/2"
               hitSlop={10}>
               {renderIcon(rightIcon)}
-
             </Pressable>
           )}
         </View>
 
         {/* Notes */}
         {notes && (
-          <Text className={cn("text-sm mt-1 px-1 font-semibold",
-            errorText ? "text-foreground-muted" : "text-foreground-muted"
-          )}>{notes}</Text>
+          <Text
+            className={cn(
+              "text-sm mt-1 px-1 font-semibold",
+              errorText ? "text-foreground-muted" : "text-foreground-muted",
+            )}>
+            {notes}
+          </Text>
         )}
         {/* Error */}
         {errorText && (
-          <Text className="text-sm text-destructive mt-1 px-1 font-semibold">{errorText}</Text>
+          <Text className="text-sm text-destructive mt-1 px-1 font-semibold">
+            {errorText}
+          </Text>
         )}
 
         {/* Character Counter */}
@@ -189,8 +192,8 @@ export interface FormInputProps<
   TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>,
 >
   extends
-  Omit<ControllerProps<TFieldValues, TName>, "render" | "defaultValue">,
-  Omit<BaseInputProps, "value" | "onChangeText" | "onBlur"> {
+    Omit<ControllerProps<TFieldValues, TName>, "render" | "defaultValue">,
+    Omit<BaseInputProps, "value" | "onChangeText" | "onBlur"> {
   value?: string;
   onChangeText?: (text: string) => void;
   onBlur?: () => void;
@@ -229,7 +232,7 @@ export function FormInput<
         }) => (
           <BaseInput
             {...rest}
-            value={value ?? ""}
+            value={value}
             onChangeText={onChange}
             onBlur={rhfBlur}
             errorText={error?.message}

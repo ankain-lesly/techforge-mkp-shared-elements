@@ -243,18 +243,18 @@ const Indicator: React.FC<IndicatorProps> = ({
     inputRange: tabs.map((_, i) => i * containerWidth),
     outputRange: !fillTab
       ? tabWidths.map((_, i) =>
-          tabWidths.slice(0, i).reduce((acc, w) => acc + w, 0),
-        )
+        tabWidths.slice(0, i).reduce((acc, w) => acc + w, 0),
+      )
       : tabs.map((_, i) => i * tabWidth),
     extrapolate: "clamp",
   });
 
   const width = !fillTab
     ? scrollX.interpolate({
-        inputRange: tabs.map((_, i) => i * containerWidth),
-        outputRange: tabWidths,
-        extrapolate: "clamp",
-      })
+      inputRange: tabs.map((_, i) => i * containerWidth),
+      outputRange: tabWidths,
+      extrapolate: "clamp",
+    })
     : tabWidth;
 
   return (
@@ -264,8 +264,9 @@ const Indicator: React.FC<IndicatorProps> = ({
           position: "absolute",
           bottom: 0,
           left: 0,
-          height: 2.5,
-          borderRadius: 99,
+          height: 3,
+          borderTopEndRadius: 99,
+          borderTopStartRadius: 99,
           backgroundColor: activeColor,
         },
         fillTab ? { width: tabWidth } : { width },
@@ -377,7 +378,7 @@ const TabItem = ({
             ) : (
               <View
                 className={cn(
-                  "min-w-4.5 h-4.5 not-first-of-type:rounded-full items-center justify-center px-1",
+                  "min-w-4.5 h-4.5 rounded-full items-center justify-center px-1",
                   isActive ? "bg-primary" : "bg-foreground-muted/20",
                 )}>
                 <ThemeText

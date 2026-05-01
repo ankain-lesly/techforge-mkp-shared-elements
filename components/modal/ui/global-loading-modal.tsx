@@ -1,4 +1,4 @@
-import { ActivityIndicator } from "react-native";
+import { ActivityIndicator, View } from "react-native";
 
 import { CustomModalProps } from "@/@package/shared/types/modal";
 
@@ -23,7 +23,9 @@ export default function GlobalLoadingModal({ children }: Props) {
     //   backdropClassName={backdropClassName}
     //   className={className}
     //   onClose={() => {}}>
-    children ? children : <ActivityIndicator color={"white"} size="large" />
+    <View className="">
+      {children ? children : <ActivityIndicator color={"white"} size="large" />}
+    </View>
     // </CustomModal>
   );
 }

@@ -150,7 +150,7 @@ export function getTimeAgo(dateString: string): string {
   //   day: "numeric",
   // });
 
-  return formatDate(date);
+  return formatDate(date, { time: false });
 }
 
 /** Format delivery date for UI
@@ -225,6 +225,14 @@ export function log(...data: unknown[]) {
     console.log(prettyData); // Single call, no extra newlines
   }
 }
+
+/**
+ * 
+ * Only do this in development!
+ */
+global.log = (...data: unknown[]) => {
+  log(data)
+};
 
 // Calculate the center and span to include all points
 export function calculateGeoCenter(points: any[]): any {
@@ -729,10 +737,10 @@ export function calculateOrderTotal(
 }
 
 export function calculateDeliverySummary(
-  delivery: Pick<Delivery, "deliveryFee" | "discount" | "pctcut">,
+  delivery: Pick<Delivery, "deliveryFee" | "discount" | "pctcut" | "driverId" | "vendorId">,
   couponUsage?: CouponUsage[],
 ) {
-  const fundedBy = couponUsage?.[0]?.coupon.fundedBy;
+  const coupon = couponUsage?.[0]?.coupon;
 
   const deliveryFee = Number(delivery.deliveryFee);
   const discount = Number(delivery.discount);
@@ -744,7 +752,9 @@ export function calculateDeliverySummary(
 
   let driverEarnings = deliveryFee - commission;
 
-  if (fundedBy === "driver") {
+  if (coupon?.fundedBy === "driver" && coupon.creatorId === delivery.driverId) {
+    driverEarnings -= discount;
+  } else if (coupon?.fundedBy === "vendor" && coupon.creatorId === delivery.vendorId) {
     driverEarnings -= discount;
   }
 
@@ -806,5 +816,5 @@ export const getOrderSummary = (order: Order) => {
 export const openPhoneNumber = (number?: string) => {
   if (!number) return;
   const url = `tel:${number}`;
-  Linking.openURL(url).catch(() => {});
+  Linking.openURL(url).catch(() => { });
 };

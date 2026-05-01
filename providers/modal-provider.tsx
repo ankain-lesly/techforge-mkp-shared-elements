@@ -51,8 +51,26 @@ export const LeeModalProvider: React.FC<ModalProviderProps> = ({ children }) => 
     priority: number = 1000
   ) => {
     setModals((prev) => {
+      // console.log({
+      //   prev: prev?.map(p => ({
+      //     ...p,
+      //     props: {
+      //       ...props,
+      //       data: undefined,
+      //     }
+
+      //   }))
+      // })
       // Remove existing modal with same id
       const filtered = prev.filter((modal) => modal.id !== id);
+
+      // // TODO: Ensure no duplicates for the same modal component
+      // const previous = prev[prev.length - 1]
+      // log({
+      //   display: previous?.component,
+      //   current: modalComponent,
+      // })
+      // if (previous && previous.component === component) return prev;
 
       // Add new modal with priority sorting
       const newModals = [...filtered, { id, modalComponent, component, props, priority }];
@@ -104,7 +122,9 @@ export const LeeModalProvider: React.FC<ModalProviderProps> = ({ children }) => 
 
         const handleOnComplete = (...args: any[]) => {
           props.onComplete?.(...args);
-          hideModal(id);
+          setTimeout(() => {
+            hideModal(id);
+          }, 200);
         };
 
         return (

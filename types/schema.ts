@@ -382,6 +382,7 @@ export interface Vendor {
     menus: number;
     addons: number;
     orders: number;
+    deliveries: number;
     orderItems: number;
   };
 }
@@ -555,6 +556,10 @@ export interface Driver {
   createdAt: string; // Date;
   updatedAt: string; // Date;
 
+  // Counts
+  _count: {
+    deliveries: number;
+  };
   // Relations
   user?: User;
   request?: DriverRequest;
@@ -773,7 +778,7 @@ export interface Coupon {
   metadata: any | null;
   createdAt: string;
   updatedAt: string;
-  
+
   // Relations
   targets: CouponTarget[];
   campaign?: Campaign | null;
@@ -923,25 +928,33 @@ export interface OrderItem {
   id: string;
   orderId: string;
   productId: string;
-  productVariantId: string; // | null;
+  productVariantId: string;
   vendorId: string;
   productName: string;
-  productImage: string; // | null;
+  productImage: string;
   quantity: number;
   price: string;
-  variantId: string; // | null;
-  attributes: any; // | null;
-  menuItemId: string; // | null;
-  addons: any; // | null;
+  variantId: string;
+  attributes: any;
+  menuItemId: string;
+  addons: CartAddon[];
   addonPrice: string;
-  createdAt: string; // Date;
-  updatedAt: string; // Date;
+  createdAt: string;
+  updatedAt: string;
 
   // Relations
   order?: Order;
   product?: Product;
-  productVariant?: ProductVariant; // | null;
+  productVariant?: ProductVariant;
   vendor?: Vendor;
+}
+
+export interface CartAddon {
+  id: string;
+  name: string;
+  price: number;
+  quantity: number;
+  total: number;
 }
 
 export interface OrderStatusHistory {

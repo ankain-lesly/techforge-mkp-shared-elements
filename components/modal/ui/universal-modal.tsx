@@ -1,17 +1,25 @@
-import Button from "@/@package/shared/components/ui/button";
+import Button, { ButtonProps } from "@/@package/shared/components/ui/button";
 import { CustomModalWrapper } from "@/@package/shared/components/ui/custom-modal";
 import { cn } from "@/@package/shared/lib/utils";
 import { CustomModalProps } from "@/@package/shared/types/modal";
-import { Ionicons } from "@expo/vector-icons";
+import { Feather, Ionicons } from "@expo/vector-icons";
 import { ReactNode, useEffect } from "react";
 import { Text, View } from "react-native";
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withRepeat,
+  withSequence,
+  withSpring,
+  withTiming
+} from "react-native-reanimated";
 
 export interface ModalAction {
   label: string;
   onPress: () => void;
   className?: string;
   textClassName?: string;
-  variant?: "primary" | "secondary" | "destructive" | "success";
+  variant?: ButtonProps["variant"];
 }
 
 export interface UniversalModalProps extends Omit<
@@ -43,12 +51,8 @@ export default function UniversalModal({
   type = "confirm",
   visible,
   onClose,
-  animationType,
-  position,
   autoClose,
-  enableBackdropDismiss,
   autoCloseTime = 3000,
-  ...props
 }: UniversalModalProps) {
   // Handle auto-close for success modals
   useEffect(() => {
@@ -68,26 +72,27 @@ export default function UniversalModal({
       case "destructive":
         return {
           className:
-            "flex-1_ rounded-full bg-transparent_ bg-destructive active:bg-destructive/20",
-          textClassName: "text-white",
+            "rounded-full active:bg-destructive/20",
+          textClassName: "text-destructive",
         };
-      case "success":
-        return {
-          className:
-            "flex-1_ rounded-full bg-transparent_ bg-success active:bg-success/20",
-          textClassName: "text-white",
-        };
+
       case "secondary":
         return {
           className:
-            "flex-1_ rounded-full bg-transparent_bg-foreground-primary/20 active:bg-foreground-primary/20",
+            "rounded-full active:bg-foreground-primary/5",
           textClassName: "text-foreground-primary",
         };
+      case "theme":
+      // return {
+      //   className:
+      //     "rounded-full active:bg-success/20",
+      //   textClassName: "text-success",
+      // };
       case "primary":
       default:
         return {
           className:
-            "flex-1_ rounded-full bg-transparent_bg-primary active:bg-primary/20",
+            "rounded-full active:bg-primary/20",
           textClassName: "text-primary",
         };
     }
@@ -104,13 +109,18 @@ export default function UniversalModal({
     //   {...props}>
     <CustomModalWrapper className={`p-2 rounded-3xl w-full ${className}`} contentClassName={contentClassName}>
 
+      {type === "success" && (
+        <SuccessHeader />
+      )}
+
       {header}
 
       {icon && (
         <View
           className={cn(
             `w-16 h-16 rounded-full items-center justify-center mb-4`,
-            iconContainerClassName
+            iconContainerClassName,
+            type === "success" && "text-center self-center mx-auto"
           )}>
           <Ionicons name={icon} size={28} className={iconClassName} />
         </View>
@@ -118,13 +128,13 @@ export default function UniversalModal({
 
       {title != null &&
         (typeof title === "string" || typeof title === "number" ? (
-          <Text className="text-xl font-semibold text-foreground mb-2">{title}</Text>
+          <Text className={cn("text-lg font-semibold text-foreground mb-2", type === "success" && "text-center")}>{title}</Text>
         ) : (
           <View className="w-full mb-2">{title}</View>
         ))}
       {message != null &&
         (typeof message === "string" || typeof message === "number" ? (
-          <Text className="text-foreground-primary text-base leading-5">{message}</Text>
+          <Text className={cn("text-foreground-primary text-base leading-5", type === "success" && "text-center px-4")}>{message}</Text>
         ) : (
           <View className="w-full mb-2">{message}</View>
         ))}
@@ -142,7 +152,7 @@ export default function UniversalModal({
                   "bg-card"
                 )}
                 textClassName={cn(
-                  "text-base text-bold",
+                  "text-base text-bold text-primary",
                   action.textClassName || variantStyles.textClassName,
 
                 )}
@@ -158,4 +168,62 @@ export default function UniversalModal({
     </CustomModalWrapper>
     // </CustomModal>
   );
+}
+
+
+
+const SuccessHeader = () => {
+
+  // Animations
+  const checkScale = useSharedValue(0);
+  const ringScale = useSharedValue(0.8);
+  const ringOpacity = useSharedValue(0);
+
+  useEffect(() => {
+
+    // Animate checkmark
+    checkScale.value = withSpring(1, { damping: 12, stiffness: 100 });
+
+    // Animate ring pulse
+    ringOpacity.value = withTiming(0.3, { duration: 300 });
+    ringScale.value = withRepeat(
+      withSequence(
+        withTiming(1.2, { duration: 1000 }),
+        withTiming(0.8, { duration: 1000 })
+      ),
+      -1,
+      true
+    );
+  }, [checkScale, ringScale, ringOpacity]);
+
+  const checkAnimatedStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: checkScale.value }],
+  }));
+
+  const ringAnimatedStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: ringScale.value }],
+    opacity: ringOpacity.value,
+  }));
+
+
+  return (
+    <View className="relative items-center justify-center mb-8">
+      {/* Pulsing Ring */}
+      <Animated.View
+        style={[ringAnimatedStyle]}
+        className="absolute w-32 h-32 rounded-full bg-success/20"
+      />
+      <Animated.View
+        style={[ringAnimatedStyle, { opacity: 0.15 }]}
+        className="absolute w-40 h-40 rounded-full bg-success/10"
+      />
+
+      {/* Check Circle */}
+      <Animated.View
+        style={checkAnimatedStyle}
+        className="w-24 h-24 rounded-full bg-success items-center justify-center">
+        <Feather name="check" size={48} color="#fff" />
+      </Animated.View>
+    </View>
+  )
 }

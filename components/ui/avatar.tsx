@@ -6,16 +6,21 @@ import { Image, Pressable, View, ViewProps } from "react-native";
 interface Props extends ViewProps {
   uri?: string | null;
   href?: Href;
+  size?: number;
 }
 
-export default function Avatar({ uri, href, ...props }: Props) {
+export default function Avatar({ uri, href, size, className, ...props }: Props) {
   return (
     <Pressable onPress={href ? () => router.push(href) : undefined}>
       <View
+        style={size ? {
+          width: size,
+          height: size,
+        } : undefined}
         {...props}
         className={cn(
           "bg-background-secondary border border-foreground-muted h-12 w-12 rounded-full overflow-hidden",
-          props.className,
+          className,
         )}>
         {uri ? (
           <Image

@@ -1,5 +1,5 @@
 import type { LeeModalProps } from "@/@package/shared/components/modal/core/lee-modal-hook";
-import Button from "@/@package/shared/components/ui/button";
+import Button, { ButtonProps } from "@/@package/shared/components/ui/button";
 import { ThemeText } from "@/@package/shared/components/ui/theme-text";
 import { useThemeColor } from "@/@package/shared/hooks/useThemeColor";
 import * as Haptics from "expo-haptics";
@@ -13,28 +13,44 @@ export interface PromptModalInput {
   subTitle: string;
   reasons?: string[];
   confirmText?: string;
-  // message?: string;
   placeholder?: string;
-  // multiline?: boolean;
-  // allowCustomInput?: boolean;
+  inputLabel?: string;
+  confirmVariant?: ButtonProps["variant"];
+  showNotes?: boolean;
 }
 
-const OTHERS_TEXT = "Other"
+const OTHERS_TEXT = "Other";
 
 export function PromptModal({
-  data, onComplete,
+  data,
+  onComplete,
 }: LeeModalProps<PromptModalInput>) {
   const { colors } = useThemeColor();
   const [selectedReason, setSelectedReason] = useState("");
-  const [customReason, setCustomReason] = useState("");
+  const [customInput, setCustomInput] = useState("");
 
-  const { reasons = [], title, subTitle, confirmText, placeholder } = data
-  const resolvedResons = [...reasons, OTHERS_TEXT]
+  const {
+    reasons = [],
+    title,
+    subTitle,
+    confirmText,
+    inputLabel,
+    placeholder,
+    confirmVariant = "primary",
+    showNotes,
+  } = data;
+  const resolvedReasons = [...reasons, OTHERS_TEXT];
 
   const handleConfirm = () => {
-    const finalReason = selectedReason === OTHERS_TEXT ? customReason : selectedReason;
+    let finalReason = selectedReason;
+    if (selectedReason === OTHERS_TEXT && !showNotes) {
+      finalReason = customInput;
+    }
     if (finalReason) {
-      onComplete({ reason: finalReason });
+      onComplete({
+        reason: finalReason,
+        ...(showNotes ? { notes: customInput } : {}),
+      });
     }
   };
 
@@ -47,42 +63,50 @@ export function PromptModal({
 
   return (
     <CustomModalWrapper title={title} subTitle={subTitle} nudge closeBtn>
-      <View className="mt-4 gap-2">
-        <View className="pb-6">
-          <FilterChipsGroup
-            values={selectedReason}
-            label="Select a Reason"
-            onOptionChange={(o) => handleSelectReason(o.value)}
-            options={resolvedResons.map(o => ({ value: o, label: o }))}
+      <View className="mt-4 gap-2 mb-8">
+        {reasons?.length > 1 && (
+          <View className="pb-6">
+            <FilterChipsGroup
+              values={selectedReason}
+              label="Select a Reason"
+              onOptionChange={(o) => handleSelectReason(o.value)}
+              options={resolvedReasons.map((o) => ({ value: o, label: o }))}
+            />
+          </View>
+        )}
 
-          />
-        </View>
-
-        {selectedReason === OTHERS_TEXT && (
-          <View className="bg-card border border-border rounded-2xl p-4 mb-4 shadow-sm">
-            <ThemeText className="text-[10px] text-foreground-muted font-bold uppercase tracking-widest mb-2">Detailed Reason</ThemeText>
+        {(showNotes || selectedReason === OTHERS_TEXT || !reasons?.length) && (
+          <View className="bg-card border border-border rounded-2xl p-4 mb-4 shadow-sm mt-2">
+            <ThemeText className="text-[10px] text-foreground-muted font-bold uppercase tracking-widest mb-2">
+              {selectedReason === OTHERS_TEXT || !reasons?.length
+                ? inputLabel?.replace("(Optional)", "")?.trim() ||
+                  "Detailed Reason"
+                : inputLabel || "Additional Notes (Optional)"}
+            </ThemeText>
             <TextInput
-              value={customReason}
-              onChangeText={setCustomReason}
-              // placeholder="Ex: Refined the creative assets and ready to relaunch..."
-              placeholder={placeholder || "Enter details..."}
+              value={customInput}
+              onChangeText={setCustomInput}
+              placeholder={placeholder || "Provide more details..."}
               placeholderTextColor={colors.foregroundMuted}
               multiline
               numberOfLines={3}
-              className="text-foreground text-sm min-h-[80px]"
+              className="text-foreground text-sm min-h-20"
               textAlignVertical="top"
-              autoFocus
+              autoFocus={selectedReason === OTHERS_TEXT || !reasons?.length}
             />
           </View>
         )}
       </View>
-      <CustomModalWrapper.Footer>
+      <View>
         <Button
           text={confirmText || "Confirm"}
-          disabled={!selectedReason || (selectedReason === OTHERS_TEXT && !customReason)}
+          variant={confirmVariant}
+          disabled={
+            !selectedReason || (selectedReason === OTHERS_TEXT && !customInput)
+          }
           onPress={handleConfirm}
         />
-      </CustomModalWrapper.Footer>
+      </View>
     </CustomModalWrapper>
   );
 }
