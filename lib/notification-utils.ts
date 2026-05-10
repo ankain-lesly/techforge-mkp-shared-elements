@@ -24,7 +24,7 @@ export function getNotificationSubtitle(n: ANotification): string {
   if (n.channel === "push") return `Delivo • ${base[n.type]}`;
 
   // Priority hint (Gmail shows importance cues)
-  if (n.priority === "urgent") return `${base[n.type]} • Urgent`;
+  // if (n.priority === "urgent") return `${base[n.type]} • Urgent`;
   if (n.priority === "high") return `${base[n.type]} • Important`;
 
   return `Delivo • ${base[n.type]}`;

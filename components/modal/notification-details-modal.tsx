@@ -1,7 +1,6 @@
 import type { LeeModalProps } from "@/@package/shared/components/modal/core/lee-modal-hook";
 import { CustomModalWrapper } from "@/@package/shared/components/ui/custom-modal";
 import { ThemeText } from "@/@package/shared/components/ui/theme-text";
-import { useThemeColor } from "@/@package/shared/hooks/useThemeColor";
 import {
   getNotificationSubtitle,
   NOTIFICATION_TYPE_CONFIG,
@@ -22,14 +21,12 @@ interface NotificationDetailsData {
  */
 export function NotificationDetailsModal({
   data,
-  onClose,
 }: LeeModalProps<NotificationDetailsData>) {
-  const { colors } = useThemeColor();
   const { notification } = data;
   const typeConfig =
     NOTIFICATION_TYPE_CONFIG[notification.type] ?? NOTIFICATION_TYPE_CONFIG.other;
   const priorityConfig =
-    notification.priority === "high" || notification.priority === "urgent"
+    notification.priority === "high"
       ? PRIORITY_CONFIG[notification.priority]
       : null;
   const subtitle = getNotificationSubtitle(notification);

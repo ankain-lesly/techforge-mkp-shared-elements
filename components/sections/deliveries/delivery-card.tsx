@@ -25,10 +25,9 @@ import {
   getUsername,
   isStatusAfter,
 } from "@/@package/shared/lib/delivery-utils";
-import { DELIVERY_ACTIONS_CONFIG } from "@/constants";
+// import { DELIVERY_ACTIONS_CONFIG } from "@/constants";
 import Button from "../../ui/button";
 import { SkeletonUI } from "../../ui/skeleton-ui";
-import { useDeliveryActions } from "./useDeliveryActions";
 
 /**
  * Premium delivery list card — status stripe, route hint, time, type badge, navigate.
@@ -40,6 +39,7 @@ interface DeliveryCardProps {
   showActions?: boolean;
   nameType?: "vendor" | "customer";
   onPress?: () => void;
+  handleMenuAction: (id: DeliveryContextActionsKeys) => void
   // onLongPress?: () => void;
 }
 
@@ -49,12 +49,13 @@ export function DeliveryCard({
   nameType = "customer",
   showActions = false,
   showPickup,
+  handleMenuAction
 }: DeliveryCardProps) {
   const { colors } = useThemeColor();
   const buttonRef = useRef<{ handleOpenMenu: () => void } | null>(null);
-  const { handleMenuAction } = useDeliveryActions(delivery, {
-    ...DELIVERY_ACTIONS_CONFIG,
-  });
+  // const { handleMenuAction } = useDeliveryActions(delivery, {
+  //   ...DELIVERY_ACTIONS_CONFIG,
+  // });
 
   const config = getDeliveryStatusConfig(delivery.status);
   const dropoff = getDropoffAddress(delivery);
@@ -159,6 +160,7 @@ export function DeliveryCard({
                   ref={buttonRef}
                   delivery={delivery}
                   filter={["cancel", "reject"]}
+                  handleMenuAction={handleMenuAction}
                 />
               )}
             </View>
@@ -307,15 +309,16 @@ interface ButtonProps {
   ref?: React.RefObject<{ handleOpenMenu: () => void } | null>;
   filter?: DeliveryContextActionsKeys[];
   className?: string;
+  handleMenuAction: (id: DeliveryContextActionsKeys) => void
 }
 
-export function DeliveryActionsButton({ delivery, ref, filter, className }: ButtonProps) {
+export function DeliveryActionsButton({ delivery, ref, filter, className, handleMenuAction }: ButtonProps) {
   const { colors } = useThemeColor();
   const modal = useLeeModal();
-  const { handleMenuAction } = useDeliveryActions(delivery, {
-    ...DELIVERY_ACTIONS_CONFIG,
-    filter,
-  });
+  // const { handleMenuAction } = useDeliveryActions(delivery, {
+  //   ...DELIVERY_ACTIONS_CONFIG,
+  //   filter,
+  // });
 
   // Handle Menu
   const handleOpenMenu = useCallback(() => {

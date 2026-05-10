@@ -1,7 +1,6 @@
 import { a_thousandth, getTimeAgo } from "@/@package/shared/lib/utils";
 import { PaymentProvider, Transaction } from "@/@package/shared/types/schema";
 import { Feather } from "@expo/vector-icons";
-import { router } from "expo-router";
 import { Text, TouchableOpacity, View } from "react-native";
 
 export const TransactionCard = ({ payout }: { payout: Transaction }) => {
@@ -97,12 +96,14 @@ export const TransactionCard = ({ payout }: { payout: Transaction }) => {
 
   return (
     <TouchableOpacity
-      onLongPress={() =>
-        router.push({
-          pathname: "/transactions/transactions-modal",
-          params: payout as any,
-        })
-      }>
+    // onLongPress={() =>
+    //   router.push({
+    //     pathname: "/transactions/transactions-modal",
+    //     params: payout as any,
+    //   })
+    // }
+
+    >
       <View className="rounded-2xl p-5 issue__shadow-sm mb-4 border border-background-secondary">
         {/* Header Row */}
         <View className="flex-row items-start justify-between mb-4">

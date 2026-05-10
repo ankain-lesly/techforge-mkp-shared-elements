@@ -6,6 +6,7 @@ import AnimatedTimer from "@/@package/shared/components/ui/animated-timer";
 import { DeliveryStatusBadge } from "@/@package/shared/components/ui/delivery-status-badge";
 import { useThemeColor } from "@/@package/shared/hooks/useThemeColor";
 import {
+  DeliveryContextActionsKeys,
   getDeliveryPrimaryAction,
   isStatusAfter,
 } from "@/@package/shared/lib/delivery-utils";
@@ -16,8 +17,6 @@ import {
   getTimeAgo,
 } from "@/@package/shared/lib/utils";
 import { Delivery } from "@/@package/shared/types/schema";
-import { RenderXAFCard } from "@/components/common";
-import { DELIVERY_ACTIONS_CONFIG } from "@/constants";
 import { Feather, Ionicons, MaterialIcons } from "@expo/vector-icons";
 import {
   RefreshControl,
@@ -33,23 +32,26 @@ import { useRouter } from "expo-router";
 import { CustomerCard, VendorCard } from "../orders/logistics-card";
 import { OrderItemsList } from "../orders/order-items-list";
 import DeliveryTimeline from "./delivery-timeline";
-import { useDeliveryActions } from "./useDeliveryActions";
+// import { useDeliveryActions } from "./useDeliveryActions";
+import { RenderXAFCard } from "../../common";
 
 export function DeliveryDetailContentV2({
   delivery,
   isRefreshing,
   handleRefresh,
+  handleMenuAction,
 }: {
   delivery: Delivery;
   isRefreshing: boolean;
   handleRefresh: () => void;
+  handleMenuAction: (id: DeliveryContextActionsKeys) => void;
 }) {
   const { colors } = useThemeColor();
   const router = useRouter();
 
-  const { handleMenuAction } = useDeliveryActions(delivery, {
-    ...DELIVERY_ACTIONS_CONFIG,
-  });
+  // const { handleMenuAction } = useDeliveryActions(delivery, {
+  //   ...DELIVERY_ACTIONS_CONFIG,
+  // });
 
   // Get pickup and dropoff locations
   const pickupLocation = delivery?.locations?.find(
@@ -68,9 +70,9 @@ export function DeliveryDetailContentV2({
   const targetLocation = needsPickup ? pickupLocation : dropoffLocation;
   const destination = targetLocation
     ? {
-        latitude: Number(targetLocation.latitude),
-        longitude: Number(targetLocation.longitude),
-      }
+      latitude: Number(targetLocation.latitude),
+      longitude: Number(targetLocation.longitude),
+    }
     : null;
 
   // Real-time Location Tracking

@@ -424,9 +424,9 @@ export abstract class NotificationServiceCore {
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
         seconds: 1,
-        // channelId: config?.channelId,
+        repeats: false,
         ...config,
-      },
+      } as any,
     });
   }
 

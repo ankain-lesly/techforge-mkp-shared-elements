@@ -165,7 +165,7 @@ export type NotificationType =
   | "feedback"
   | "reminders"
   | "other";
-export type NotificationPriority = "default" | "normal" | "hight";
+export type NotificationPriority = "default" | "normal" | "high";
 export type TicketPriority = "low" | "medium" | "high" | "urgent";
 export type TicketStatus =
   | "open"

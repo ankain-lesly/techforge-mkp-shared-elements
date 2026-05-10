@@ -153,7 +153,7 @@ export const NotificationCard = React.memo(
 
     // Priority config (only show if high or urgent)
     const priorityConfig =
-      notification.priority === "high" || notification.priority === "urgent"
+      notification.priority === "high" // || notification.priority === "urgent"
         ? PRIORITY_CONFIG[notification.priority]
         : null;
 
