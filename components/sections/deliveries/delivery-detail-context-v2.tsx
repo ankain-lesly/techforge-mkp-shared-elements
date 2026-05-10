@@ -1,6 +1,6 @@
 import Button from "@/@package/shared/components/ui/button";
 import { ThemeText } from "@/@package/shared/components/ui/theme-text";
-import React from "react";
+import React, { ReactNode } from "react";
 
 import AnimatedTimer from "@/@package/shared/components/ui/animated-timer";
 import { DeliveryStatusBadge } from "@/@package/shared/components/ui/delivery-status-badge";
@@ -40,10 +40,12 @@ export function DeliveryDetailContentV2({
   isRefreshing,
   handleRefresh,
   handleMenuAction,
+  children,
 }: {
   delivery: Delivery;
   isRefreshing: boolean;
   handleRefresh: () => void;
+  children?: ReactNode,
   handleMenuAction: (id: DeliveryContextActionsKeys) => void;
 }) {
   const { colors } = useThemeColor();
@@ -232,6 +234,7 @@ export function DeliveryDetailContentV2({
         <OrderItemsList order={delivery.order!} />
 
         <DeliveryTimeline order={delivery?.order} delivery={delivery} />
+        {children}
       </ScrollView>
       {/* HEADER INFO */}
       <View className="absolute top-safe-offset-2 left-0 right-0">
