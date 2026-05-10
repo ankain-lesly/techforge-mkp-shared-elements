@@ -7,6 +7,7 @@ import Button from "@/@package/shared/components/ui/button";
 import {
   StatusTracker
 } from "@/@package/shared/components/ui/status-timeline";
+import { MediaPreviewCard } from "@/@package/shared/components/ui/media-preview-card";
 import { ThemeText } from "@/@package/shared/components/ui/theme-text";
 import { useThemeColor } from "@/@package/shared/hooks/useThemeColor";
 import {
@@ -89,18 +90,19 @@ export default function OrderTimeline({ order, previousStepsCount }: OrderStatus
 
     if (relevantMedia && relevantMedia.length > 0) {
       return (
-        <View className="flex-row flex-wrap gap-2 mt-3">
+        <View className="gap-2 mt-2">
           {relevantMedia.map((m, i) => (
-            <TouchableOpacity
+            <MediaPreviewCard
               key={i}
-              onPress={() => handlePreviewAsset(m.path!, `Proof of ${status.replace("_", " ")}`)}
-              className="size-16 rounded-xl overflow-hidden border border-foreground/10 bg-foreground/5"
-            >
-              <Image source={{ uri: m.path }} style={{ width: '100%', height: '100%' }} contentFit="cover" />
-              <View className="absolute inset-0 bg-black/10 items-center justify-center">
-                <Feather name="maximize-2" size={12} color="white" />
-              </View>
-            </TouchableOpacity>
+              path={m.path!}
+              label={`Proof of ${status.replace("_", " ")}`}
+              onPress={() =>
+                handlePreviewAsset(
+                  m.path!,
+                  `Proof of ${status.replace("_", " ")}`,
+                )
+              }
+            />
           ))}
         </View>
       );

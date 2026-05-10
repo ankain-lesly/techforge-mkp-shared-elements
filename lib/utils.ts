@@ -5,6 +5,7 @@ import {
   format,
   isThisWeek,
   isToday,
+  isTomorrow,
   isYesterday,
 } from "date-fns";
 import { Linking } from "react-native";
@@ -47,6 +48,7 @@ export const a_thousandth = (value: number | string, toFixed?: boolean) => {
 
 export interface FormatDateOptions {
   time?: boolean;
+  year?: boolean;
 }
 
 /**
@@ -59,6 +61,7 @@ export const formatDate = (
   date: string | Date,
   options: FormatDateOptions = {
     time: true,
+    year: true,
   },
 ) => {
   try {
@@ -67,16 +70,35 @@ export const formatDate = (
 
     if (isNaN(parsedDate.getTime())) throw new Error("Invalid date");
 
-    const now = new Date();
-    const minsAgo = differenceInMinutes(now, parsedDate);
-    const hrsAgo = differenceInHours(now, parsedDate);
+    // const now = new Date();
+    // const diffInMs = parsedDate.getTime() - now.getTime();
 
-    // 1️⃣ TIME AGO (Under 5 hours)
-    if (hrsAgo < 5) {
-      if (minsAgo < 1) return "Just now";
-      if (minsAgo < 60) return `${minsAgo} mins ago`;
-      if (hrsAgo === 1) return `1 hr ago`;
-      return `${hrsAgo} hrs ago`;
+    // // Future date handling
+    // if (diffInMs > 0) {
+    //   const minsUntil = differenceInMinutes(parsedDate, now);
+    //   const hrsUntil = differenceInHours(parsedDate, now);
+    //   if (minsUntil < 1) return "In a moment";
+    //   if (minsUntil < 60) return `In ${minsUntil} mins`;
+    //   if (hrsUntil === 1) return "In 1 hr";
+    //   if (hrsUntil < 24) return `In ${hrsUntil} hrs`;
+    //   if (isTomorrow(parsedDate)) return `Tomr ${format(parsedDate, "hh:mm a")}`;
+    // }
+
+    // const minsAgo = differenceInMinutes(now, parsedDate);
+    // const hrsAgo = differenceInHours(now, parsedDate);
+
+    const now = new Date();
+    const isFuture = parsedDate.getTime() > now.getTime();
+    const minsDiff = Math.abs(differenceInMinutes(now, parsedDate));
+    const hrsDiff = Math.abs(differenceInHours(now, parsedDate));
+
+    // 1️⃣ RECENT / UPCOMING (Under 5 hours)
+    if (hrsDiff < 5) {
+      if (minsDiff < 1) return isFuture ? "In a moment" : "Just now";
+      if (minsDiff < 60)
+        return isFuture ? `In ${minsDiff} mins` : `${minsDiff} mins ago`;
+      if (hrsDiff === 1) return isFuture ? `In 1 hr` : `1 hr ago`;
+      return isFuture ? `In ${hrsDiff} hrs` : `${hrsDiff} hrs ago`;
     }
 
     // 2️⃣ TODAY
@@ -84,20 +106,27 @@ export const formatDate = (
       return `Today ${format(parsedDate, "hh:mm a")}`;
     }
 
-    // 3️⃣ YESTERDAY
+    // 3️⃣ TOMORROW
+    if (isTomorrow(parsedDate)) {
+      return `Tomr ${format(parsedDate, "hh:mm a")}`;
+    }
+
+    // 4️⃣ YESTERDAY
     if (isYesterday(parsedDate)) {
       return `Yest ${format(parsedDate, "hh:mm a")}`;
     }
 
-    // 4️⃣ THIS WEEK — Short weekday label
+    // 5️⃣ THIS WEEK — Short weekday label
     if (isThisWeek(parsedDate)) {
       return format(parsedDate, "EEE hh:mm a"); // “Mon 04:20 PM”
     }
 
-    // 5️⃣ OLDER — Clean and concise
+    // 6️⃣ OLDER — Clean and concise
     return format(
       parsedDate,
-      options?.time ? "MMM dd, hh:mm a" : "MMM dd, yyyy",
+      options?.time
+        ? "MMM dd, hh:mm a"
+        : `MMM dd${options.year ? ", yyyy" : ""}`,
     ); // “Jan 12, 04:10 PM”
   } catch (err) {
     console.error("Error formatting date:", err);
@@ -150,7 +179,7 @@ export function getTimeAgo(dateString: string): string {
   //   day: "numeric",
   // });
 
-  return formatDate(date, { time: false });
+  return formatDate(date, { time: false, year: false });
 }
 
 /** Format delivery date for UI
@@ -227,11 +256,11 @@ export function log(...data: unknown[]) {
 }
 
 /**
- * 
+ *
  * Only do this in development!
  */
 global.log = (...data: unknown[]) => {
-  log(data)
+  log(data);
 };
 
 // Calculate the center and span to include all points
@@ -737,7 +766,10 @@ export function calculateOrderTotal(
 }
 
 export function calculateDeliverySummary(
-  delivery: Pick<Delivery, "deliveryFee" | "discount" | "pctcut" | "driverId" | "vendorId">,
+  delivery: Pick<
+    Delivery,
+    "deliveryFee" | "discount" | "pctcut" | "driverId" | "vendorId"
+  >,
   couponUsage?: CouponUsage[],
 ) {
   const coupon = couponUsage?.[0]?.coupon;
@@ -754,7 +786,10 @@ export function calculateDeliverySummary(
 
   if (coupon?.fundedBy === "driver" && coupon.creatorId === delivery.driverId) {
     driverEarnings -= discount;
-  } else if (coupon?.fundedBy === "vendor" && coupon.creatorId === delivery.vendorId) {
+  } else if (
+    coupon?.fundedBy === "vendor" &&
+    coupon.creatorId === delivery.vendorId
+  ) {
     driverEarnings -= discount;
   }
 
@@ -818,3 +853,13 @@ export const openPhoneNumber = (number?: string) => {
   const url = `tel:${number}`;
   Linking.openURL(url).catch(() => { });
 };
+
+// Greetings
+// 1. Updated Greeting with "Good day"
+export function getTimeGreeting(): string {
+  const hour = new Date().getHours();
+  if (hour < 12) return "Good morning";
+  if (hour >= 12 && hour < 14) return "Good day"; // Mid-day window
+  if (hour < 17) return "Good afternoon";
+  return "Good evening";
+}

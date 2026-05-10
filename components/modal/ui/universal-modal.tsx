@@ -11,7 +11,7 @@ import Animated, {
   withRepeat,
   withSequence,
   withSpring,
-  withTiming
+  withTiming,
 } from "react-native-reanimated";
 
 export interface ModalAction {
@@ -29,7 +29,7 @@ export interface UniversalModalProps extends Omit<
   title?: string | React.ReactNode;
   message?: string | React.ReactNode;
   icon?: keyof typeof Ionicons.glyphMap;
-  header?: ReactNode
+  header?: ReactNode;
   iconClassName?: string;
   iconContainerClassName?: string;
   actions: ModalAction[];
@@ -66,20 +66,18 @@ export default function UniversalModal({
   }, [autoClose, visible, type, autoCloseTime, onClose]);
 
   const getActionVariantStyles = (
-    variant: ModalAction["variant"] = "primary"
+    variant: ModalAction["variant"] = "primary",
   ) => {
     switch (variant) {
       case "destructive":
         return {
-          className:
-            "rounded-full active:bg-destructive/20",
+          className: "rounded-full active:bg-destructive/20",
           textClassName: "text-destructive",
         };
 
       case "secondary":
         return {
-          className:
-            "rounded-full active:bg-foreground-primary/5",
+          className: "rounded-full active:bg-foreground-primary/5",
           textClassName: "text-foreground-primary",
         };
       case "theme":
@@ -91,8 +89,7 @@ export default function UniversalModal({
       case "primary":
       default:
         return {
-          className:
-            "rounded-full active:bg-primary/20",
+          className: "rounded-full active:bg-primary/20",
           textClassName: "text-primary",
         };
     }
@@ -107,11 +104,10 @@ export default function UniversalModal({
     //   enableBackdropDismiss={type !== "loading" || enableBackdropDismiss}
     //   enableHaptics={type !== "loading"}
     //   {...props}>
-    <CustomModalWrapper className={`p-2 rounded-3xl w-full ${className}`} contentClassName={contentClassName}>
-
-      {type === "success" && (
-        <SuccessHeader />
-      )}
+    <CustomModalWrapper
+      className={`p-2 rounded-3xl w-full ${className}`}
+      contentClassName={contentClassName}>
+      {type === "success" && <SuccessHeader />}
 
       {header}
 
@@ -120,7 +116,7 @@ export default function UniversalModal({
           className={cn(
             `w-16 h-16 rounded-full items-center justify-center mb-4`,
             iconContainerClassName,
-            type === "success" && "text-center self-center mx-auto"
+            type === "success" && "text-center self-center mx-auto",
           )}>
           <Ionicons name={icon} size={28} className={iconClassName} />
         </View>
@@ -128,35 +124,50 @@ export default function UniversalModal({
 
       {title != null &&
         (typeof title === "string" || typeof title === "number" ? (
-          <Text className={cn("text-lg font-semibold text-foreground mb-2", type === "success" && "text-center")}>{title}</Text>
+          <Text
+            className={cn(
+              "text-lg font-semibold text-foreground mb-2",
+              type === "success" && "text-center",
+            )}>
+            {title}
+          </Text>
         ) : (
           <View className="w-full mb-2">{title}</View>
         ))}
       {message != null &&
         (typeof message === "string" || typeof message === "number" ? (
-          <Text className={cn("text-foreground-primary text-base leading-5", type === "success" && "text-center px-4")}>{message}</Text>
+          <Text
+            className={cn(
+              "text-foreground-primary text-base leading-5",
+              type === "success" && "text-center px-4",
+            )}>
+            {message}
+          </Text>
         ) : (
           <View className="w-full mb-2">{message}</View>
         ))}
 
       {!!actions.length && (
-        <View className="flex-row justify-end gap-2 flex-wrap mt-6">
+        <View
+          className={cn(
+            "flex-row justify-end gap-4 flex-wrap mt-6",
+            type === "success" && "justify-center",
+          )}>
           {actions.map((action, index) => {
             const variantStyles = getActionVariantStyles(action.variant);
             return (
               <Button
                 key={index}
                 className={cn(
-                  "max-w-full flex-1",
+                  "bg-transparent",
                   action.className || variantStyles.className,
-                  "bg-card"
                 )}
                 textClassName={cn(
                   "text-base text-bold text-primary",
                   action.textClassName || variantStyles.textClassName,
-
                 )}
-                size="sm"
+                // variant={action.variant || "ghost"}
+                size={type === "success" ? "lg" : "sm"}
                 // variant="outline"
                 onPress={action.onPress}
                 text={action.label}
@@ -170,17 +181,13 @@ export default function UniversalModal({
   );
 }
 
-
-
 const SuccessHeader = () => {
-
   // Animations
   const checkScale = useSharedValue(0);
   const ringScale = useSharedValue(0.8);
   const ringOpacity = useSharedValue(0);
 
   useEffect(() => {
-
     // Animate checkmark
     checkScale.value = withSpring(1, { damping: 12, stiffness: 100 });
 
@@ -189,10 +196,10 @@ const SuccessHeader = () => {
     ringScale.value = withRepeat(
       withSequence(
         withTiming(1.2, { duration: 1000 }),
-        withTiming(0.8, { duration: 1000 })
+        withTiming(0.8, { duration: 1000 }),
       ),
       -1,
-      true
+      true,
     );
   }, [checkScale, ringScale, ringOpacity]);
 
@@ -204,7 +211,6 @@ const SuccessHeader = () => {
     transform: [{ scale: ringScale.value }],
     opacity: ringOpacity.value,
   }));
-
 
   return (
     <View className="relative items-center justify-center mb-8">
@@ -225,5 +231,5 @@ const SuccessHeader = () => {
         <Feather name="check" size={48} color="#fff" />
       </Animated.View>
     </View>
-  )
-}
+  );
+};

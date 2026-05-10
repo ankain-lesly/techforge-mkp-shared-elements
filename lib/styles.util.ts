@@ -8,7 +8,9 @@ export type ShadowElevation = 0 | 1 | 2 | 3 | 4 | 5;
  * Use this instead of shadowElevationStyles for new code.
  * Avoids double shadow on Android by using elevation only on Android.
  */
-export function getBoxShadowStyle(elevation: ShadowElevation): Record<string, unknown> {
+export function getBoxShadowStyle(
+  elevation: ShadowElevation,
+): Record<string, unknown> {
   const boxShadows: Record<ShadowElevation, string> = {
     0: "none",
     1: "0 1px 2px rgba(0, 0, 0, 0.05)",
@@ -30,12 +32,12 @@ export const shadows = {
     ...Platform.select({
       ios: {
         shadowColor: "#000",
-        shadowOffset: { width: 0, height: 1 },
-        shadowOpacity: 0.12,
+        shadowOffset: { width: 0, height: 1.1 },
+        shadowOpacity: 0.0812,
         shadowRadius: 2.5,
       },
       android: {
-        elevation: 2,
+        elevation: 2.2,
       },
       default: {},
     }),
@@ -83,8 +85,6 @@ export const shadows = {
     }),
   },
 };
-
-
 
 /**
  * Elevation styles for native shadow effects.

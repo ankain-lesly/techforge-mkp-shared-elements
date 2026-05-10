@@ -1,27 +1,56 @@
 import Button from "@/@package/shared/components/ui/button";
 import { ThemeText } from "@/@package/shared/components/ui/theme-text";
-// import { DeliveryActionsButton } from "@/components/sections/deliveries/delivery-card";
-// import { DeliveryDetailContent } from "@/components/sections/deliveries/delivery-detail-content";
 import React from "react";
 
+import AnimatedTimer from "@/@package/shared/components/ui/animated-timer";
 import { DeliveryStatusBadge } from "@/@package/shared/components/ui/delivery-status-badge";
+import { useThemeColor } from "@/@package/shared/hooks/useThemeColor";
+import {
+  getDeliveryPrimaryAction,
+  isStatusAfter,
+} from "@/@package/shared/lib/delivery-utils";
+import { shadows } from "@/@package/shared/lib/styles.util";
 import {
   calculateDeliverySummary,
+  cn,
   getTimeAgo,
 } from "@/@package/shared/lib/utils";
 import { Delivery } from "@/@package/shared/types/schema";
 import { RenderXAFCard } from "@/components/common";
-// import DeliveryMap from "@/components/map/delivery-map";
-// import { getDeliveryNextAction } from "@/lib/delivery-utils";
-// import AnimatedTimer from "@/components/ui/animated-timer";
-import AnimatedTimer from "@/@package/shared/components/ui/animated-timer";
-import { shadows } from "@/@package/shared/lib/styles.util";
-import { Ionicons } from "@expo/vector-icons";
-import { ScrollView, Text, TouchableOpacity, View } from "react-native";
-import DeliveryMap from "../../map/delivery-map";
+import { DELIVERY_ACTIONS_CONFIG } from "@/constants";
+import { Feather, Ionicons, MaterialIcons } from "@expo/vector-icons";
+import {
+  RefreshControl,
+  ScrollView,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
+// import DeliveryMap from "../../map/delivery-map";
+import { useDistanceMatrix } from "@/@package/shared/hooks/useDistanceMatrix";
+import { useLocation } from "@/@package/shared/hooks/useUserLocation";
+import { useRouter } from "expo-router";
+import { CustomerCard, VendorCard } from "../orders/logistics-card";
+import { OrderItemsList } from "../orders/order-items-list";
+import DeliveryTimeline from "./delivery-timeline";
+import { useDeliveryActions } from "./useDeliveryActions";
 
-export function DeliveryDetailContent({ delivery }: { delivery: Delivery }) {
-  if (!delivery) return null;
+export function DeliveryDetailContentV2({
+  delivery,
+  isRefreshing,
+  handleRefresh,
+}: {
+  delivery: Delivery;
+  isRefreshing: boolean;
+  handleRefresh: () => void;
+}) {
+  const { colors } = useThemeColor();
+  const router = useRouter();
+
+  const { handleMenuAction } = useDeliveryActions(delivery, {
+    ...DELIVERY_ACTIONS_CONFIG,
+  });
+
   // Get pickup and dropoff locations
   const pickupLocation = delivery?.locations?.find(
     (loc) => loc.type === "pickup",
@@ -29,20 +58,29 @@ export function DeliveryDetailContent({ delivery }: { delivery: Delivery }) {
   const dropoffLocation = delivery?.locations?.find(
     (loc) => loc.type === "dropoff",
   );
-  const destination = {
-    latitude: Number(dropoffLocation?.latitude!),
-    longitude: Number(dropoffLocation?.longitude!),
-  };
-  const origin = {
-    latitude: Number(pickupLocation?.latitude!),
-    longitude: Number(pickupLocation?.longitude!),
-  };
-  const items = delivery.order?.items;
-  const action = getDeliveryNextAction(delivery.status, delivery.id);
-  // const isAcceptable = action === "accept";
-  const isAcceptable = (
-    ["pending", "assigned", "confirmed"] as (typeof delivery.status)[]
-  ).includes(delivery.status);
+
+  // More robust check for picked up
+  const needsPickup =
+    delivery.status === "assigned" ||
+    delivery.status === "accepted" ||
+    delivery.status === "pending";
+
+  const targetLocation = needsPickup ? pickupLocation : dropoffLocation;
+  const destination = targetLocation
+    ? {
+        latitude: Number(targetLocation.latitude),
+        longitude: Number(targetLocation.longitude),
+      }
+    : null;
+
+  // Real-time Location Tracking
+  const { location: userLocation } = useLocation();
+  const { data: routeInfo } = useDistanceMatrix(userLocation, destination);
+
+  if (!delivery) return null;
+
+  const action = getDeliveryPrimaryAction(delivery.status);
+  const isAcceptable = !isStatusAfter(delivery.status, "accepted");
 
   const summary = calculateDeliverySummary(
     delivery,
@@ -52,204 +90,184 @@ export function DeliveryDetailContent({ delivery }: { delivery: Delivery }) {
   return (
     <View className="flex-1 bg-background">
       <ScrollView
-        // refreshControl={
-        //   <RefreshControl refreshing={isRefreshing} onRefresh={handleRefresh} />
-        // }
+        refreshControl={
+          <RefreshControl refreshing={isRefreshing} onRefresh={handleRefresh} />
+        }
         className="flex-1"
         showsVerticalScrollIndicator={false}>
-        {/* Delivery Details */}
-        {/* <View className="w-12 my-4 h-1 bg-muted rounded-full self-center" />
-      <View className="px-6 pb-0 flex-row justify-between items-center">
-        <Text className="text-dark-soft text-2xl mb-4">Delivery Details</Text>
-        <TouchableOpacity
-          // onPress={handleClose}
-          disabled={false}
-          className=" p-2 rounded-full">
-          <Ionicons name="close" size={20} color="#9CA3AF" />
-        </TouchableOpacity>
-      </View> */}
+        {/* TODO: --- */}
         {/* Delivery Map */}
-        <DeliveryMap
+        {/* <DeliveryMap
           driver={origin}
           pickup={origin}
           dropoff={destination}
           mode="pickup"
           height={300}
+        /> */}
+
+        {/* Map Placeholder */}
+        <View
+          style={{ height: 300 }}
+          className="rounded-2xl w-full items-center justify-center border border-border overflow-hidden bg-background-primary">
+          <View className="absolute inset-0 items-center justify-center opacity-10">
+            <MaterialIcons name="map" size={100} color={colors.foreground} />
+          </View>
+        </View>
+
+        {/* Header Amount Stats */}
+        <View className="px-6 py-6 border-b border-b-border bg-card relative overflow-hidden">
+          {/* Header Loader */}
+          {isRefreshing && (
+            <View className="absolute top-0 left-0 right-0 h-1 bg-primary/10 overflow-hidden">
+              <View className="h-full bg-primary w-1/3 animate-pulse" />
+            </View>
+          )}
+
+          <View className="flex-row justify-between items-start">
+            <View className="flex-1">
+              <View className="mb-4">
+                <ThemeText className="text-xs font-bold text-foreground-muted uppercase tracking-widest mb-1">
+                  Potential Earnings
+                </ThemeText>
+                <View className="flex-row items-baseline gap-1">
+                  <RenderXAFCard
+                    amount={summary.driverEarnings}
+                    toFixed
+                    xafClassName="text-lg font-bold text-primary"
+                    amtClassName="text-3xl font-black text-foreground fx__nt-raleway-bold"
+                  />
+                </View>
+              </View>
+
+              {/* Real-time Route Stats */}
+              <View className="flex-row items-center gap-3">
+                <View className="flex-row items-center gap-1.5 bg-foreground/5 px-2.5 py-1.5 rounded-xl">
+                  <Ionicons name="location" size={12} color={colors.primary} />
+                  <Text className="text-xs text-foreground font-bold">
+                    {routeInfo?.distance
+                      ? routeInfo.distance.text
+                      : `${delivery.distance || 0} km`}
+                  </Text>
+                </View>
+                <View className="flex-row items-center gap-1.5 bg-foreground/5 px-2.5 py-1.5 rounded-xl">
+                  <Ionicons name="time" size={12} color="#10B981" />
+                  <Text className="text-xs text-foreground font-bold">
+                    {routeInfo?.duration
+                      ? routeInfo.duration.text
+                      : `${delivery.duration || 0} min`}
+                  </Text>
+                </View>
+                <View className="flex-row items-center gap-1.5 bg-foreground/5 px-2.5 py-1.5 rounded-xl">
+                  <Feather
+                    name="calendar"
+                    size={12}
+                    color={colors.foregroundMuted}
+                  />
+                  <Text className="text-xs text-foreground font-bold">
+                    {getTimeAgo(delivery.assignedAt || delivery.createdAt)}
+                  </Text>
+                </View>
+              </View>
+            </View>
+
+            {isAcceptable && delivery.deliveryTime && (
+              <View className="items-end">
+                <View
+                  className={cn(
+                    "relative px-3 py-2 rounded-2xl overflow-hidden items-center justify-center min-w-20",
+                    new Date(delivery.deliveryTime).getTime() < Date.now()
+                      ? "bg-destructive/10"
+                      : "bg-primary/10",
+                  )}>
+                  <AnimatedTimer
+                    deliveryTime={delivery.deliveryTime}
+                    className={cn(
+                      "absolute inset-0",
+                      new Date(delivery.deliveryTime).getTime() < Date.now()
+                        ? "bg-destructive/20"
+                        : "bg-primary/20",
+                    )}
+                  />
+                  <ThemeText
+                    className={cn(
+                      "text-[10px] font-black uppercase tracking-tighter mb-0.5",
+                      new Date(delivery.deliveryTime).getTime() < Date.now()
+                        ? "text-destructive"
+                        : "text-primary",
+                    )}>
+                    {new Date(delivery.deliveryTime).getTime() < Date.now()
+                      ? "Expired"
+                      : "Time Left"}
+                  </ThemeText>
+                  <Text
+                    className={cn(
+                      "text-xs font-bold",
+                      new Date(delivery.deliveryTime).getTime() < Date.now()
+                        ? "text-destructive"
+                        : "text-foreground",
+                    )}>
+                    {getTimeAgo(delivery.deliveryTime)}
+                  </Text>
+                </View>
+              </View>
+            )}
+          </View>
+        </View>
+
+        {/* SECTION: Pickup and Delivery Details */}
+        <VendorCard
+          order={delivery.order!}
+          delivery={delivery}
+          isDelivery={delivery.order?.type === "delivery"}
+        />
+        <CustomerCard
+          order={delivery.order!}
+          delivery={delivery}
+          isDelivery={delivery.order?.type === "delivery"}
         />
 
-        <View className="absolute top-safe-offset-2 left-0 right-0">
-          <View className="flex-row justify-between items-center px-6">
-            {/* Back Button */}
-            <View
-              style={shadows.lg}
-              // onPress={() => router.back()}
-              className="bg-background px-4 py-2 rounded-full issue__shadow-lg">
-              <ThemeText className="font-normal text-foreground text-xl">
-                {`Delivery - #${delivery.order?.number}`}
-              </ThemeText>
-            </View>
+        {/* Order Items */}
+        <OrderItemsList order={delivery.order!} />
 
-            {/* Distance Data */}
-            <TouchableOpacity
-              style={shadows.lg}
-              // onPress={ () =>
-
-              // }
-              className="bg-background p-2 rounded-full issue__shadow-lg">
-              <Ionicons name="close" size={22} color="grey" />
-            </TouchableOpacity>
-          </View>
-        </View>
-
-        {/* Delivery Details */}
-        <View className="p-6">
-          {/* Header Amount Stats */}
-          <View className="border-b border-b-border mb-4 issue__shadow-2xl bg-card relative">
-            <View className="flex-row justify-between items-start mb-6">
-              <View>
-                <RenderXAFCard
-                  amount={summary.driverEarnings}
-                  reverse
-                  toFixed
-                  xafClassName="text-base"
-                  amtClassName="text-3xl"
-                />
-                <Text className="text-foreground-muted">
-                  {delivery.distance} km • {getTimeAgo(delivery.deliveryTime!)}
-                </Text>
-              </View>
-              {isAcceptable ? (
-                <View className="relative px-3 py-1 rounded-full">
-                  {/* <ThemeText>Animated TImer</ThemeText> */}
-                  <AnimatedTimer
-                    deliveryTime={delivery.deliveryTime!}
-                    className="absolute inset-0 bg-primary/20 rounded-full"
-                  />
-                  <Text className="text-destructive font-semibold">
-                    {getTimeAgo(delivery.deliveryTime!)} left
-                  </Text>
-                </View>
-              ) : (
-                <DeliveryStatusBadge status={delivery.status} />
-              )}
-            </View>
-          </View>
-          {/* Pickup */}
-          <View className="flex-row items-start py-4">
-            <Ionicons
-              name="location"
-              size={20}
-              color="#10B981"
-              className="mt-1"
-            />
-            <View className="ml-3 flex-1">
-              <Text className="text-lg font-semibold text-foreground">
-                Pickup{" "}
-                <Text className="text-sm text-foreground">
-                  ({delivery.order?.vendor?.name})
-                </Text>
-              </Text>
-              <Text className="text-base text-foreground-muted">
-                {pickupLocation?.address}
-              </Text>
-              {delivery.instructions && (
-                <View className="mt-2 bg-warning/10 p-3 rounded-xl border border-warning/30">
-                  <Text className="text-warning text-sm font-medium">
-                    Instruction: {delivery.instructions}
-                  </Text>
-                </View>
-              )}
-            </View>
-          </View>
-          {/* Dropoff */}
-          <View className="flex-row items-start py-4">
-            <Ionicons
-              name="location"
-              size={20}
-              color="#3b82f6"
-              className="mt-1"
-            />
-            <View className="ml-3 flex-1">
-              <Text className="text-lg font-semibold text-foreground">
-                Dropoff{" "}
-                <Text className="text-sm text-foreground">
-                  ({delivery.order?.user?.firstName}{" "}
-                  {delivery.order?.user?.lastName})
-                </Text>
-              </Text>
-              <Text className="text-base text-foreground-muted">
-                {dropoffLocation?.address}
-              </Text>
-              {delivery.instructions && (
-                <Text className="text-sm text-foreground-muted">
-                  {delivery.instructions}
-                </Text>
-              )}
-            </View>
-          </View>
-          {/* Order Details */}
-          <View className="border-t border-t-border pt-4 px-2 issue__shadow-2xl">
-            <View className="flex-row items-center">
-              <Ionicons name="restaurant-outline" size={16} color="#F59E0B" />
-              <Text className="font-bold text-base text-foreground ml-2">
-                Order Details
-              </Text>
-            </View>
-            {items?.map((item: any, index: number) => (
-              <View
-                key={index}
-                className={`flex-row items-center justify-between py-2 ${index < items?.length - 1 ? "border-b border-border" : ""}`}>
-                <View className="flex-1">
-                  <Text className="text-foreground font-medium">
-                    {item.product.name}
-                  </Text>
-                  <Text className="text-foreground-muted text-sm">
-                    Qty: {item.quantity}
-                  </Text>
-                </View>
-                <Text className="text-foreground font-semibold">
-                  {item.product.price} XAF
-                </Text>
-              </View>
-            )) || (
-                <Text className="text-foreground-muted text-center py-4">
-                  No order items available
-                </Text>
-              )}
-          </View>
-        </View>
+        <DeliveryTimeline order={delivery?.order} delivery={delivery} />
       </ScrollView>
-
-      <View className="px-6 pb-safe-offset-4 pt-2 border-t border-t-border">
-        {isAcceptable && (
-          <View className="flex-row gap-x-4">
-            <Button
-              // onPress={handleDecline}
-              text="Decline"
-              variant="ghost"
-              className="bg-background-secondary"
-              textClassName="text-destructive"
-            />
-            <Button
-              // onPress={handleAccept}
-              text="Accept Request"
-              className="flex-1 bg-primary"
-              textClassName="text-white"
-            />
+      {/* HEADER INFO */}
+      <View className="absolute top-safe-offset-2 left-0 right-0">
+        <View className="flex-row justify-between items-center px-4">
+          <View
+            style={shadows.lg}
+            // onPress={() => router.back()}
+            className="flex-row items-center gap-2 bg-background px-4 py-2 rounded-full issue__shadow-lg">
+            <ThemeText className="font-semibold text-foreground">
+              {`Delivery - #${delivery.order?.number}`}
+            </ThemeText>
+            <DeliveryStatusBadge status={delivery.status} size="sm" />
           </View>
-        )}
-        {!isAcceptable && (
-          <Button
-            className="flex-1 bg-primary"
-            textClassName="text-white"
-            onPress={() => {
-              // handleClose();
-              action.action();
-            }}
-            text={action.text}
-          />
-        )}
+
+          {/* Distance Data */}
+          <TouchableOpacity
+            style={shadows.lg}
+            onPress={() => router.back()}
+            className="bg-background p-2 rounded-full issue__shadow-lg">
+            <Ionicons name="close" size={22} color="grey" />
+          </TouchableOpacity>
+        </View>
       </View>
+
+      {/* Persistent Bottom Action Bar */}
+      {action && action.length > 0 && (
+        <View className="bg-card border-t border-border px-6 pt-2 _flex-row shadow-2xl pb-safe-offset-2 gap-2">
+          {action.map((a) => {
+            return (
+              <Button
+                key={a.id}
+                onPress={() => handleMenuAction(a.id)}
+                {...a.button}
+              />
+            );
+          })}
+        </View>
+      )}
     </View>
   );
 }

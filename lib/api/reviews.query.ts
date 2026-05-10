@@ -96,7 +96,7 @@ export const useGetMyPlatformFeedback = (vendorId: string) => {
   });
 
   return useQuery({
-    queryKey: ["my-platform-feedback", vendorId],
+    queryKey: ["platform-feedbacks", vendorId],
     queryFn: async () => {
       return await makePaginatedRequest<Review[]>(
         `/reviews?${queryParams.toString()}`
@@ -126,7 +126,7 @@ export const useSubmitPlatformFeedback = () => {
         isPlatform: true,
       }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["my-platform-feedback"] });
+      queryClient.invalidateQueries({ queryKey: ["platform-feedbacks"] });
     },
   });
 };

@@ -1,6 +1,6 @@
 import { ThemeText } from "@/@package/shared/components/ui/theme-text";
 import { useThemeColor } from "@/@package/shared/hooks/useThemeColor";
-import { getLocations, openGoogleOrAppleMaps } from "@/@package/shared/lib/delivery-utils";
+import { getLocations } from "@/@package/shared/lib/delivery-utils";
 import { Delivery } from "@/@package/shared/types/schema";
 import { Feather, Ionicons, MaterialIcons } from "@expo/vector-icons";
 import React from "react";
@@ -14,9 +14,9 @@ export const PremiumMapSection = ({ delivery }: PremiumMapSectionProps) => {
   const { colors } = useThemeColor();
   const { pickup, dropoff } = getLocations(delivery);
 
-  const handleNavigate = () => {
-    openGoogleOrAppleMaps(pickup, dropoff);
-  };
+  // const handleNavigate = () => {
+  //   openGoogleOrAppleMaps(pickup, dropoff);
+  // };
 
   return (
     <View className="gap-5">
@@ -31,14 +31,17 @@ export const PremiumMapSection = ({ delivery }: PremiumMapSectionProps) => {
           </TouchableOpacity> */}
         </View>
 
-        <View className="relative rounded-[32px] overflow-hidden gap-4 p-4 bg-foreground/5 border border-foreground/5 shadow-inner">
-
+        <View className="relative rounded-4xl overflow-hidden gap-4 p-4 bg-foreground/5 border border-foreground/5 shadow-inner">
           {/* Map Placeholder */}
           <View className="rounded-2xl h-40 w-full items-center justify-center border border-border overflow-hidden bg-background-primary">
             {/* Placeholder for actual MapView or static map image */}
             <Ionicons name="map" size={40} color={colors.border} />
             <View className="absolute">
-              <MaterialIcons name="location-on" size={36} color={colors.foregroundMuted} />
+              <MaterialIcons
+                name="location-on"
+                size={36}
+                color={colors.foregroundMuted}
+              />
             </View>
           </View>
 
@@ -49,8 +52,17 @@ export const PremiumMapSection = ({ delivery }: PremiumMapSectionProps) => {
 
           {/* Address Overlays */}
           <View className="absolute_top-4_left-4_right-4 gap-2">
-            <GlassOverlay icon="shopping-bag" label="Pickup" address={pickup?.address} />
-            <GlassOverlay icon="map-pin" label="Drop-off" address={dropoff?.address} color={colors.primary} />
+            <GlassOverlay
+              icon="shopping-bag"
+              label="Pickup"
+              address={pickup?.address}
+            />
+            <GlassOverlay
+              icon="map-pin"
+              label="Drop-off"
+              address={dropoff?.address}
+              color={colors.primary}
+            />
           </View>
 
           {/* Route Line Placeholder */}
@@ -59,7 +71,9 @@ export const PremiumMapSection = ({ delivery }: PremiumMapSectionProps) => {
             <ThemeText className="text-xs font-bold text-foreground flex-1 ml-3">
               Courier is en route to drop-off
             </ThemeText>
-            <ThemeText className="text-[10px] font-bold text-primary uppercase">Active</ThemeText>
+            <ThemeText className="text-[10px] font-bold text-primary uppercase">
+              Active
+            </ThemeText>
           </View>
         </View>
       </View>
@@ -73,13 +87,22 @@ const GlassOverlay = ({ icon, label, address, color }: any) => {
     <View className="flex-row items-center bg-background-primary border border-white/50 p-2.5 rounded-2xl shadow-sm backdrop-blur-md">
       <View
         className="size-8 rounded-xl items-center justify-center"
-        style={{ backgroundColor: `${color || colors.foregroundMuted}15` }}
-      >
-        <Feather name={icon} size={14} color={color || colors.foregroundMuted} />
+        style={{ backgroundColor: `${color || colors.foregroundMuted}15` }}>
+        <Feather
+          name={icon}
+          size={14}
+          color={color || colors.foregroundMuted}
+        />
       </View>
       <View className="flex-1 ml-3">
-        <ThemeText className="text-sm font-bold text-foreground-muted uppercase tracking-wider">{label}</ThemeText>
-        <ThemeText className="text-xs font-bold text-foreground" numberOfLines={2}>{address || '—'}</ThemeText>
+        <ThemeText className="text-sm font-bold text-foreground-muted uppercase tracking-wider">
+          {label}
+        </ThemeText>
+        <ThemeText
+          className="text-xs font-bold text-foreground"
+          numberOfLines={2}>
+          {address || "—"}
+        </ThemeText>
       </View>
     </View>
   );

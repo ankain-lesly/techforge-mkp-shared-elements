@@ -1,4 +1,10 @@
-import React, { createContext, ReactNode, useContext, useMemo, useState } from "react";
+import React, {
+  createContext,
+  ReactNode,
+  useContext,
+  useMemo,
+  useState,
+} from "react";
 import { StyleSheet, View } from "react-native";
 
 // Modal Registry
@@ -16,7 +22,7 @@ interface ModalContextType {
     modalComponent: React.ComponentType<any>,
     component: React.ComponentType<any>,
     props: any,
-    priority?: number
+    priority?: number,
   ) => void;
   hideModal: (id?: string) => void;
   hideAllModals: () => void;
@@ -40,7 +46,9 @@ interface ModalProviderProps {
   children: ReactNode;
 }
 
-export const LeeModalProvider: React.FC<ModalProviderProps> = ({ children }) => {
+export const LeeModalProvider: React.FC<ModalProviderProps> = ({
+  children,
+}) => {
   const [modals, setModals] = useState<ModalItem[]>([]);
 
   const showModal = (
@@ -48,7 +56,7 @@ export const LeeModalProvider: React.FC<ModalProviderProps> = ({ children }) => 
     modalComponent: React.ComponentType<any>,
     component: React.ComponentType<any>,
     props: any,
-    priority: number = 1000
+    priority: number = 1000,
   ) => {
     setModals((prev) => {
       // console.log({
@@ -73,7 +81,10 @@ export const LeeModalProvider: React.FC<ModalProviderProps> = ({ children }) => 
       // if (previous && previous.component === component) return prev;
 
       // Add new modal with priority sorting
-      const newModals = [...filtered, { id, modalComponent, component, props, priority }];
+      const newModals = [
+        ...filtered,
+        { id, modalComponent, component, props, priority },
+      ];
 
       // Sort by priority (higher numbers on top)
       // return newModals.sort((a, b) => b.priority - a.priority);
@@ -106,7 +117,7 @@ export const LeeModalProvider: React.FC<ModalProviderProps> = ({ children }) => 
 
   const activeModal = useMemo(() => {
     return modals[modals.length - 1];
-  }, [modals])
+  }, [modals]);
 
   return (
     <ModalContext.Provider
@@ -114,65 +125,67 @@ export const LeeModalProvider: React.FC<ModalProviderProps> = ({ children }) => 
       {children}
 
       {/* Render all modals at the root level */}
-      {modals.map(({ id, component: Component, modalComponent: Modal, props }) => {
-        const handleClose = () => {
-          props.onClose?.();
-          // hideModal(id);
-        };
+      {modals.map(
+        ({ id, component: Component, modalComponent: Modal, props }) => {
+          const handleClose = () => {
+            props.onClose?.();
+            // hideModal(id);
+          };
 
-        const handleOnComplete = (...args: any[]) => {
-          props.onComplete?.(...args);
-          setTimeout(() => {
-            hideModal(id);
-          }, 200);
-        };
+          const handleOnComplete = (...args: any[]) => {
+            props.onComplete?.(...args);
+            setTimeout(() => {
+              hideModal(id);
+            }, 200);
+          };
 
-        return (
-          // <Modal
-          //   key={id}
-          //   visible={true}
-          //   transparent={true}
-          //   animationType="fade"
-          //   statusBarTranslucent={true}
-          //   hardwareAccelerated={true}>
-          //   <View
-          //     style={{
-          //       flex: 1,
-          //       backgroundColor: "transparent",
-          //       zIndex: 99999, // Highest possible z-index
-          //     }}>
+          return (
+            // <Modal
+            //   key={id}
+            //   visible={true}
+            //   transparent={true}
+            //   animationType="fade"
+            //   statusBarTranslucent={true}
+            //   hardwareAccelerated={true}>
+            //   <View
+            //     style={{
+            //       flex: 1,
+            //       backgroundColor: "transparent",
+            //       zIndex: 99999, // Highest possible z-index
+            //     }}>
 
-          <View
-            key={id}
-            style={{
-              // position: "absolute",
-              ...StyleSheet.absoluteFill,
-              // flex: 1,
-              backgroundColor: "transparent",
-              zIndex: 99999, // Highest possible z-index
-            }}>
-            <Modal
-              {...props}
-              data={props?.data || {}}
-              visible={props.visible || true}
-              // onClose={handleClose}
-              enableBackdropDismiss={
-                props.type !== "loading" || props.enableBackdropDismiss
-              }
-              enableHaptics={props.type !== "loading"}>
-              <Component
+            <View
+              key={id}
+              style={{
+                // position: "absolute",
+                ...StyleSheet.absoluteFill,
+                // flex: 1,
+                backgroundColor: "transparent",
+                zIndex: 99999, // Highest possible z-index
+              }}>
+              <Modal
                 {...props}
-                onClose={handleClose}
-                onComplete={handleOnComplete}
-                modalId={id}
-              />
-            </Modal>
-          </View>
+                data={props?.data ?? {}}
+                visible={props.visible || true}
+                // onClose={handleClose}
+                enableBackdropDismiss={
+                  props.type !== "loading" || props.enableBackdropDismiss
+                }
+                enableHaptics={props.type !== "loading"}>
+                <Component
+                  {...props}
+                  onClose={handleClose}
+                  onComplete={handleOnComplete}
+                  modalId={id}
+                />
+              </Modal>
+            </View>
 
-          //     </View>
-          //     </Modal>
-        );
-      })}
+            //     </View>
+            //     </Modal>
+          );
+        },
+      )}
       {/* <View className="px-4 py-1 bg-foreground" style={{ marginBottom: 30 }}>
         <Text className="text-background text-center">Modals: {modals.length}</Text>
       </View> */}

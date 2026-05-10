@@ -1,9 +1,10 @@
 import { DropdownFilterButton } from "@/@package/shared/components/modal/filter-modal-wrapper-modal";
-import { ALL_VALUE, buildOptions, OptionsProps } from "@/@package/shared/lib/utils";
-import { DeliveryStatus } from "@/@package/shared/types/schema";
 import {
-  PRICE_RANGE_OPTIONS,
-} from "@/components/sections/orders/order-filter-bar";
+  ALL_VALUE,
+  buildOptions,
+  OptionsProps,
+} from "@/@package/shared/lib/utils";
+import { DeliveryStatus } from "@/@package/shared/types/schema";
 import React from "react";
 import { ScrollView, View } from "react-native";
 
@@ -13,6 +14,17 @@ export type DeliveryDateRangeKey =
   | "last_7_days"
   | "last_30_days"
   | "custom";
+
+export const PRICE_RANGE_OPTIONS = [
+  { label: "Any Price", value: undefined },
+  { label: "Under 500 XAF", value: { lte: 500 } },
+  { label: "Under 1,000 XAF", value: { lte: 1000 } },
+  {
+    label: "1,000 - 2,000 XAF",
+    value: { gte: 1000, lte: 2000 },
+  },
+  { label: "Over 2,000 XAF", value: { gte: 2000 } },
+];
 
 interface DeliveryFilterBarProps {
   status?: DeliveryStatus;
@@ -71,12 +83,18 @@ export const parseDateRange = (dateRange?: DeliveryDateRangeKey) => {
     case "last_7_days": {
       const s = new Date(todayStart);
       s.setDate(s.getDate() - 6);
-      return { startDate: s.toISOString().split("T")[0], endDate: todayEnd.toISOString().split("T")[0] };
+      return {
+        startDate: s.toISOString().split("T")[0],
+        endDate: todayEnd.toISOString().split("T")[0],
+      };
     }
     case "last_30_days": {
       const s = new Date(todayStart);
       s.setDate(s.getDate() - 29);
-      return { startDate: s.toISOString().split("T")[0], endDate: todayEnd.toISOString().split("T")[0] };
+      return {
+        startDate: s.toISOString().split("T")[0],
+        endDate: todayEnd.toISOString().split("T")[0],
+      };
     }
     case "custom":
     default:
@@ -100,24 +118,29 @@ export function DeliveryFilterBar({
   dateRange,
   onDateRangeChange,
 }: DeliveryFilterBarProps) {
-  const statusOptions = buildOptions({ allLabel: "All Status", stats: statusStats, showAllLabel: true, });
-  const dateOptions = buildOptions({ allLabel: "All Time", options: DATE_RANGE_OPTIONS, showAllLabel: true, });
+  const statusOptions = buildOptions({
+    allLabel: "All Status",
+    stats: statusStats,
+    showAllLabel: true,
+  });
+  const dateOptions = buildOptions({
+    allLabel: "All Time",
+    options: DATE_RANGE_OPTIONS,
+    showAllLabel: true,
+  });
 
   return (
     <View className="bg-card flex-row gap-2 px-4">
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        contentContainerClassName="gap-1.5 py-2"
-      >
+        contentContainerClassName="gap-1.5 py-2">
         <DropdownFilterButton
           label="Status"
           value={status}
           options={statusOptions}
           onSelect={(value) =>
-            onStatusChange?.(
-              value === ALL_VALUE ? undefined : value
-            )
+            onStatusChange?.(value === ALL_VALUE ? undefined : value)
           }
         />
         <DropdownFilterButton
@@ -125,9 +148,7 @@ export function DeliveryFilterBar({
           value={priceRange ?? ALL_VALUE}
           options={PRICE_RANGE_OPTIONS}
           onSelect={(value) =>
-            onPriceRangeChange?.(
-              value === ALL_VALUE ? undefined : value
-            )
+            onPriceRangeChange?.(value === ALL_VALUE ? undefined : value)
           }
         />
         <DropdownFilterButton
@@ -135,9 +156,7 @@ export function DeliveryFilterBar({
           value={dateRange}
           options={dateOptions}
           onSelect={(value) =>
-            onDateRangeChange?.(
-              value === ALL_VALUE ? undefined : value
-            )
+            onDateRangeChange?.(value === ALL_VALUE ? undefined : value)
           }
         />
       </ScrollView>

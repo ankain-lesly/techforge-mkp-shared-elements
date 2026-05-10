@@ -2,11 +2,11 @@ import type { LeeModalProps } from "@/@package/shared/components/modal/core/lee-
 import Button, { ButtonProps } from "@/@package/shared/components/ui/button";
 import { ThemeText } from "@/@package/shared/components/ui/theme-text";
 import { useThemeColor } from "@/@package/shared/hooks/useThemeColor";
-import * as Haptics from "expo-haptics";
+import { LToast } from "@/@package/shared/lib/toast-config";
+import { cn } from "@/@package/shared/lib/utils";
 import React, { useState } from "react";
-import { Platform, TextInput, View } from "react-native";
+import { TextInput, TouchableOpacity, View } from "react-native";
 import { CustomModalWrapper } from "../../ui/custom-modal-ui";
-import { FilterChipsGroup } from "../filter-modal-wrapper-modal";
 
 export interface PromptModalInput {
   title: string;
@@ -42,6 +42,10 @@ export function PromptModal({
   const resolvedReasons = [...reasons, OTHERS_TEXT];
 
   const handleConfirm = () => {
+    if (showNotes && !customInput.trim())
+      return LToast.error("Please provide more details");
+
+    // Validation
     let finalReason = selectedReason;
     if (selectedReason === OTHERS_TEXT && !showNotes) {
       finalReason = customInput;
@@ -54,17 +58,10 @@ export function PromptModal({
     }
   };
 
-  const handleSelectReason = (reason: string) => {
-    if (Platform.OS !== "web") {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    }
-    setSelectedReason(reason);
-  };
-
   return (
     <CustomModalWrapper title={title} subTitle={subTitle} nudge closeBtn>
       <View className="mt-4 gap-2 mb-8">
-        {reasons?.length > 1 && (
+        {/* {reasons?.length > 1 && (
           <View className="pb-6">
             <FilterChipsGroup
               values={selectedReason}
@@ -73,7 +70,35 @@ export function PromptModal({
               options={resolvedReasons.map((o) => ({ value: o, label: o }))}
             />
           </View>
-        )}
+        )} */}
+        <View className="mb-6">
+          <ThemeText className="text-base font-bold mb-2">
+            Select a reason
+          </ThemeText>
+          <View className="flex-row flex-wrap gap-2">
+            {resolvedReasons.map((reason) => (
+              <TouchableOpacity
+                key={reason}
+                onPress={() => setSelectedReason(reason)}
+                className={cn(
+                  "px-4 py-2.5 rounded-full border",
+                  selectedReason === reason
+                    ? "bg-primary/10 border-primary"
+                    : "bg-background-primary border-border",
+                )}>
+                <ThemeText
+                  className={cn(
+                    "text-sm font-medium",
+                    selectedReason === reason
+                      ? "text-primary"
+                      : "text-foreground-muted",
+                  )}>
+                  {reason}
+                </ThemeText>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </View>
 
         {(showNotes || selectedReason === OTHERS_TEXT || !reasons?.length) && (
           <View className="bg-card border border-border rounded-2xl p-4 mb-4 shadow-sm mt-2">

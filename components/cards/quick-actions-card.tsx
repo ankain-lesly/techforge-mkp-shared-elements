@@ -3,6 +3,7 @@ import { Href, router } from "expo-router";
 import { ReactNode } from "react";
 import { Text, TouchableOpacity, View } from "react-native";
 import { useThemeColor } from "../../hooks/useThemeColor";
+import { ThemeText } from "../ui/theme-text";
 
 export interface QuickActionItem {
   id: string;
@@ -27,42 +28,50 @@ export const QuickActionsGrid = ({
   actionsTitle,
   headingRight,
 }: GridProps) => {
-  const { colors } = useThemeColor()
+  const { colors } = useThemeColor();
   const hasHeader = actionsTitle || headingRight;
   return (
     <View className={hasHeader ? "mt-6 mb-8" : ""}>
       {hasHeader && (
-        <View className="flex-row items-center justify-between">
-          <Text className="text-lg font-semibold text-foreground mb-4">
+        <View className="px-4 flex-row items-center justify-between mb-4">
+          <ThemeText className="text-lg font-semibold text-foreground tracking-tight">
             {actionsTitle}
-          </Text>
+          </ThemeText>
           <View>{headingRight}</View>
         </View>
       )}
       <View className="flex-row flex-wrap justify-between">
-        {actions.map(({ iconBgColor = colors.card, iconColor = colors.foregroundMuted, ...item }) => (
-          <TouchableOpacity
-            key={item.id}
-            onPress={() =>
-              item.href ? router.push(item.href) : item.onPress?.()
-            }
-            className="w-[48%] mb-4 bg-card rounded-3xl p-4 shadow_ border border-border/10 aspect-square" // w-[48%] for two columns with space, aspect-square for equal height/width
-          >
-            {/* Icon */}
-            <View
-              className={`w-12 h-12 rounded-full items-center justify-center mb-3`}
-              style={{ backgroundColor: iconBgColor }}
+        {actions.map(
+          ({
+            iconBgColor = colors.card,
+            iconColor = colors.foregroundMuted,
+            ...item
+          }) => (
+            <TouchableOpacity
+              key={item.id}
+              onPress={() =>
+                item.href ? router.push(item.href) : item.onPress?.()
+              }
+              className="w-[48%] mb-4 bg-card rounded-3xl p-4 shadow_ border border-border" // w-[48%] for two columns with space, aspect-square for equal height/width
             >
-              <Feather name={item.icon} size={22} color={iconColor} />
-            </View>
-            {/* Title */}
-            <Text className="text-foreground font-semibold text-base mb-1">
-              {item.name}
-            </Text>
-            {/* Description */}
-            <Text className="text-foreground-primary text-xs">{item.description}</Text>
-          </TouchableOpacity>
-        ))}
+              {/* Icon */}
+              <View
+                className={`w-12 h-12 rounded-full items-center justify-center mb-3`}
+                style={{ backgroundColor: iconBgColor }}
+              >
+                <Feather name={item.icon} size={22} color={iconColor} />
+              </View>
+              {/* Title */}
+              <Text className="text-foreground font-semibold text-base mb-1">
+                {item.name}
+              </Text>
+              {/* Description */}
+              <Text className="text-foreground-primary text-xs">
+                {item.description}
+              </Text>
+            </TouchableOpacity>
+          ),
+        )}
       </View>
     </View>
   );

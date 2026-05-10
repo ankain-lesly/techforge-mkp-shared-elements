@@ -61,7 +61,7 @@ const LeftAction = (prog: SharedValue<number>, drag: SharedValue<number>) => {
         hasReachedThresholdUp.value = false;
         hasReachedThresholdDown.value = true;
       }
-    }
+    },
   );
 
   const iconStyleAnimation = useAnimatedStyle(() => {
@@ -106,7 +106,7 @@ const RightAction = (prog: SharedValue<number>, drag: SharedValue<number>) => {
         hasReachedThresholdUp.value = false;
         hasReachedThresholdDown.value = true;
       }
-    }
+    },
   );
 
   const iconStyleAnimation = useAnimatedStyle(() => {
@@ -158,7 +158,7 @@ export const NotificationCard = React.memo(
         : null;
 
     // Format time
-    const timeText = formatDate(notification.createdAt)
+    const timeText = formatDate(notification.createdAt);
 
     const subtitle = getNotificationSubtitle(notification);
 
@@ -216,7 +216,7 @@ export const NotificationCard = React.memo(
           });
         }
       },
-      [handleMarkAsRead, performDelete, cardOpacity, cardScale, isRemoving]
+      [handleMarkAsRead, performDelete, cardOpacity, cardScale, isRemoving],
     );
 
     // Animated style for card removal
@@ -257,7 +257,6 @@ export const NotificationCard = React.memo(
     //   [router]
     // );
 
-
     return (
       <Animated.View style={animatedCardStyle}>
         <ReanimatedSwipeable
@@ -271,7 +270,7 @@ export const NotificationCard = React.memo(
           <Pressable
             onPress={handlePress}
             className={cn(
-              "bg-background-primary/80 rounded-lg _border py-4 px-4"
+              "bg-background-primary/80 rounded-lg _border py-4 px-4",
               // !isRead && "border-primary/30"
             )}>
             <View className="flex-row gap-3">
@@ -295,7 +294,9 @@ export const NotificationCard = React.memo(
                   <ThemeText
                     className={cn(
                       "text-base flex-1 mr-2",
-                      !isRead ? "text-foreground font-bold" : "text-foreground-muted"
+                      !isRead
+                        ? "text-foreground font-bold"
+                        : "text-foreground-muted",
                     )}
                     numberOfLines={1}>
                     {subtitle}
@@ -304,7 +305,9 @@ export const NotificationCard = React.memo(
                     <ThemeText
                       className={cn(
                         "text-xs uppercase_",
-                        !isRead ? "text-foreground-primary" : "text-foreground-muted"
+                        !isRead
+                          ? "text-foreground-primary"
+                          : "text-foreground-muted",
                       )}>
                       {timeText}
                     </ThemeText>
@@ -315,20 +318,22 @@ export const NotificationCard = React.memo(
                   </View>
                 </View>
 
-                <View className="flex-row items-center justify-between mt-1">
+                <View className="flex-row items-center justify-between">
                   <View className="flex-1">
                     {/* Subject (title) */}
                     <ThemeText
                       className={cn(
                         "text-base",
-                        !isRead ? "text-foreground font-bold" : "text-foreground-muted"
+                        !isRead
+                          ? "text-foreground font-bold"
+                          : "text-foreground-muted",
                       )}
                       numberOfLines={1}>
                       {notification.title}
                     </ThemeText>
                     {/* Snippet (description/message) */}
                     <ThemeText
-                      className="text-foreground-muted text-sm mt-1"
+                      className="text-foreground-muted text-sm"
                       numberOfLines={1}>
                       {notification.message}
                     </ThemeText>
@@ -350,7 +355,7 @@ export const NotificationCard = React.memo(
         </ReanimatedSwipeable>
       </Animated.View>
     );
-  }
+  },
 );
 
 NotificationCard.displayName = "NotificationCard";

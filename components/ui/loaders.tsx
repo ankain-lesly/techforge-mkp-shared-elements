@@ -1,13 +1,12 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { TouchableOpacity, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 import Button from "./button";
 import { SkeletonUI } from "./skeleton-ui";
 
 export function PageLoader({ onRetry, isError }: any) {
   return (
-    <SafeAreaView className="flex-1 py-8 px-4 bg-background gap-x-4 items-center justify-between">
+    <View className="py-safe flex-1 py-8 px-6 bg-background gap-x-4 items-center justify-between">
       <View className="w-full">
         {/* Header */}
         <View className="mb-4">
@@ -39,6 +38,6 @@ export function PageLoader({ onRetry, isError }: any) {
           onPress={() => onRetry()}
         />
       )}
-    </SafeAreaView>
+    </View>
   );
 }

@@ -1,5 +1,4 @@
 import { useRequestLocationPermission } from "@/@package/shared/lib/location/permissions";
-import { log } from "@/@package/shared/lib/utils";
 import { LocationCoords } from "@/@package/shared/types";
 import * as Location from "expo-location";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -225,5 +224,5 @@ export const useLocation = (options: HookOptions = {}): HookResult => {
 };
 
 function logMain(...args: any[]): void {
-  log(args);
+  // log(args);
 }

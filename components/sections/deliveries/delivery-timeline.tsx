@@ -1,43 +1,55 @@
 import AssetPreviewModal from "@/@package/shared/components/modal/asset-preview-modal";
 import { useLeeModal } from "@/@package/shared/components/modal/core/lee-modal-hook";
-import StatusTimelineTrackingModal, { StatusTimelineTrackingData } from "@/@package/shared/components/modal/status-timeline-tracking-modal";
+import StatusTimelineTrackingModal, {
+  StatusTimelineTrackingData,
+} from "@/@package/shared/components/modal/status-timeline-tracking-modal";
 import Avatar from "@/@package/shared/components/ui/avatar";
-import Button from '@/@package/shared/components/ui/button';
-import { DeliveryStatusBadge } from '@/@package/shared/components/ui/delivery-status-badge';
+import Button from "@/@package/shared/components/ui/button";
+import { DeliveryStatusBadge } from "@/@package/shared/components/ui/delivery-status-badge";
 import {
   StatusTracker,
   TimelineCompletedIcon,
 } from "@/@package/shared/components/ui/status-timeline";
-import { ThemeText } from '@/@package/shared/components/ui/theme-text';
-import { ThemeColorsMap } from '@/@package/shared/constants/colors';
-import { useThemeColor } from '@/@package/shared/hooks/useThemeColor';
+import { MediaPreviewCard } from "@/@package/shared/components/ui/media-preview-card";
+import { ThemeText } from "@/@package/shared/components/ui/theme-text";
+import { ThemeColorsMap } from "@/@package/shared/constants/colors";
+import { useThemeColor } from "@/@package/shared/hooks/useThemeColor";
 import {
   DELIVERY_STATUS_CONFIG,
+  getDeliveryFullTrackingFlow,
   getDeliveryStatusProgress,
-  getDeliveryTrackingFlow
-} from '@/@package/shared/lib/delivery-utils';
-import { openPhoneNumber } from "@/@package/shared/lib/utils";
-import { Delivery, DeliveryStatus, Order } from '@/@package/shared/types/schema';
-import { Feather, MaterialIcons } from '@expo/vector-icons';
+  getDeliveryTrackingFlow,
+} from "@/@package/shared/lib/delivery-utils";
+import { cn, getTimeAgo, openPhoneNumber } from "@/@package/shared/lib/utils";
+import {
+  Delivery,
+  DeliveryStatus,
+  Order,
+} from "@/@package/shared/types/schema";
+import { Feather, MaterialIcons } from "@expo/vector-icons";
 import { Image } from "expo-image";
-import { router } from 'expo-router';
-import React, { memo, } from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
-import { OrderProgressCircle } from '../orders/order-timeline';
-
+import React, { memo } from "react";
+import { Text, TouchableOpacity, View } from "react-native";
+import { OrderProgressCircle } from "../orders/order-timeline";
 
 interface DeliveryStatusTrackingProps {
   delivery?: Omit<Delivery, "order">;
   order?: Order;
-  previousStepsCount?: number;
+  previousStepsCount?: number | null;
+  showButton?: boolean;
+  fullFlow?: boolean;
 }
 
-interface AssignedCourierCard {
+interface AssignedCourierCardProps {
   logoUrl: string;
   name: string;
   phone: string;
 }
-const AssignedCourierCard = ({ logoUrl, name, phone }: AssignedCourierCard) => (
+const AssignedCourierCard = ({
+  logoUrl,
+  name,
+  phone,
+}: AssignedCourierCardProps) => (
   <View className="flex-row items-center gap-3 bg-foreground/5 p-2 rounded-2xl border border-foreground/5 mt-2">
     <Avatar uri={logoUrl} size={32} />
     <View className="flex-1">
@@ -50,21 +62,23 @@ const AssignedCourierCard = ({ logoUrl, name, phone }: AssignedCourierCard) => (
     </View>
     <TouchableOpacity
       onPress={() => openPhoneNumber(phone)}
-      className="size-8 rounded-lg bg-primary/10 items-center justify-center"
-    >
+      className="size-8 rounded-lg bg-primary/10 items-center justify-center">
       <Feather name="phone" size={14} color={"grey"} />
     </TouchableOpacity>
   </View>
-)
+);
 
 export function DeliveryStatusTracking({
   delivery,
   previousStepsCount = 0,
+  showButton = true,
+  fullFlow = false,
 }: DeliveryStatusTrackingProps) {
-  if (!delivery) return null;
-
   const { colors } = useThemeColor();
   const modal = useLeeModal();
+
+  if (!delivery) return null;
+
   const progressPercentage = getDeliveryStatusProgress(delivery.status);
 
   const handlePreviewAsset = (url: string, title?: string) => {
@@ -83,64 +97,142 @@ export function DeliveryStatusTracking({
         subtitle: "Tracking order delivery progress",
         // subtitle: `Order #${delivery.order?.number || delivery.orderId}`,
         currentStatus: delivery.status,
-        flow: getDeliveryTrackingFlow(delivery),
+        flow: getDeliveryFullTrackingFlow(delivery),
         statusConfigs: DELIVERY_STATUS_CONFIG as any,
         history: delivery.history as any,
         progress: progressPercentage,
-        renderContent: (status) => renderStatusContent(status as DeliveryStatus),
+        renderContent: (status) =>
+          renderStatusContent(status as DeliveryStatus),
       },
     });
   };
 
-  const renderStatusIcon = (status: DeliveryStatus, isCompleted: boolean, isCurrent: boolean) => {
+  const renderStatusIcon = (
+    status: DeliveryStatus,
+    isCompleted: boolean,
+    isCurrent: boolean,
+  ) => {
     if (status === "completed") return <TimelineCompletedIcon />;
     const config = DELIVERY_STATUS_CONFIG[status];
-    if (config?.featherIcon) return <Feather name={config.featherIcon} size={18} color={isCompleted || isCurrent ? "white" : colors.foregroundMuted} />;
-    if (config?.materialIcon) return <MaterialIcons name={config.materialIcon as any} size={20} color={isCompleted || isCurrent ? "white" : colors.foregroundMuted} />;
+    if (config?.featherIcon)
+      return (
+        <Feather
+          name={config.featherIcon}
+          size={18}
+          color={isCompleted || isCurrent ? "white" : colors.foregroundMuted}
+        />
+      );
+    if (config?.materialIcon)
+      return (
+        <MaterialIcons
+          name={config.materialIcon as any}
+          size={20}
+          color={isCompleted || isCurrent ? "white" : colors.foregroundMuted}
+        />
+      );
     return undefined;
   };
 
   const renderStatusContent = (status: DeliveryStatus) => {
-    // 1. Driver assigned info
-    if (status === "assigned" && delivery.driver) {
-      const driver = delivery.driver;
-      return (
-        <AssignedCourierCard logoUrl={driver.logoUrl} name={driver.name} phone={driver.phone} />
+    const statusHistory = delivery.history?.filter((s) => s.status === status);
+    const components = [];
 
-      );
-    }
-    // 1.1. Vendor Driver assigned info
-    if (status === "assigned" && delivery.vendor) {
-      const vendor = delivery.vendor;
-      return (
-        <AssignedCourierCard logoUrl={vendor.logoUrl} name={vendor.name} phone={vendor.phone} />
-      );
+    // 1. Driver assigned info
+    if (status === "assigned") {
+      if (delivery.driver) {
+        components.push(
+          <AssignedCourierCard
+            key="driver"
+            logoUrl={delivery.driver.logoUrl}
+            name={delivery.driver.name}
+            phone={delivery.driver.phone}
+          />,
+        );
+      } else if (delivery.vendor) {
+        components.push(
+          <AssignedCourierCard
+            key="vendor"
+            logoUrl={delivery.vendor.logoUrl}
+            name={delivery.vendor.name}
+            phone={delivery.vendor.phone}
+          />,
+        );
+      }
     }
 
     // 2. Proof of delivery/pickup media
-    const mediaType = status === "picked_up" ? "delivery_pickup" : status === "delivered" ? "delivery_dropoff" : null;
-    const relevantMedia = delivery.media?.filter(m => m.type === mediaType);
+    const mediaType =
+      status === "picked_up"
+        ? "delivery_pickup"
+        : status === "delivered"
+          ? "delivery_dropoff"
+          : null;
+    const relevantMedia = delivery.media?.filter((m) => m.type === mediaType);
 
     if (relevantMedia && relevantMedia.length > 0) {
-      return (
-        <View className="flex-row flex-wrap gap-2 mt-3">
+      components.push(
+        <View key="media" className="gap-2 mt-2">
           {relevantMedia.map((m, i) => (
-            <TouchableOpacity
+            <MediaPreviewCard
               key={i}
-              onPress={() => handlePreviewAsset(m.path!, `Proof of ${status.replace("_", " ")}`)}
-              className="size-16 rounded-xl overflow-hidden border border-foreground/10 bg-foreground/5"
-            >
-              <Image source={{ uri: m.path }} style={{ width: '100%', height: '100%' }} contentFit="cover" />
-              <View className="absolute inset-0 bg-black/10 items-center justify-center">
-                <Feather name="maximize-2" size={12} color="white" />
-              </View>
-            </TouchableOpacity>
+              path={m.path!}
+              label={`Proof of ${status.replace("_", " ")}`}
+              onPress={() =>
+                handlePreviewAsset(
+                  m.path!,
+                  `Proof of ${status.replace("_", " ")}`,
+                )
+              }
+            />
           ))}
-        </View>
+        </View>,
       );
     }
 
-    return null;
+    // 3. Status History Notes
+    if (statusHistory && statusHistory.length > 0) {
+      const notes = statusHistory
+        .map((item, idx) => {
+          if (!item.notes) return null;
+          const isIssue = (item as any).isIssue;
+          return (
+            <View
+              key={item.id || idx}
+              className={cn(
+                "px-3 py-2 rounded-lg",
+                isIssue ? "bg-destructive/10" : "bg-foreground/5",
+              )}>
+              <ThemeText
+                className={cn(
+                  "text-[10px]",
+                  isIssue ? "text-destructive" : "text-foreground-muted",
+                )}>
+                {new Date(item.timestamp).toLocaleString()}
+              </ThemeText>
+              <ThemeText
+                className={cn(
+                  "text-xs mt-1 italic",
+                  isIssue ? "text-destructive font-medium" : "text-foreground",
+                )}>
+                {item.notes}
+              </ThemeText>
+            </View>
+          );
+        })
+        .filter(Boolean);
+
+      if (notes.length > 0) {
+        components.push(
+          <View key="notes" className="gap-2 mt-2">
+            {notes}
+          </View>,
+        );
+      }
+    }
+
+    if (components.length === 0) return null;
+
+    return <View className="gap-2">{components}</View>;
   };
 
   return (
@@ -148,14 +240,15 @@ export function DeliveryStatusTracking({
       title="Delivery Progress"
       subtitle="Track your delivery status"
       currentStatus={delivery.status}
-      flow={getDeliveryTrackingFlow(delivery)}
+      flow={fullFlow ? getDeliveryFullTrackingFlow(delivery) : getDeliveryTrackingFlow(delivery)}
       statusConfigs={DELIVERY_STATUS_CONFIG}
       history={delivery.history}
-      previousStepsCount={previousStepsCount}
+      previousStepsCount={previousStepsCount ?? undefined}
       progress={progressPercentage}
-      renderIcon={(status, isCompleted, isCurrent) => renderStatusIcon(status, isCompleted, isCurrent)}
-      renderContent={(status) => renderStatusContent(status)}
-    >
+      renderIcon={(status, isCompleted, isCurrent) =>
+        renderStatusIcon(status, isCompleted, isCurrent)
+      }
+      renderContent={(status) => renderStatusContent(status)}>
       {/* Additional Info Cards */}
       <View className="mt-4 gap-3">
         {/* {delivery.order?.code && (
@@ -168,22 +261,28 @@ export function DeliveryStatusTracking({
           </View>
         )} */}
 
-        <Button
-          text="Full Tracking Details"
-          variant="outline"
-          size="sm"
-          onPress={handleViewFullHistory}
-          className="mt-2 border-primary/20"
-          textClassName="text-primary font-bold"
-          rightIcon="chevron-right"
-        />
-
+        {showButton && (
+          <Button
+            text="Full Tracking Details"
+            variant="outline"
+            size="sm"
+            onPress={handleViewFullHistory}
+            className="mt-2 border-primary/20"
+            textClassName="text-primary font-bold"
+            rightIcon="chevron-right"
+          />
+        )}
       </View>
     </StatusTracker>
   );
 }
 
-export default function DeliveryTimeline({ order, delivery, previousStepsCount }: DeliveryStatusTrackingProps) {
+export default function DeliveryTimeline({
+  delivery,
+  previousStepsCount,
+  fullFlow,
+  showButton
+}: DeliveryStatusTrackingProps) {
   const { colors } = useThemeColor();
 
   if (!delivery) return null;
@@ -192,17 +291,16 @@ export default function DeliveryTimeline({ order, delivery, previousStepsCount }
 
   const currentStatus = delivery?.status || "pending";
 
-  const progress = getDeliveryStatusProgress(currentStatus)
-
-  // Check if vendor handles delivery
-  const isVendorDriver = order?.vendorId === order?.delivery?.vendorId;
+  const progress = getDeliveryStatusProgress(currentStatus);
 
   return (
     <View className="p-6">
       <View className="p-4 bg-card rounded-2xl">
         <View className="flex-row justify-between items-center mb-6">
           <View className="flex-row items-center gap-4">
-            <Text className="text-foreground text-lg font-bold tracking-tight">Delivery Progress</Text>
+            <Text className="text-foreground text-lg font-bold tracking-tight">
+              Delivery Progress
+            </Text>
             <View className="flex-row items-center gap-2">
               <DeliveryStatusBadge status={currentStatus} />
               {/* <Text className="text-foreground-muted text-xs">
@@ -218,79 +316,114 @@ export default function DeliveryTimeline({ order, delivery, previousStepsCount }
           </View>
 
           {/* <Button text="View Map" variant="secondary" size="sm" /> */}
-          <OrderProgressCircle
-            progress={progress}
-            color={colors.secondary}
+          <OrderProgressCircle progress={progress} color={colors.secondary} />
+        </View>
+
+        <View className="p-2">
+          <DeliveryStatusTracking
+            delivery={delivery}
+            fullFlow={fullFlow}
+            showButton={showButton}
+            previousStepsCount={previousStepsCount}
           />
         </View>
-
-        <View className="p-2" >
-          <DeliveryStatusTracking delivery={delivery} previousStepsCount={previousStepsCount} />
-        </View>
-
-        {isVendorDriver && (
-          <View className='pt-2'>
-            <Button
-              text="Continue Delivery"
-              variant="primary"
-              // size="sm"
-              onPress={() => router.push(`/deliveries/${delivery.id}`)}
-              // className="mt-2 border-primary/20"
-              // textClassName="text-primary font-bold"
-              rightIcon="activity"
-            />
-          </View>
-        )}
       </View>
     </View>
-
   );
 }
 
 /* Helper Sub-components */
 
-const TabButton = ({ label, active, onPress, colors }: { label: string, active: boolean, onPress: () => void, colors: ThemeColorsMap }) => (
+const TabButton = ({
+  label,
+  active,
+  onPress,
+  colors,
+}: {
+  label: string;
+  active: boolean;
+  onPress: () => void;
+  colors: ThemeColorsMap;
+}) => (
   <TouchableOpacity
     onPress={onPress}
-    className={`flex-1 py-2 rounded-lg items-center ${active ? 'bg-card shadow-sm' : ''}`}
-  >
-    <Text className={`text-xs font-bold ${active ? 'text-primary' : 'text-foreground-muted'}`}>
+    className={`flex-1 py-2 rounded-lg items-center ${active ? "bg-card shadow-sm" : ""}`}>
+    <Text
+      className={`text-xs font-bold ${active ? "text-primary" : "text-foreground-muted"}`}>
       {label}
     </Text>
   </TouchableOpacity>
 );
 
-const CompactInfoRow = ({ icon, label, value, colors }: { icon: keyof typeof Feather.glyphMap, label: string, value: string, colors: ThemeColorsMap }) => (
+const CompactInfoRow = ({
+  icon,
+  label,
+  value,
+  colors,
+}: {
+  icon: keyof typeof Feather.glyphMap;
+  label: string;
+  value: string;
+  colors: ThemeColorsMap;
+}) => (
   <View className="flex-row items-center justify-between">
     <View className="flex-row items-center" style={{ gap: 8 }}>
       <Feather name={icon} size={14} color={colors.primary} />
       <Text className="text-xs text-foreground-muted">{label}</Text>
     </View>
-    <Text className="text-xs font-bold text-foreground flex-1 text-right ml-4" numberOfLines={1}>
+    <Text
+      className="text-xs font-bold text-foreground flex-1 text-right ml-4"
+      numberOfLines={1}>
       {value}
     </Text>
   </View>
 );
 
-
-const SectionHeader = ({ icon, title, colors }: { icon: keyof typeof MaterialIcons.glyphMap, title: string, colors: ThemeColorsMap }) => (
+const SectionHeader = ({
+  icon,
+  title,
+  colors,
+}: {
+  icon: keyof typeof MaterialIcons.glyphMap;
+  title: string;
+  colors: ThemeColorsMap;
+}) => (
   <View className="flex-row items-center" style={{ gap: 8 }}>
     <MaterialIcons name={icon} size={18} color={colors.primary} />
-    <Text className="text-foreground text-base font-bold tracking-tight">{title}</Text>
+    <Text className="text-foreground text-base font-bold tracking-tight">
+      {title}
+    </Text>
   </View>
 );
 
-
-const DeliveryInfoRow = ({ icon, label, value, colors }: { icon: keyof typeof Feather.glyphMap; label: string; value: string; colors: ThemeColorsMap }) => (
+const DeliveryInfoRow = ({
+  icon,
+  label,
+  value,
+  colors,
+}: {
+  icon: keyof typeof Feather.glyphMap;
+  label: string;
+  value: string;
+  colors: ThemeColorsMap;
+}) => (
   <View className="flex-row items-start" style={{ gap: 10 }}>
-    <Feather name={icon} size={16} color={colors.foregroundMuted} style={{ marginTop: 2 }} />
+    <Feather
+      name={icon}
+      size={16}
+      color={colors.foregroundMuted}
+      style={{ marginTop: 2 }}
+    />
     <View className="flex-1">
       <Text className="text-foreground-muted text-xs font-medium">{label}</Text>
-      <Text className="text-foreground text-sm font-medium mt-0.5" numberOfLines={3}>{value}</Text>
+      <Text
+        className="text-foreground text-sm font-medium mt-0.5"
+        numberOfLines={3}>
+        {value}
+      </Text>
     </View>
   </View>
 );
-
 
 interface InfoRowProps {
   icon: keyof typeof Feather.glyphMap;
@@ -299,26 +432,29 @@ interface InfoRowProps {
   multiline?: boolean;
 }
 
-export const InfoRow = memo(({ icon, label, value, multiline }: InfoRowProps) => {
-  const { colors } = useThemeColor();
+export const InfoRow = memo(
+  ({ icon, label, value, multiline }: InfoRowProps) => {
+    const { colors } = useThemeColor();
 
-  return (
-    <View className="flex-row items-start gap-3">
-      <View className="w-9 h-9 rounded-full bg-background-primary items-center justify-center">
-        <Feather name={icon} size={16} color={colors.foregroundPrimary} />
+    return (
+      <View className="flex-row items-start gap-3">
+        <View className="w-9 h-9 rounded-full bg-background-primary items-center justify-center">
+          <Feather name={icon} size={16} color={colors.foregroundPrimary} />
+        </View>
+        <View className="flex-1">
+          <ThemeText className="text-foreground-primary text-xs">
+            {label}
+          </ThemeText>
+          <ThemeText
+            className="text-foreground font-semibold fx__nt-raleway-semibold text-sm"
+            numberOfLines={multiline ? undefined : 1}>
+            {value}
+          </ThemeText>
+        </View>
       </View>
-      <View className="flex-1">
-        <ThemeText className="text-foreground-primary text-xs">{label}</ThemeText>
-        <ThemeText
-          className="text-foreground font-semibold fx__nt-raleway-semibold text-sm"
-          numberOfLines={multiline ? undefined : 1}>
-          {value}
-        </ThemeText>
-      </View>
-    </View>
-  );
-});
-
+    );
+  },
+);
 
 InfoRow.displayName = "InfoRow";
 
@@ -397,13 +533,11 @@ InfoRow.displayName = "InfoRow";
 //                 multiline
 //               />
 
-
 //               <InfoRow
 //                 icon="divide-circle"
 //                 label="Delivery Fee"
 //                 value={`XAF ${delivery?.deliveryFee}`}
 //               />
-
 
 //               {delivery.driver?.name && (
 //                 <InfoRow icon="user" label="Driver" value={

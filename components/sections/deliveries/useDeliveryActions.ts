@@ -27,7 +27,8 @@ import { calculateDeliverySummary } from "@/@package/shared/lib/utils";
 import { Href, useRouter } from "expo-router";
 
 interface DeliveryActionRoutes {
-  deliveries: Href
+  deliveries: Href;
+  deliveryNavigation: (id: string) => Href;
 }
 
 export interface DeliveryPromptOptions {
@@ -44,18 +45,14 @@ export interface DeliveryPromptOptions {
 }
 
 export interface DeliveryActionsProps {
-  routes: DeliveryActionRoutes
-  filter?: DeliveryContextActionsKeys[]
-  prompts: DeliveryPromptOptions
+  routes: DeliveryActionRoutes;
+  filter?: DeliveryContextActionsKeys[];
+  prompts: DeliveryPromptOptions;
 }
 
 export function useDeliveryActions(
   delivery: Delivery,
-  {
-    routes,
-    filter,
-    prompts,
-  }: DeliveryActionsProps
+  { routes, filter, prompts }: DeliveryActionsProps,
 ) {
   const modal = useLeeModal();
   const { pickup, dropoff } = getLocations(delivery);
@@ -72,6 +69,7 @@ export function useDeliveryActions(
     try {
       await acceptMutation.mutateAsync({ deliveryId: delivery.id });
       LToast.success("Delivery accepted. Proceed to pickup");
+      router.push(routes.deliveryNavigation(delivery.id) || routes.deliveries);
     } catch (error: any) {
       LToast.error(error?.message || "Something went wrong");
     }
@@ -79,13 +77,13 @@ export function useDeliveryActions(
 
   const handleReject = async (notes: string) => {
     try {
-      modal.loading()
+      modal.loading();
       await rejectMutation.mutateAsync({ deliveryId: delivery.id, notes });
       LToast.success("Delivery rejected successfully");
     } catch (error: any) {
       LToast.error(error?.message || "Something went wrong");
     } finally {
-      modal.hide()
+      modal.hide();
     }
   };
 
@@ -98,7 +96,6 @@ export function useDeliveryActions(
   };
 
   // Open Success Modal
-
   const handleSuccessModal = () => {
     const { driverEarnings } = calculateDeliverySummary(delivery);
     modal.show<SuccessModalProps>({
@@ -121,181 +118,182 @@ export function useDeliveryActions(
   };
 
   // Handle List
-  const handleMenuAction = useCallback(
-    (key: DeliveryContextActionsKeys) => {
-      // Custom Implementation
-      // if availble, run the impl
-      switch (key) {
-        case "find_new_delivery":
-          router.push(routes.deliveries)
-          break;
-        case "call_customer":
-          DeliveryActions.handleCall(delivery, "customer");
-          break;
-        case "call_vendor":
-          DeliveryActions.handleCall(delivery, "vendor");
-          break;
-        case "call_driver":
-          DeliveryActions.handleCall(delivery, "driver");
-          break;
-        case "navigate_pickup":
-          handleNavigatePickup();
-          break;
-        case "navigate_dropoff":
-          handleNavigateDropoff();
-          break;
-        case "accept":
-          modal.confirm({
-            title: "Accept Delivery",
-            message: "Are you ready to start this delivery?",
-            confirmText: "Accept Delivery",
-            onConfirm: async () => {
-              handleAccept();
-            },
-          });
-          break;
-        case "confirm_pickup":
-          modal.show({
-            component: PickupConfirmationModal,
-            data: {
-              deliveryId: delivery.id,
-              orderNumber: delivery.order?.number,
-            },
-            presentation: "bottomFullScreen",
-            // onComplete: async () => {
+  const handleMenuAction = useCallback((key: DeliveryContextActionsKeys) => {
+    // Custom Implementation
+    // if availble, run the impl
+    switch (key) {
+      case "find_new_delivery":
+        router.push(routes.deliveries);
+        break;
+      case "call_customer":
+        DeliveryActions.handleCall(delivery, "customer");
+        break;
+      case "call_vendor":
+        DeliveryActions.handleCall(delivery, "vendor");
+        break;
+      case "call_driver":
+        DeliveryActions.handleCall(delivery, "driver");
+        break;
+      case "navigate_pickup":
+        handleNavigatePickup();
+        break;
+      case "navigate_dropoff":
+        handleNavigateDropoff();
+        break;
+      case "accept":
+        modal.confirm({
+          title: "Accept Delivery",
+          message: "Are you ready to start this delivery?",
+          confirmText: "Accept Delivery",
+          onConfirm: async () => {
+            handleAccept();
+          },
+        });
+        break;
+      case "confirm_pickup":
+        modal.show({
+          component: PickupConfirmationModal,
+          data: {
+            deliveryId: delivery.id,
+            orderNumber: delivery.order?.number,
+          },
+          presentation: "bottomFullScreen",
+          // onComplete: async () => {
 
-            // }
-          });
-          break;
-        case "confirm_delivery":
-          modal.show({
-            component: DeliveryConfirmationModal,
-            data: {
-              deliveryId: delivery.id,
-              orderNumber: delivery.order?.number,
-              customerName: getUsername(delivery, "customer"),
-            },
-            presentation: "bottomFullScreen",
-            onComplete: () => {
-              handleSuccessModal();
-            },
-          });
-          break;
-        case "view_receipt":
-          LToast.info("Receipt feature coming soon");
-          break;
-        case "report_issue":
-          modal.prompt({
-            data: {
-              title: "Report Issue",
-              subTitle: `Tell us what's wrong with Order #${delivery.order?.number}`,
-              confirmText: "Report Issue",
-              confirmVariant: "destructive",
-              reasons: [
-                "Customer unavailable",
-                "Incorrect address",
-                "Vendor closed",
-                "Vehicle breakdown",
-                "Item damaged",
-                "Security concerns",
-              ],
-              showNotes: true,
-              inputLabel: "Additional Notes (Optional)",
-              placeholder: "Provide more details about the issue...",
-            },
-            onComplete: async ({ reason, notes }) => {
-              try {
-                await reportIssueMutation.mutateAsync({
-                  deliveryId: delivery.id,
-                  reason,
-                  notes,
-                });
-                LToast.info("Issue reported to support");
-              } catch (error: any) {
-                LToast.error(error?.message || "Failed to report issue");
-              }
-            },
-          });
-          break;
-        case "reject":
-          modal.confirm({
-            title: "Reject Delivery",
-            message: prompts?.reject?.confirmMessage || "This delivery will no longer be available for you, and other drivers will be able to accept this delivery.",
-            confirmText: "Continue to Reject",
+          // }
+        });
+        break;
+      case "confirm_delivery":
+        modal.show({
+          component: DeliveryConfirmationModal,
+          data: {
+            deliveryId: delivery.id,
+            orderNumber: delivery.order?.number,
+            customerName: getUsername(delivery, "customer"),
+          },
+          presentation: "bottomFullScreen",
+          onComplete: () => {
+            handleSuccessModal();
+          },
+        });
+        break;
+      case "view_receipt":
+        LToast.info("Receipt feature coming soon");
+        break;
+      case "report_issue":
+        modal.prompt({
+          data: {
+            title: "Report Delivery Issue",
+            subTitle: `Tell us what's wrong with Order #${delivery.order?.number}`,
+            confirmText: "Report Issue",
             confirmVariant: "destructive",
-            onConfirm: () => {
-              modal.prompt({
-                data: {
-                  title: "Reject Delivery",
-                  subTitle: "Please select a reason for rejecting this request.",
-                  confirmText: "Reject Delivery",
-                  confirmVariant: "destructive",
-                  inputLabel: "Additional Details",
-                  placeholder: "Why are you rejecting this request?",
-                  reasons: prompts?.reject?.reasons,
-                },
-                onComplete: async ({ reason }) => {
-                  handleReject(reason);
-                },
+            reasons: [
+              "Customer unavailable",
+              "Incorrect address",
+              "Vendor closed",
+              "Vehicle breakdown",
+              "Item damaged",
+              "Security concerns",
+              "Delivery Area Unsafe",
+              "App Technical Issue",
+            ],
+            showNotes: true,
+            inputLabel: "Additional Notes (Optional)",
+            placeholder: "Provide more details about the issue...",
+          },
+          onComplete: async ({ reason, notes }) => {
+            try {
+              await reportIssueMutation.mutateAsync({
+                deliveryId: delivery.id,
+                reason,
+                notes,
               });
-            },
-          });
-          break;
-        case "cancel":
-          modal.prompt({
-            data: {
-              title: "Cancel Delivery",
-              subTitle: "Are you sure you want to cancel this delivery?",
-              confirmText: "Yes, Cancel",
-              confirmVariant: "destructive",
-              inputLabel: "Additional Details",
-              placeholder: "Why is this delivery being cancelled?",
-              reasons: prompts?.cancel?.reasons,
-            },
-            onComplete: async ({ reason }) => {
-              try {
-                await cancelMutation.mutateAsync({
-                  deliveryId: delivery.id,
-                  reason,
-                });
-                LToast.success("Delivery cancelled");
-              } catch (error: any) {
-                LToast.error(error?.message || "Failed to cancel delivery");
-              }
-            },
-          });
-          break;
-        case "reopen":
-          modal.prompt({
-            data: {
-              title: "Reopen Delivery",
-              subTitle: "Restore this delivery to active status?",
-              confirmText: "Reopen",
-              confirmVariant: "primary",
-              inputLabel: "Additional Details",
-              placeholder: "Why are you reopening this delivery?",
-              reasons: prompts?.reopen?.reasons,
-            },
-            onComplete: async ({ reason }) => {
-              try {
-                await reopenMutation.mutateAsync({
-                  deliveryId: delivery.id,
-                  reason,
-                });
-                LToast.success("Delivery reopened");
-              } catch (error: any) {
-                LToast.error(error?.message || "Failed to reopen delivery");
-              }
-            },
-          });
-          break;
-        default:
-          // Optionally handle unknown action
-          break;
-      }
-    },
-    [],
-  );
+              LToast.info("Issue reported to support");
+            } catch (error: any) {
+              LToast.error(error?.message || "Failed to report issue");
+            }
+          },
+        });
+        break;
+      case "reject":
+        modal.confirm({
+          title: "Reject Delivery",
+          message:
+            prompts?.reject?.confirmMessage ||
+            "This delivery will no longer be available for you, and other drivers will be able to accept this delivery.",
+          confirmText: "Continue to Reject",
+          confirmVariant: "destructive",
+          onConfirm: () => {
+            modal.prompt({
+              data: {
+                title: "Reject Delivery",
+                subTitle: "Please select a reason for rejecting this request.",
+                confirmText: "Reject Delivery",
+                confirmVariant: "destructive",
+                inputLabel: "Additional Details",
+                placeholder: "Why are you rejecting this request?",
+                reasons: prompts?.reject?.reasons,
+              },
+              onComplete: async ({ reason }) => {
+                handleReject(reason);
+              },
+            });
+          },
+        });
+        break;
+      case "cancel":
+        modal.prompt({
+          data: {
+            title: "Cancel Delivery",
+            subTitle: "Are you sure you want to cancel this delivery?",
+            confirmText: "Yes, Cancel",
+            confirmVariant: "destructive",
+            inputLabel: "Additional Details",
+            placeholder: "Why is this delivery being cancelled?",
+            reasons: prompts?.cancel?.reasons,
+          },
+          onComplete: async ({ reason }) => {
+            try {
+              await cancelMutation.mutateAsync({
+                deliveryId: delivery.id,
+                reason,
+              });
+              LToast.success("Delivery cancelled");
+            } catch (error: any) {
+              LToast.error(error?.message || "Failed to cancel delivery");
+            }
+          },
+        });
+        break;
+      case "reopen":
+        modal.prompt({
+          data: {
+            title: "Reopen Delivery",
+            subTitle: "Restore this delivery to active status?",
+            confirmText: "Reopen",
+            confirmVariant: "primary",
+            inputLabel: "Additional Details",
+            placeholder: "Why are you reopening this delivery?",
+            reasons: prompts?.reopen?.reasons,
+          },
+          onComplete: async ({ reason }) => {
+            try {
+              await reopenMutation.mutateAsync({
+                deliveryId: delivery.id,
+                reason,
+              });
+              LToast.success("Delivery reopened");
+            } catch (error: any) {
+              LToast.error(error?.message || "Failed to reopen delivery");
+            }
+          },
+        });
+        break;
+      default:
+        // Optionally handle unknown action
+        break;
+    }
+  }, []);
 
   return { handleMenuAction };
 }

@@ -1,6 +1,9 @@
 import { env } from "@/config/env";
 import axios, { AxiosError } from "axios";
-import { log } from "../../utils";
+
+const logAxios = (...args: any[]) => {
+  // log("🍟 WS START>>>>>>>>>>", args, "🍟 WS END>>>>>>>>>>");
+};
 
 const API_BASE_URL = env.APP_API_URL;
 const SHOULD_LOG = __DEV__; // Only log in development
@@ -50,21 +53,13 @@ apiClient.interceptors.request.use(
     }
 
     if (SHOULD_LOG) {
-      // log("/////////////////////////");
-      log("🔄 Request:");
-      log(
-        JSON.stringify(
-          {
-            url: `${config.method?.toUpperCase()} 🌐 ${config.baseURL}${config.url}`,
-            data: config.data,
-            hasAuth: !!token,
-            // method: `${config.method?.toUpperCase()}`,
-            // headers: config.headers,
-          },
-          null,
-          2,
-        ),
-      );
+      logAxios("🔄 Request:", {
+        url: `${config.method?.toUpperCase()} 🌐 ${config.baseURL}${config.url}`,
+        data: config.data,
+        hasAuth: !!token,
+        // method: `${config.method?.toUpperCase()}`,
+        // headers: config.headers,
+      });
     }
 
     return config;
@@ -79,18 +74,11 @@ apiClient.interceptors.request.use(
 apiClient.interceptors.response.use(
   (response) => {
     if (SHOULD_LOG) {
-      log("✅ Response:");
-      log(
-        JSON.stringify(
-          {
-            url: `${response.status} ♻ ${response.config.url}`,
-            // status: `${response.status}`,
-            // data: response.data,
-          },
-          null,
-          2,
-        ),
-      );
+      logAxios("✅ Response:", {
+        url: `${response.status} ♻ ${response.config.baseURL}${response.config.url}`,
+        // status: `${response.status}`,
+        // data: response.data,
+      });
     }
 
     return response;
@@ -104,19 +92,12 @@ apiClient.interceptors.response.use(
     const originalRequest = error.config as any;
 
     if (SHOULD_LOG) {
-      log("❌ Response Error:");
-      log(
-        JSON.stringify(
-          {
-            url: originalRequest?.url,
-            status: error.response?.status,
-            message: error.message,
-            data: error.response?.data,
-          },
-          null,
-          2,
-        ),
-      );
+      log("❌ Response Error:", {
+        url: originalRequest.baseURL + originalRequest?.url,
+        status: error.response?.status,
+        message: error.message,
+        data: error.response?.data,
+      });
     }
 
     // Handle 401 Unauthorized

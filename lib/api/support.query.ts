@@ -43,7 +43,7 @@ export interface CreateTicketInput {
 export const useGetTickets = (filters = "") => {
   return useInfiniteQuery({
     queryKey: ["tickets", filters].filter(Boolean),
-    queryFn: async ({pageParam}) => {
+    queryFn: async ({ pageParam }) => {
       const sep = filters ? "&" : "";
 
       return await makePaginatedRequest<SupportTicket[]>(
@@ -166,7 +166,7 @@ export const useUpdateTicket = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ticketId, ...payload}: {
+    mutationFn: async ({ ticketId, ...payload }: {
       ticketId: string;
       status?: string;
       priority?: string;
@@ -265,20 +265,20 @@ export const formatStatus = (status: string): string => {
 /**
  * Get category display name
  */
-export const getCategoryName = (category: string): string => {
-  const categories: Record<string, string> = {
-    payment_problems: "Payment Issues",
-    app_technical_issues: "Technical Issues",
-    vendor_onboarding: "Onboarding Help",
-    account_issues: "Account Problems",
-    feedback_suggestion: "Feedback & Suggestions",
-    delivery_issues: "Delivery Problems",
-    order_problems: "Order Issues",
-    general_inquiry: "General Inquiry",
-    other: "Other",
-  };
-  return categories[category] || category;
-};
+// export const getCategoryName = (category: string): string => {
+//   const categories: Record<string, string> = {
+//     payment_problems: "Payment Issues",
+//     app_technical_issues: "Technical Issues",
+//     vendor_onboarding: "Onboarding Help",
+//     account_issues: "Account Problems",
+//     feedback_suggestion: "Feedback & Suggestions",
+//     delivery_issues: "Delivery Problems",
+//     order_problems: "Order Issues",
+//     general_inquiry: "General Inquiry",
+//     other: "Other",
+//   };
+//   return categories[category] || category;
+// };
 
 /**
  * Support ticket categories for vendors

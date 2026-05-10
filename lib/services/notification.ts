@@ -1,13 +1,16 @@
 // services/notification/MainNotificationService.ts
 
-import * as Application from 'expo-application';
+import * as Application from "expo-application";
 import Constants from "expo-constants";
 import * as Device from "expo-device";
 import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
-import { registerExpoPushToken, RegisterPushTokenAppId, RegisterPushTokenInput } from "../../lib/api/notification.query";
+import {
+  registerExpoPushToken,
+  RegisterPushTokenAppId,
+  RegisterPushTokenInput,
+} from "../../lib/api/notification.query";
 import { storageUtil } from "../../lib/storage-util";
-import { log } from "../../lib/utils";
 
 /* ---------- Types ---------- */
 
@@ -15,18 +18,21 @@ export type NotificationCategory =
   | "order_update"
   | "delivery_update"
   | "marketing"
+  | "earnings_update";
 
 export type NotificationChannel =
   | "order"
   | "marketing"
   | "delivery"
   | "support"
+  | "earnings";
 
-export type NotificationCategoryConfig<T extends string = NotificationCategory> = Record<T, Notifications.NotificationAction[]>
+export type NotificationCategoryConfig<
+  T extends string = NotificationCategory,
+> = Record<T, Notifications.NotificationAction[]>;
 
-const defaultCategories: NotificationCategoryConfig =
-{
-  "delivery_update": [
+const defaultCategories: NotificationCategoryConfig = {
+  delivery_update: [
     {
       buttonTitle: "View Delivery",
       identifier: "ACTION_VIEW_DELIVERY",
@@ -38,7 +44,7 @@ const defaultCategories: NotificationCategoryConfig =
       options: { opensAppToForeground: true, isDestructive: false },
     },
   ],
-  "order_update": [
+  order_update: [
     {
       buttonTitle: "View Order",
       identifier: "ACTION_VIEW_ORDER",
@@ -50,7 +56,7 @@ const defaultCategories: NotificationCategoryConfig =
       options: { opensAppToForeground: true, isDestructive: false },
     },
   ],
-  "marketing": [
+  marketing: [
     {
       buttonTitle: "View Details",
       identifier: "ACTION_VIEW_OFFER",
@@ -62,9 +68,17 @@ const defaultCategories: NotificationCategoryConfig =
       options: { opensAppToForeground: false, isDestructive: false },
     },
   ],
-}
+  earnings_update: [
+    {
+      buttonTitle: "View Earnings",
+      identifier: "ACTION_VIEW_EARNINGS",
+      options: { opensAppToForeground: true, isDestructive: false },
+    },
+  ],
+};
 
-export type NotificationChannelConfig<T extends string = NotificationChannel> = Record<T, Notifications.NotificationChannelInput>
+export type NotificationChannelConfig<T extends string = NotificationChannel> =
+  Record<T, Notifications.NotificationChannelInput>;
 
 /* Default Notification Channels Config */
 export const defaultChannels: NotificationChannelConfig = {
@@ -96,7 +110,14 @@ export const defaultChannels: NotificationChannelConfig = {
     // sound: NOTIFICATION_CHANNELS_KEYS.DELIVERY,
     description: "Notifications for new delivery",
   },
-}
+  earnings: {
+    name: "Earnings Notifications",
+    importance: Notifications.AndroidImportance.HIGH,
+    vibrationPattern: [0, 250, 250, 250],
+    // sound: NOTIFICATION_CHANNELS_KEYS.EARNINGS,
+    description: "Notifications for earnings updates",
+  },
+};
 
 /* Utils */
 function resolveDefaultProjectId(): string | undefined {
@@ -128,22 +149,22 @@ export abstract class NotificationServiceCore {
   /* ---------- lifecycle ---------- */
 
   async initialize() {
-    notifyLog("Initializeing Notification")
+    notifyLog("Initializeing Notification");
     if (this.initialized) return notifyLog("App Already initialized");
     if (!this.appId) {
-      notifyLog("⚠️⚠️⚠️⚠️⚠️⚠️Please provide platform app id")
-      throw new Error("Please provide platform app id")
+      notifyLog("⚠️⚠️⚠️⚠️⚠️⚠️Please provide platform app id");
+      throw new Error("Please provide platform app id");
     }
 
     try {
       await this.setupAndroidChannels();
       await this.setupCategories();
-      
-      // Run push registration in the background. 
-      // This prevents the app from hanging if the Expo push server is unreachable 
+
+      // Run push registration in the background.
+      // This prevents the app from hanging if the Expo push server is unreachable
       // (e.g., when testing on a local network without internet access).
-      this.registerForPushNotifications().catch((e) => 
-        notifyLog("Background push registration failed:", e)
+      this.registerForPushNotifications().catch((e) =>
+        notifyLog("Background push registration failed:", e),
       );
 
       this.setupListeners();
@@ -192,7 +213,7 @@ export abstract class NotificationServiceCore {
   }
 
   protected abstract onNotificationResponse(
-    response: Notifications.NotificationResponse
+    response: Notifications.NotificationResponse,
   ): void;
 
   // Setup notification channels for Android only
@@ -214,10 +235,7 @@ export abstract class NotificationServiceCore {
   protected async setupCategories() {
     for (const [identifier, actions] of Object.entries(this._getCategories())) {
       // notifyLog({ identifier, actions })
-      await Notifications.setNotificationCategoryAsync(
-        identifier,
-        actions
-      );
+      await Notifications.setNotificationCategoryAsync(identifier, actions);
     }
   }
 
@@ -258,11 +276,11 @@ export abstract class NotificationServiceCore {
             greeting,
             userName,
             motivation: randomMotivation,
-            timestamp: Date.now()
+            timestamp: Date.now(),
           },
           sound: "default",
         },
-        { seconds: 2 }
+        { seconds: 2 },
       );
 
       // Save the date to prevent multiple greetings per day
@@ -300,7 +318,7 @@ export abstract class NotificationServiceCore {
     const projectId = resolveDefaultProjectId();
     if (!projectId) {
       notifyLog(
-        "Push token failed: projectId not found. In dev/production builds ensure app.json has extra.eas.projectId (or run with EAS so it is set)."
+        "Push token failed: projectId not found. In dev/production builds ensure app.json has extra.eas.projectId (or run with EAS so it is set).",
       );
       return;
     }
@@ -312,35 +330,39 @@ export abstract class NotificationServiceCore {
 
       if (savedToken) {
         this.expoPushToken = savedToken;
-        notifyLog("Push token found in storage, skipping Expo and backend calls.");
+        notifyLog(
+          "Push token found in storage, skipping Expo and backend calls.",
+        );
         return savedToken;
       }
 
-      const tokenResponse = await Notifications.getExpoPushTokenAsync({ projectId });
+      const tokenResponse = await Notifications.getExpoPushTokenAsync({
+        projectId,
+      });
       const token = tokenResponse.data;
 
-
       // Application version (from app.json)
-      const appVersion = Application.nativeApplicationVersion || Constants.expoConfig?.version;
+      const appVersion =
+        Application.nativeApplicationVersion || Constants.expoConfig?.version;
 
       // Device ID (Platform-specific)
       let deviceId = null;
-      if (Platform.OS === 'android') {
+      if (Platform.OS === "android") {
         deviceId = Application.getAndroidId(); // Android ID
-      } else if (Platform.OS === 'ios') {
+      } else if (Platform.OS === "ios") {
         deviceId = await Application.getIosIdForVendorAsync(); // IDFV
       }
       // 2. Collect Device Metadata
       const deviceData: RegisterPushTokenInput = {
-        deviceName: Device.deviceName,                 // e.g., "John's iPhone"
-        deviceId: deviceId,                           // Unique ID
-        osVersion: Device.osVersion,                 // e.g., "15.4"
-        appVersion: appVersion,                       // e.g., "1.0.0"
-        manufacturer: Device.manufacturer,           // e.g., "Apple"
+        deviceName: Device.deviceName, // e.g., "John's iPhone"
+        deviceId: deviceId, // Unique ID
+        osVersion: Device.osVersion, // e.g., "15.4"
+        appVersion: appVersion, // e.g., "1.0.0"
+        manufacturer: Device.manufacturer, // e.g., "Apple"
         model: Device.modelName,
         token,
         platform: "mobile",
-        appId: this.appId!,               // e.g., "iPhone 13"
+        appId: this.appId!, // e.g., "iPhone 13"
       };
 
       // 3. Register with backend
@@ -356,7 +378,7 @@ export abstract class NotificationServiceCore {
       const message = e instanceof Error ? e.message : String(e);
       notifyLog("Expo push token failed:", message);
       notifyLog(
-        "[Notifications] Dev/production builds need FCM (Android) and APNs (iOS) credentials. Run `eas credentials` or add FCM key + google-services.json for Android. See https://docs.expo.dev/push-notifications/push-notifications-setup"
+        "[Notifications] Dev/production builds need FCM (Android) and APNs (iOS) credentials. Run `eas credentials` or add FCM key + google-services.json for Android. See https://docs.expo.dev/push-notifications/push-notifications-setup",
       );
     }
   }
@@ -381,13 +403,13 @@ export abstract class NotificationServiceCore {
   private setupListeners() {
     // Listener for notifications received while app is foregrounded
     this.notificationListener = Notifications.addNotificationReceivedListener(
-      (n) => notifyLog("Notification received", n)
+      (n) => notifyLog("Notification received", n),
     );
 
     // Listener for when user taps on notification
     this.responseListener =
       Notifications.addNotificationResponseReceivedListener((r) =>
-        this.onNotificationResponse(r)
+        this.onNotificationResponse(r),
       );
   }
 
@@ -395,15 +417,14 @@ export abstract class NotificationServiceCore {
 
   async schedule(
     content: Notifications.NotificationContentInput,
-    config?: Partial<Notifications.NotificationTriggerInput>
+    config?: Partial<Notifications.NotificationTriggerInput>,
   ) {
     return Notifications.scheduleNotificationAsync({
       content,
       trigger: {
-        // @ts-ignore
         type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
         seconds: 1,
-        channelId: config?.channelId,
+        // channelId: config?.channelId,
         ...config,
       },
     });
@@ -414,4 +435,6 @@ export abstract class NotificationServiceCore {
   }
 }
 
-const notifyLog = (...data: unknown[]) => log("🔔 NOTIFY: ", ...data);
+const notifyLog = (...data: unknown[]) => {
+  // log("🔔 NOTIFY: ", ...data);
+};

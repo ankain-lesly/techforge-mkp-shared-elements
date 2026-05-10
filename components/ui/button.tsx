@@ -43,7 +43,7 @@ export interface ButtonProps {
 
 const Button: React.FC<ButtonProps> = ({
   onPress,
-  text,
+  text = "Button",
   children,
   variant = "primary",
   size = "md",
@@ -156,27 +156,27 @@ const Button: React.FC<ButtonProps> = ({
         // <View className="flex-row items-center justify-center size-8 bg-background rounded-full">
         <ActivityIndicator color={iconColors[variant]} size="small" />
       ) : // </View>
-        children ? (
-          typeof children === "string" || typeof children === "number" ? (
-            <Text className={cn(textClasses)} numberOfLines={1}>
-              {children}
-            </Text>
-          ) : (
-            children
-          )
+      children ? (
+        typeof children === "string" || typeof children === "number" ? (
+          <Text className={cn(textClasses)} numberOfLines={1}>
+            {children}
+          </Text>
         ) : (
-          <>
-            {leftIcon && renderIcon(leftIcon)}
-            {typeof text === "string" ? (
-              <ThemeText className={cn(textClasses)} numberOfLines={1}>
-                {text}
-              </ThemeText>
-            ) : text ? <View>
+          children
+        )
+      ) : (
+        <>
+          {leftIcon && renderIcon(leftIcon)}
+          {typeof text === "string" ? (
+            <ThemeText className={cn(textClasses)} numberOfLines={1}>
               {text}
-            </View> : null}
-            {rightIcon && renderIcon(rightIcon)}
-          </>
-        )}
+            </ThemeText>
+          ) : text ? (
+            <View>{text}</View>
+          ) : null}
+          {rightIcon && renderIcon(rightIcon)}
+        </>
+      )}
     </TouchableOpacity>
   );
 };

@@ -4,7 +4,12 @@ import {
   DeliveryStatus,
   DeliveryType,
 } from "@/@package/shared/types/schema";
-import { QueryClient, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  QueryClient,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 
 export interface DeliveryFilterStats {
   byStatus: Record<string, number>;
@@ -22,20 +27,17 @@ export interface DeliveryFilters {
 }
 
 // Get user deliveries
-export const useGetDeliveries = (filter?: string) => {
+export const useGetDeliveries = (filter = "") => {
   return useQuery({
     queryKey: ["deliveries", filter].filter(Boolean),
     queryFn: async () => {
-      return await makeRequest<Delivery[]>(
-        "GET",
-        `/deliveries?${filter}`,
-      );
+      return await makeRequest<Delivery[]>("GET", `/deliveries?${filter}`);
     },
   });
 };
 
 // Get Assigned Deliveries
-export const useGetAssignedDeliveries = (filter?: string) => {
+export const useGetAssignedDeliveries = (filter = "") => {
   return useQuery({
     queryKey: ["deliveries", "assigned", filter].filter(Boolean),
     queryFn: async () => {
@@ -65,7 +67,7 @@ export interface DeliveryHistoryStats {
   earningsChange: number;
   deliveryCount: number;
   activeHours: string;
-  dailyActivity: { day: string; value: number }[],
+  dailyActivity: { day: string; value: number }[];
 }
 
 // Get Delivery History
@@ -73,7 +75,10 @@ export const useGetDeliveryHistoryStats = (filter: string = "") => {
   return useQuery({
     queryKey: ["deliveries", "history-stats", filter].filter(Boolean),
     queryFn: async () => {
-      return await makeRequest<DeliveryHistoryStats>("GET", `/deliveries/history-stats?${filter}`);
+      return await makeRequest<DeliveryHistoryStats>(
+        "GET",
+        `/deliveries/history-stats?${filter}`,
+      );
     },
   });
 };
@@ -88,7 +93,7 @@ export const useGetDeliveryDetails = (id: string) => {
 };
 
 // Get delivery filter stats (byStatus) with optional date range
-export const useGetDeliveryStats = (filter?: string) => {
+export const useGetDeliveryStats = (filter = "") => {
   return useQuery({
     queryKey: ["delivery-stats", filter].filter(Boolean),
     queryFn: async () => {
@@ -100,14 +105,14 @@ export const useGetDeliveryStats = (filter?: string) => {
 
 // Delete Delivery
 export const useDeleteDelivery = () => {
-  const queryClient = useQueryClient()
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (id: string) => {
       return await makeRequest("DELETE", `/deliveries/${id}`);
     },
     onSuccess: (_, variables) => {
-      handleRevalidateQueries(queryClient, variables)
-    }
+      handleRevalidateQueries(queryClient, variables);
+    },
   });
 };
 
@@ -115,11 +120,11 @@ export const useDeleteDelivery = () => {
 // Accept Delivery Request
 // ==========================
 export const useAcceptDeliveryRequest = () => {
-  const queryClient = useQueryClient()
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: acceptDeliveryRequestFunc,
     onSuccess: (_, variables) => {
-      handleRevalidateQueries(queryClient, variables.deliveryId)
+      handleRevalidateQueries(queryClient, variables.deliveryId);
     },
   });
 };
@@ -142,7 +147,7 @@ export const acceptDeliveryRequestFunc = async ({
 // Reject Delivery Request
 // ==========================
 export const useRejectDeliveryRequest = () => {
-  const queryClient = useQueryClient()
+  const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: rejectDeliveryRequestFunc,
@@ -177,7 +182,7 @@ export const rejectDeliveryRequestFunc = async ({
 // Confirm Delivery (Pickup or Complete)
 // ==========================
 export const useConfirmDelivery = (type: "pickup" | "complete") => {
-  const queryClient = useQueryClient()
+  const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: async ({
@@ -191,7 +196,7 @@ export const useConfirmDelivery = (type: "pickup" | "complete") => {
         headers: {
           "Content-Type": "multipart/form-data",
         },
-      }
+      };
       return await makeRequest(
         "POST",
         `/deliveries/${deliveryId}/${type}`,
@@ -200,7 +205,7 @@ export const useConfirmDelivery = (type: "pickup" | "complete") => {
       );
     },
     onSuccess: (_, variables) => {
-      handleRevalidateQueries(queryClient, variables.deliveryId)
+      handleRevalidateQueries(queryClient, variables.deliveryId);
       queryClient.invalidateQueries({
         queryKey: ["deliveries", "history-stats"],
       });
@@ -215,7 +220,7 @@ export const useConfirmDelivery = (type: "pickup" | "complete") => {
 // Report Delivery Issue
 // ==========================
 export const useReportDeliveryIssue = () => {
-  const queryClient = useQueryClient()
+  const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: async ({
@@ -244,7 +249,7 @@ export const useReportDeliveryIssue = () => {
 // Cancel Delivery (Generic)
 // ==========================
 export const useCancelDelivery = () => {
-  const queryClient = useQueryClient()
+  const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: async ({
@@ -273,7 +278,7 @@ export const useCancelDelivery = () => {
 // Reopen Delivery
 // ==========================
 export const useReopenDelivery = () => {
-  const queryClient = useQueryClient()
+  const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: async ({
@@ -303,7 +308,6 @@ export const useReopenDelivery = () => {
     },
   });
 };
-
 
 function handleRevalidateQueries(queryClient: QueryClient, deliveryId: string) {
   queryClient.invalidateQueries({

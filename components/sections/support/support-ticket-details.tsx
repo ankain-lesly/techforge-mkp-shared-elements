@@ -4,7 +4,6 @@ import { CustomHeader } from "@/@package/shared/components/ui/custom-header";
 import { ThemeText } from "@/@package/shared/components/ui/theme-text";
 import {
   formatStatus,
-  getCategoryName,
   getPriorityColor,
   getPriorityIcon,
   getStatusColor,
@@ -14,13 +13,13 @@ import {
   useGetTicketMessages,
 } from "@/@package/shared/lib/api/support.query";
 import { LToast } from "@/@package/shared/lib/toast-config";
-import { formatDate } from "@/@package/shared/lib/utils";
+import { buildLabel, formatDate } from "@/@package/shared/lib/utils";
 import type { SupportMessage } from "@/@package/shared/types/schema";
 import { useFocusEffect, useLocalSearchParams } from "expo-router";
 import React, { useCallback, useEffect, useState } from "react";
 import { AppState, AppStateStatus, View } from "react-native";
-import { MessageInput } from "../../cards/support/message-input";
-import { TicketThread } from "../../cards/support/ticket-thread";
+import { MessageInput } from "./message-input";
+import { TicketThread } from "./ticket-thread";
 
 /**
  * Ticket thread — messages + send + close ticket.
@@ -122,7 +121,7 @@ export default function SupportTicketThreadDetails() {
               {ticket.subject}
             </ThemeText>
             <ThemeText className="text-sm text-foreground-muted mb-4">
-              {getCategoryName(ticket.category)}
+              {buildLabel(ticket.category)}
             </ThemeText>
 
             <View className="flex-row items-center justify-between">

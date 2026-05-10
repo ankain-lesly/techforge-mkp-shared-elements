@@ -1,9 +1,8 @@
 import { ClerkProvider } from "@clerk/clerk-expo";
 import { tokenCache } from "@clerk/clerk-expo/token-cache";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { useFonts } from "expo-font";
 import * as SplashScreen from "expo-splash-screen";
-import { ReactNode, useEffect } from "react";
+import { ReactNode } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import "react-native-reanimated";
 import {
@@ -54,27 +53,27 @@ export function RootProviders({ children }: { children: ReactNode }) {
     },
   };
 
-  // Load all Raleway font variants
-  const [loaded, error] = useFonts({});
+  // // Load all Raleway font variants
+  // const [loaded, error] = useFonts({});
 
-  // Hide splash screen when fonts are loaded or if there's an error
-  // This follows Expo's recommended pattern from the official docs
-  useEffect(() => {
-    if (loaded || error) {
-      if (error) {
-        console.error("❌ [FONTS] Error loading fonts:", error);
-        // Continue with system fonts instead of blocking the app
-      } else {
-        console.log("✅ [FONTS] All fonts loaded successfully");
-      }
-      SplashScreen.hideAsync();
-    }
-  }, [loaded, error]);
+  // // Hide splash screen when fonts are loaded or if there's an error
+  // // This follows Expo's recommended pattern from the official docs
+  // useEffect(() => {
+  //   if (loaded || error) {
+  //     if (error) {
+  //       console.error("❌ [FONTS] Error loading fonts:", error);
+  //       // Continue with system fonts instead of blocking the app
+  //     } else {
+  //       console.log("✅ [FONTS] All fonts loaded successfully");
+  //     }
+  //     SplashScreen.hideAsync();
+  //   }
+  // }, [loaded, error]);
 
-  // Don't render until fonts are loaded or error occurs
-  if (!loaded && !error) {
-    return null;
-  }
+  // // Don't render until fonts are loaded or error occurs
+  // if (!loaded && !error) {
+  //   return null;
+  // }
 
   const content = (
     <GestureHandlerRootView>

@@ -2,7 +2,11 @@ import {
   makePaginatedRequest,
   makeRequest,
 } from "@/@package/shared/lib/api/utils/api-fetch";
-import { PaymentAccount, PaymentMethod, Transaction } from "@/@package/shared/types/schema";
+import {
+  PaymentAccount,
+  PaymentMethod,
+  Transaction,
+} from "@/@package/shared/types/schema";
 import {
   useInfiniteQuery,
   useMutation,
@@ -91,7 +95,7 @@ export const useGetDefaultPaymentMethod = () => {
     queryFn: async () => {
       return await makeRequest<PaymentMethod>(
         "GET",
-        "/payments/methods/default"
+        "/payments/methods/default",
       );
     },
     staleTime: 5 * 60 * 1000, // 5 minutes
@@ -104,7 +108,7 @@ export const useAvailablePaymentAccounts = () => {
     queryFn: async () => {
       return await makeRequest<PaymentAccount[]>(
         "GET",
-        "/payments/methods/accounts"
+        "/payments/methods/accounts",
       );
     },
     staleTime: 10 * 60 * 1000, // 10 minutes (accounts don't change often)
@@ -120,7 +124,7 @@ export const useCreatePaymentMethod = () => {
       return await makeRequest<PaymentMethod>(
         "POST",
         "/payments/methods",
-        data
+        data,
       );
     },
     onSuccess: () => {
@@ -147,7 +151,7 @@ export const useUpdatePaymentMethod = () => {
       return await makeRequest<PaymentMethod>(
         "PUT",
         `/payments/methods/${id}`,
-        data
+        data,
       );
     },
     onSuccess: (_, { id }) => {
@@ -168,7 +172,7 @@ export const useDeletePaymentMethod = () => {
     mutationFn: async (id: string) => {
       return await makeRequest<{ success: boolean; message: string }>(
         "DELETE",
-        `/payments/methods/${id}`
+        `/payments/methods/${id}`,
       );
     },
     onSuccess: () => {
@@ -188,7 +192,7 @@ export const useSetDefaultPaymentMethod = () => {
     mutationFn: async (id: string) => {
       return await makeRequest<PaymentMethod>(
         "PATCH",
-        `/payments/methods/${id}/default`
+        `/payments/methods/${id}/default`,
       );
     },
     onSuccess: () => {
@@ -214,7 +218,7 @@ export const useGetTransactions = (filter = "") => {
     queryFn: async () => {
       return await makeRequest<Transaction[]>(
         "GET",
-        `/payments/transactions?${filter}`
+        `/payments/transactions?${filter}`,
       );
     },
   });
@@ -226,7 +230,7 @@ export const useGetTransactionsInfinite = (filters: string) => {
     queryKey: ["transactions-infinite", filters],
     queryFn: async ({ pageParam }) =>
       await makePaginatedRequest<Transaction[]>(
-        `/payments/transactions?${filters}&page=${pageParam}`
+        `/payments/transactions?${filters}&page=${pageParam}`,
       ),
     // Return previous page number if there is one, otherwise undefined
     getPreviousPageParam: (firstPage) =>
@@ -246,7 +250,7 @@ export const useGetWalletStats = () => {
     queryFn: async () => {
       return await makeRequest<UserWalletStats>(
         "GET",
-        "/payments/wallet/stats"
+        "/payments/wallet/stats",
       );
     },
   });
@@ -275,7 +279,7 @@ export const useRequestWithdrawal = () => {
       return await makeRequest<WithdrawalResponse>(
         "POST",
         `/payments/wallet/withdraw`,
-        data
+        data,
       );
     },
     onSuccess: () => {
@@ -292,17 +296,19 @@ export const useWithdrawRequestStatus = () => {
     mutationFn: async (txId: string) =>
       await makeRequest<WithdrawalResponse>(
         "GET",
-        `/payments/wallet/withdraw/${txId}/status`
+        `/payments/wallet/withdraw/${txId}/status`,
       ),
   });
 };
-
 
 export const useGetPayouts = (filter?: string) => {
   return useQuery({
     queryKey: ["payouts"],
     queryFn: async () => {
-      return await makeRequest<Transaction[]>("GET", `/payments/transactions${filter ? `?${filter}` : ''}`);
+      return await makeRequest<Transaction[]>(
+        "GET",
+        `/payments/transactions${filter ? `?${filter}` : ""}`,
+      );
     },
   });
 };
@@ -322,6 +328,7 @@ interface StatsPeriod {
 // }
 
 interface DriverAnalytics {
+  points: number;
   wallet: Wallet;
   today: StatsPeriod;
   allTime: StatsPeriod;

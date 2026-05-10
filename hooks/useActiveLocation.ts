@@ -18,6 +18,7 @@ function toCoords(loc?: LocationCoords) {
 
 interface ActiveSettings {
   onlyFetchIfServicesEnabled?: boolean;
+  watch?: boolean;
 }
 export function useActiveLocation(settings?: ActiveSettings) {
   const mode = useLocationStore((s) => s.mode);
@@ -31,40 +32,44 @@ export function useActiveLocation(settings?: ActiveSettings) {
     error: gpsError,
   } = useLocation({
     autoRefreshOnMount: true,
-    watch: false,
+    watch: settings?.watch ?? false,
 
     // When mode is gps: check if location services are enabled first; if disabled, do not request permission
-    onlyFetchIfServicesEnabled: true,
-    // ...settings,
+    onlyFetchIfServicesEnabled: settings?.onlyFetchIfServicesEnabled ?? true,
   });
 
-  const [gpsLabel, setGpsLabel] = useState<string | undefined>(gps?.label);
-
+  // 1. Sync hardware location to store
   useEffect(() => {
     const coords = toCoords(gpsLocation);
     if (!coords) return;
 
-    // Always keep GPS coords fresh in the store; manual mode just overrides "active".
-    setGpsLocation(coords, gpsLabel);
+    // Only update store if we don't have coords yet, 
+    // or if the hardware reports a change while we have no label,
+    // or if the label already exists (preserving it).
+    setGpsLocation(coords, gps?.label);
+    
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [gpsLocation?.latitude, gpsLocation?.longitude, gpsLabel, setGpsLocation]);
+  }, [gpsLocation?.latitude, gpsLocation?.longitude, setGpsLocation]);
 
+  // 2. Perform reverse geocoding if label is missing
   useEffect(() => {
     const coords = toCoords(gpsLocation);
     if (!coords) return;
+
+    // If we already have a label in the store for the current mode, don't re-fetch
+    if (mode === "gps" && gps?.label) return;
+    if (mode === "manual" && manual?.label) return;
 
     let cancelled = false;
     reverseGeocodeToLabel(coords).then((label) => {
-      if (cancelled) return;
-      if (!label) return;
-      setGpsLabel(label);
+      if (cancelled || !label) return;
       setGpsLocation(coords, label);
     });
 
     return () => {
       cancelled = true;
     };
-  }, [gpsLocation, setGpsLocation]);
+  }, [mode, manual?.label, gpsLocation, setGpsLocation, gps?.label]);
 
   const active = useMemo(() => {
     if (mode === "manual" && manual?.coords) {
@@ -77,12 +82,11 @@ export function useActiveLocation(settings?: ActiveSettings) {
     if (gps?.coords) {
       return {
         coords: gps.coords,
-        label: gpsLabel ?? gps.label,
+        label: gps.label,
         mode: "gps" as const,
       };
     }
     return { coords: undefined, label: undefined, mode: mode as LocationMode };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     mode,
     manual?.coords?.latitude,
@@ -90,7 +94,7 @@ export function useActiveLocation(settings?: ActiveSettings) {
     manual?.label,
     gps?.coords?.latitude,
     gps?.coords?.longitude,
-    gpsLabel,
+    gps?.label,
   ]);
 
   return {

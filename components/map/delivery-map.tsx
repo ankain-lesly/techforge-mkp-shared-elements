@@ -8,10 +8,7 @@ import Feather from "@expo/vector-icons/build/Feather";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   DimensionValue,
-  Linking,
-  Platform,
   Text,
   TouchableOpacity,
   View,
@@ -19,59 +16,6 @@ import {
 import MapView, { Marker, PROVIDER_GOOGLE } from "react-native-maps";
 import { CustomRouteMarker } from "./custom-route-marker";
 import MapRouteDirections from "./map-route-directions";
-
-export const openGoogleOrAppleMaps = async (
-  destination: LocationCoords,
-  origin?: LocationCoords
-) => {
-  const { latitude: destLat, longitude: destLng } = destination;
-  const { latitude: originLat, longitude: originLng } = origin || {};
-
-  // Construct Google Maps URL
-  let googleMapsUrl = `https://www.google.com/maps/dir/?api=1&destination=$${destLat},${destLng}&travelmode=driving`;
-  if (origin) {
-    googleMapsUrl = `https://www.google.com/maps/dir/?api=1&origin=${originLat},${originLng}&destination=${destLat},${destLng}&travelmode=driving`;
-  }
-
-  // Construct Apple Maps URL (iOS only)
-  let appleMapsUrl = `http://maps.apple.com/?daddr=${destLat},${destLng}`;
-  if (origin) {
-    appleMapsUrl = `http://maps.apple.com/?saddr=${originLat},${originLng}&daddr=${destLat},${destLng}`;
-  }
-
-  // Try to open Google Maps first
-  try {
-    const supportedGoogle = await Linking.canOpenURL(googleMapsUrl);
-    if (supportedGoogle) {
-      console.log("Opening Google Maps:", googleMapsUrl);
-      await Linking.openURL(googleMapsUrl);
-      return; // Successfully opened Google Maps
-    }
-  } catch (error) {
-    console.error("Error opening Google Maps:", error);
-  }
-
-  // If Google Maps failed or isn't installed, try Apple Maps (if on iOS)
-  if (Platform.OS === "ios") {
-    try {
-      const supportedApple = await Linking.canOpenURL(appleMapsUrl);
-      if (supportedApple) {
-        console.log("Opening Apple Maps:", appleMapsUrl);
-        await Linking.openURL(appleMapsUrl);
-        return; // Successfully opened Apple Maps
-      }
-    } catch (error) {
-      console.error("Error opening Apple Maps:", error);
-    }
-  }
-
-  // If neither could be opened
-  Alert.alert(
-    "No Map App Found",
-    "Please install Google Maps or enable Apple Maps to get directions.",
-    [{ text: "OK" }]
-  );
-};
 
 type DeliveryMapProps = {
   dropoff: LocationCoords;
@@ -226,7 +170,7 @@ export default function DeliveryMap({
     );
   }
 
-  log({ driver, pickup, dropoff })
+  log({ driver, pickup, dropoff });
 
   return (
     <View
@@ -316,7 +260,7 @@ export default function DeliveryMap({
           apiKey={env.GOOGLE_MAPS_API_KEY}
           origin={mode === "pickup" ? driver : pickup}
           destination={mode === "pickup" ? pickup : dropoff}
-        // strokeColor="green"
+          // strokeColor="green"
         />
 
         {mode === "dropoff" && (

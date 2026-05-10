@@ -110,10 +110,7 @@ export type AddressType =
   | "return"
   | "others";
 export type VehicleType = "bicycle" | "motorbike" | "taxi" | "van" | "truck";
-export type DiscountType =
-  | "percentage"
-  | "fixed_amount"
-  | "payable_amount";
+export type DiscountType = "percentage" | "fixed_amount" | "payable_amount";
 export type CouponStatus =
   | "pending"
   | "active"
@@ -141,7 +138,12 @@ export type CampaignType =
 export type CouponVisibility = "public" | "hidden" | "targeted" | "admin_only";
 export type CouponFundingType = "platform" | "vendor" | "driver" | "hybrid";
 export type DiscountTarget = "order" | "delivery";
-export type CouponTargetType = "vendor" | "product" | "category" | "driver" | "customer";
+export type CouponTargetType =
+  | "vendor"
+  | "product"
+  | "category"
+  | "driver"
+  | "customer";
 export type NotifyPlatformType = "mobile" | "web";
 export type NotificationChannel =
   | "default"
@@ -163,7 +165,7 @@ export type NotificationType =
   | "feedback"
   | "reminders"
   | "other";
-export type NotificationPriority = "low" | "medium" | "high" | "urgent";
+export type NotificationPriority = "default" | "normal" | "hight";
 export type TicketPriority = "low" | "medium" | "high" | "urgent";
 export type TicketStatus =
   | "open"
@@ -261,8 +263,8 @@ export interface User {
   status: ModelStatus;
 
   _count: {
-    orders: number,
-  },
+    orders: number;
+  };
 
   // Relations
   auth?: Auth; // | null;
@@ -418,19 +420,19 @@ export interface StaffRole {
 export interface VendorSettings {
   id: string;
   vendorId: string;
-  businessHours: Array<{
+  businessHours: {
     // isOpen: boolean;
     day: string;
     open: string;
     close: string;
-  }>;
+  }[];
   taxId?: string;
   payoutSchedule?: string;
-  socialMedia?: Array<{
+  socialMedia?: {
     isActive: boolean;
     platform: string;
     url: string;
-  }>;
+  }[];
   deliveryEnabled: boolean;
   deliveryOptions: {
     radius: number; // km
@@ -541,7 +543,7 @@ export interface Driver {
   verificationDate: string; // Date // | null;
   isOnline: boolean;
   currentDeliveryId: string; // | null;
-  status: DriverStatus;
+  state: DriverStatus;
   lastActiveAt: string; // Date // | null;
   rating: string;
   acceptanceRate: string;
@@ -552,7 +554,7 @@ export interface Driver {
   longitude: string; // | null;
   zoneKey: string; // | null;
   location: any; // | null;
-  accountStatus: ModelStatus;
+  status: ModelStatus;
   createdAt: string; // Date;
   updatedAt: string; // Date;
 
@@ -786,9 +788,9 @@ export interface Coupon {
   logs?: CouponAuditLog[];
   orders?: Order[];
   _count?: {
-    usages: number
-    targets: number
-  }
+    usages: number;
+    targets: number;
+  };
 }
 
 export interface CouponTarget {
@@ -1259,7 +1261,7 @@ export interface Transaction {
   fromAmount: string; // | null;
   amount: string;
   description: string;
-  provider: string;
+  provider: PaymentProvider;
   fees: string; // | null;
   exchangeRate: string; // | null;
   recurring: boolean; // | null;

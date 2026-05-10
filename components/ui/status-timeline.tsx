@@ -30,6 +30,7 @@ export interface TimelineStepProps extends Omit<
   description?: string;
   timestamp?: string;
   notes?: string;
+  historyEntries?: HistoryItem[];
   renderIcon?: () => React.ReactNode;
   renderContent?: React.ReactNode;
 }
@@ -50,6 +51,7 @@ export const TimelineStep = ({
   isNext,
   label,
   description,
+  historyEntries,
   timestamp,
   notes,
   renderIcon,
@@ -122,7 +124,43 @@ export const TimelineStep = ({
           {isNext && !isCompleted ? "In progress..." : description}
         </ThemeText>
 
-        {notes && (
+        {historyEntries && historyEntries.length > 0 && (
+          <View className="gap-2 mt-2">
+            {historyEntries.map((item, idx) => {
+              if (!item.note && !item.notes) return null;
+              const isIssue = (item as any).isIssue;
+              return (
+                <View
+                  key={idx}
+                  className={cn(
+                    "px-3 py-2 rounded-lg",
+                    isIssue ? "bg-destructive/10" : "bg-foreground/5",
+                  )}>
+                  <ThemeText
+                    className={cn(
+                      "text-[10px]",
+                      isIssue ? "text-destructive" : "text-foreground-muted",
+                    )}>
+                    {item.timestamp
+                      ? new Date(item.timestamp).toLocaleString()
+                      : ""}
+                  </ThemeText>
+                  <ThemeText
+                    className={cn(
+                      "text-xs mt-1 italic",
+                      isIssue
+                        ? "text-destructive font-medium"
+                        : "text-foreground",
+                    )}>
+                    {item.note || item.notes}
+                  </ThemeText>
+                </View>
+              );
+            })}
+          </View>
+        )}
+
+        {!historyEntries && notes && (
           <View className="bg-foreground/5 mt-2 p-3 rounded-xl border border-foreground/5">
             <ThemeText className="text-xs italic text-foreground-muted leading-4">
               {notes}
@@ -204,7 +242,7 @@ export const TimelineCompletedIcon = () => {
       -1,
       true,
     );
-  }, []);
+  }, [checkScale, fireScale]);
 
   const checkStyle = useAnimatedStyle(() => ({
     transform: [{ scale: checkScale.value }],
@@ -326,6 +364,7 @@ export const StatusTracker = <T extends string = string>({
           const isCurrent = status === currentStatus;
           const isNextStep = actualIndex === currentStepIndex + 1;
           const statusEntry = history?.find((s) => s.status === status);
+          const statusHistory = history?.filter((s) => s.status === status);
           const config = statusConfigs[status];
 
           if (!config) return null;
@@ -347,6 +386,7 @@ export const StatusTracker = <T extends string = string>({
                   : undefined
               }
               notes={statusEntry?.note || statusEntry?.notes}
+              historyEntries={statusHistory}
               renderIcon={
                 renderIcon
                   ? () => renderIcon?.(status, isCompleted, isCurrent)
@@ -359,8 +399,10 @@ export const StatusTracker = <T extends string = string>({
 
         {hasMoreSteps && (
           <View className="flex-row items-start gap-4 pb-2">
-            <View className="shrink-0 size-12 rounded-full border-2 border-foreground/10 items-center justify-center bg-background-primary">
-              <View className="size-2 rounded-full bg-foreground/20" />
+            <View className="shrink-0 size-12 flex-center justify-center">
+              <View className="shrink-0 size-6 rounded-full border-2 border-foreground/10 items-center justify-center bg-background-primary">
+                <View className="size-2 rounded-full bg-foreground/20" />
+              </View>
             </View>
             <View className="flex-1 pt-1">
               <ThemeText className="text-sm font-bold text-foreground-muted">

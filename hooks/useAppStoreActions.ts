@@ -1,0 +1,62 @@
+import NotificationService from "@/lib/services/notification";
+import { useAuth } from "@/stores/auth-store";
+import { useCallback, useState } from "react";
+import { useLeeModal } from "../components/modal/core/lee-modal-hook";
+import { useAppStore } from "../stores/app-store";
+
+export default function useAppStoreActions() {
+  const modal = useLeeModal();
+  const isOnline = useAppStore((s) => s.isOnline);
+  const setIsOnline = useAppStore((s) => s.setIsOnline);
+  const { user } = useAuth();
+
+  // States
+  const [isOnlineUpdating, setIsOnlineUpdating] = useState(false);
+
+  // TODO: Check if users location is enabled if driver.
+  const updateOnlineStatus = useCallback(
+    async (isOnline: boolean) => {
+      setIsOnlineUpdating(true);
+      setIsOnline(isOnline);
+
+      // Update Event handlers
+      // -- Send Backend Request
+      // -- Web Socket Event
+
+      // Sent Targeted Message based on user type
+      if (isOnline) {
+        const isDriver = user?.type === "driver";
+
+        modal.success({
+          title: "Welcome Back Online 🥳",
+          message: isDriver
+            ? "You can start accepting deliveries now. Visit your deliveries page. Every delivery is an opportunity to excel! ⭐ \n\n You're not just delivering packages, you're delivering happiness!"
+            : "",
+
+          // continueText: ""
+        });
+      } else {
+        NotificationService.schedule({
+          title: "Offline",
+          body: "You are now offline ⚠️",
+          // data: notification.data,
+          priority: "hight",
+        });
+      }
+
+      setTimeout(() => {
+        setIsOnlineUpdating(false);
+      }, 500);
+    },
+    [modal, setIsOnline, user?.type],
+  );
+
+  return {
+    online: {
+      isUpdating: isOnlineUpdating,
+      isOnline,
+      goOnline: () => updateOnlineStatus(true),
+      update: updateOnlineStatus,
+    },
+  };
+}

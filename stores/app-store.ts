@@ -10,14 +10,15 @@ export type Theme = "light" | "dark" | "system" | "fancy";
 interface AppStore {
   // State properties
   // theme: Theme;
-  onlineStatus: {
-    isOnline: boolean;
-    isUpdating: boolean;
-  };
+  // onlineStatus: {
+  //   isOnline: boolean;
+  //   isUpdating: boolean;
+  // };
+  isOnline: boolean;
 
   // Actions (functions that modify the state)
   // setTheme: (theme: Theme) => void;
-  setOnlineStatus: (isOnline: boolean) => void;
+  setIsOnline: (isOnline: boolean) => void;
 }
 
 // Create the Zustand store
@@ -34,41 +35,22 @@ export const useAppStore = create<AppStore>()(
     (set, get) => ({
       // Initial state
       // theme: "system",
-      onlineStatus: {
-        isOnline: false,
-        isUpdating: false,
-      },
+      // onlineStatus: {
+      //   isOnline: true,
+      //   isUpdating: false,
+      // },
+      isOnline: false,
       // Action implementations
       // setTheme: (theme) => set({ theme }),
-      setOnlineStatus: async (isOnline) => {
-        // Get current state
-        const currentState = get().onlineStatus;
-
-        // Set updating to true
+      setIsOnline: async (isOnline) => {
         set({
-          onlineStatus: {
-            isOnline: currentState.isOnline,
-            isUpdating: true,
-          },
-        });
-
-        // TODO: Update Server
-        // await updateDriverOnlineStatus({isOnline});
-
-        await new Promise((resolve) => setTimeout(resolve, 1000));
-
-        // Set updating to false
-        set({
-          onlineStatus: {
-            isOnline,
-            isUpdating: false,
-          },
+          isOnline,
         });
       },
     }),
     {
       // Persist configuration
-      name: "app-storage", // A unique name for the storage key
+      name: "app-storage-state", // A unique name for the storage key
       // Use `createJSONStorage` and `AsyncStorage` for React Native.
       storage: createJSONStorage(() => AsyncStorage),
       // Optionally, you can `partialize` the state to only save
@@ -76,7 +58,7 @@ export const useAppStore = create<AppStore>()(
       partialize: (state) => ({
         // theme: state.theme,
         // TODO: --- Backend will handle this
-        // isOnline: state.isOnline,
+        isOnline: state.isOnline,
       }),
     },
   ),
