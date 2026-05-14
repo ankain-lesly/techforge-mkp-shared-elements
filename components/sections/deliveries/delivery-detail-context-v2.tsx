@@ -45,7 +45,7 @@ export function DeliveryDetailContentV2({
   delivery: Delivery;
   isRefreshing: boolean;
   handleRefresh: () => void;
-  children?: ReactNode,
+  children?: ReactNode;
   handleMenuAction: (id: DeliveryContextActionsKeys) => void;
 }) {
   const { colors } = useThemeColor();
@@ -72,9 +72,9 @@ export function DeliveryDetailContentV2({
   const targetLocation = needsPickup ? pickupLocation : dropoffLocation;
   const destination = targetLocation
     ? {
-      latitude: Number(targetLocation.latitude),
-      longitude: Number(targetLocation.longitude),
-    }
+        latitude: Number(targetLocation.latitude),
+        longitude: Number(targetLocation.longitude),
+      }
     : null;
 
   // Real-time Location Tracking
@@ -86,10 +86,7 @@ export function DeliveryDetailContentV2({
   const action = getDeliveryPrimaryAction(delivery.status);
   const isAcceptable = !isStatusAfter(delivery.status, "accepted");
 
-  const summary = calculateDeliverySummary(
-    delivery,
-    delivery.order?.couponUsages,
-  );
+  const summary = calculateDeliverySummary(delivery);
 
   return (
     <View className="flex-1 bg-background">
@@ -98,7 +95,8 @@ export function DeliveryDetailContentV2({
           <RefreshControl refreshing={isRefreshing} onRefresh={handleRefresh} />
         }
         className="flex-1"
-        showsVerticalScrollIndicator={false}>
+        showsVerticalScrollIndicator={false}
+      >
         {/* TODO: --- */}
         {/* Delivery Map */}
         {/* <DeliveryMap
@@ -112,7 +110,8 @@ export function DeliveryDetailContentV2({
         {/* Map Placeholder */}
         <View
           style={{ height: 300 }}
-          className="rounded-2xl w-full items-center justify-center border border-border overflow-hidden bg-background-primary">
+          className="rounded-2xl w-full items-center justify-center border border-border overflow-hidden bg-background-primary"
+        >
           <View className="absolute inset-0 items-center justify-center opacity-10">
             <MaterialIcons name="map" size={100} color={colors.foreground} />
           </View>
@@ -135,7 +134,7 @@ export function DeliveryDetailContentV2({
                 </ThemeText>
                 <View className="flex-row items-baseline gap-1">
                   <RenderXAFCard
-                    amount={summary.driverEarnings}
+                    amount={summary?.driverEarnings}
                     toFixed
                     xafClassName="text-lg font-bold text-primary"
                     amtClassName="text-3xl font-black text-foreground fx__nt-raleway-bold"
@@ -182,7 +181,8 @@ export function DeliveryDetailContentV2({
                     new Date(delivery.deliveryTime).getTime() < Date.now()
                       ? "bg-destructive/10"
                       : "bg-primary/10",
-                  )}>
+                  )}
+                >
                   <AnimatedTimer
                     deliveryTime={delivery.deliveryTime}
                     className={cn(
@@ -198,7 +198,8 @@ export function DeliveryDetailContentV2({
                       new Date(delivery.deliveryTime).getTime() < Date.now()
                         ? "text-destructive"
                         : "text-primary",
-                    )}>
+                    )}
+                  >
                     {new Date(delivery.deliveryTime).getTime() < Date.now()
                       ? "Expired"
                       : "Time Left"}
@@ -209,7 +210,8 @@ export function DeliveryDetailContentV2({
                       new Date(delivery.deliveryTime).getTime() < Date.now()
                         ? "text-destructive"
                         : "text-foreground",
-                    )}>
+                    )}
+                  >
                     {getTimeAgo(delivery.deliveryTime)}
                   </Text>
                 </View>
@@ -242,7 +244,8 @@ export function DeliveryDetailContentV2({
           <View
             style={shadows.lg}
             // onPress={() => router.back()}
-            className="flex-row items-center gap-2 bg-background px-4 py-2 rounded-full issue__shadow-lg">
+            className="flex-row items-center gap-2 bg-background px-4 py-2 rounded-full issue__shadow-lg"
+          >
             <ThemeText className="font-semibold text-foreground">
               {`Delivery - #${delivery.order?.number}`}
             </ThemeText>
@@ -253,7 +256,8 @@ export function DeliveryDetailContentV2({
           <TouchableOpacity
             style={shadows.lg}
             onPress={() => router.back()}
-            className="bg-background p-2 rounded-full issue__shadow-lg">
+            className="bg-background p-2 rounded-full issue__shadow-lg"
+          >
             <Ionicons name="close" size={22} color="grey" />
           </TouchableOpacity>
         </View>

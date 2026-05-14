@@ -97,7 +97,9 @@ export function useDeliveryActions(
 
   // Open Success Modal
   const handleSuccessModal = () => {
-    const { driverEarnings } = calculateDeliverySummary(delivery);
+    const driverEarnings =
+      calculateDeliverySummary(delivery)?.driverEarnings || 0;
+
     modal.show<SuccessModalProps>({
       component: DeliverySuccessModal,
       presentation: "bottomFullScreen",
