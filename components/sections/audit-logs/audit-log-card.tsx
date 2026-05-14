@@ -108,18 +108,46 @@ export function AuditLogCard({
         <ThemeText className="text-base font-bold text-foreground mb-0.5 lowercase">
           {buildLabel(log.action)}
         </ThemeText>
-        {log.metadata && (
+
+        {log?.details && (
           <ThemeText
             className="text-xs text-foreground-muted leading-relaxed"
             numberOfLines={2}
           >
-            {typeof log.metadata === "string"
-              ? log.metadata
-              : JSON.stringify(log.metadata)
-                  .replace(/["{}]/g, "")
-                  .replace(/:/g, ": ")}
+            {log?.details}
           </ThemeText>
         )}
+
+        {log.changes ||
+          (log.metadata && (
+            <View className="border p-2 rounded-lg">
+              {log.metadata && (
+                <ThemeText
+                  className="text-xs text-foreground-muted leading-relaxed"
+                  numberOfLines={2}
+                >
+                  {
+                    JSON.stringify(log.metadata)
+                    // .replace(/["{}]/g, "")
+                    // .replace(/:/g, ": ")
+                  }
+                </ThemeText>
+              )}
+
+              {log.changes && (
+                <ThemeText
+                  className="text-xs text-foreground-muted leading-relaxed"
+                  numberOfLines={2}
+                >
+                  {
+                    JSON.stringify(log.metadata)
+                    // .replace(/["{}]/g, "")
+                    // .replace(/:/g, ": ")
+                  }
+                </ThemeText>
+              )}
+            </View>
+          ))}
       </View>
     </View>
   );
