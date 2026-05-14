@@ -1,5 +1,5 @@
 import { ThemeText } from "@/@package/shared/components/ui/theme-text";
-import { buildLabel, calculateDeliverySummary, cn, getOrderSummary } from "@/@package/shared/lib/utils";
+import { buildLabel, calculateDeliverySummary, calculateOrderSummary, cn } from "@/@package/shared/lib/utils";
 import { Coupon, CouponUsage, Delivery, Order } from "@/@package/shared/types/schema";
 import React, { useMemo } from "react";
 import { View } from "react-native";
@@ -14,11 +14,18 @@ export const PaymentSummaryCard = ({ order, }: PaymentSummaryCardProps) => {
   const tax = 0; // Tax is usually included or calculated separately
 
   // Calculate fee values
-  const { subtotal, deliveryFee, discount, deliveryDiscount, total } = useMemo(() => getOrderSummary(order), [order]);
+  const orderAmt = useMemo(() => calculateOrderSummary(order), [order]);
+  const deliveryAmt = useMemo(() => calculateDeliverySummary(order.delivery), [order]);
 
-  const coupon = order?.couponUsages?.[0]?.coupon;
-  const isVendorFunded = coupon?.fundedBy === "vendor" && coupon.creatorId === order?.vendorId
+  // Order Coupon
+  const couponOrder = order?.couponUsages?.[0]?.coupon;
+  const isOrderVendorFunded = couponOrder?.fundedBy === "vendor" && couponOrder.creatorId === order?.vendorId
 
+  // Delivery Coupon
+  const couponDelivery = order?.couponUsages?.[0]?.coupon;
+  const isDeliveryVendorFunded = couponDelivery?.fundedBy === "vendor" && couponDelivery.creatorId === order?.vendorId
+
+  const total = orderAmt.total + (deliveryAmt?.total || 0)
   return (
     <View className="px-6 py-4">
       <ThemeText className="text-lg font-bold text-foreground fx__nt-raleway-bold mb-4">
@@ -26,38 +33,38 @@ export const PaymentSummaryCard = ({ order, }: PaymentSummaryCardProps) => {
       </ThemeText>
 
       <View className="bg-foreground/5 rounded-[32px] p-6 border border-foreground/5">
-        <SummaryRow label="Subtotal" value={subtotal} />
+        <SummaryRow label="Subtotal" value={orderAmt.subtotal} />
 
         {/* Discount */}
-        {discount > 0 && (
+        {orderAmt.discount > 0 && (
           <View className={cn("py-2 px-4 rounded-3xl bg-primary/10 shadow",
-            isVendorFunded && "bg-destructive/10"
+            isOrderVendorFunded && "bg-destructive/10"
           )}>
             <ThemeText className={cn(
               "italic font-bold text-lg text-primary",
-              isVendorFunded && "text-destructive"
-            )}>[{coupon?.code || "- - -"}]</ThemeText>
-            <SummaryRow label="Order Discount" value={discount} isDiscount />
+              isOrderVendorFunded && "text-destructive"
+            )}>[{couponOrder?.code || "- - -"}]</ThemeText>
+            <SummaryRow label="Order Discount" value={orderAmt.discount} isDiscount />
           </View>
         )}
 
         {/* Delivery Fee */}
-        {order.type === "delivery" && (
-          <SummaryRow label="Delivery Fee" value={deliveryFee} />
+        {order.type === "delivery" && deliveryAmt && (
+          <SummaryRow label="Delivery Fee" value={deliveryAmt.deliveryFee} />
         )}
 
         {/* Delivery Discount */}
-        {deliveryDiscount > 0 && (
+        {deliveryAmt && (
           <View className={cn("py-2 px-4 rounded-3xl bg-primary/10 shadow",
-            isVendorFunded && "bg-destructive/10"
+            isDeliveryVendorFunded && "bg-destructive/10"
           )}>
             <ThemeText className={cn(
               "italic font-bold text-lg text-primary",
-              isVendorFunded && "text-destructive"
-            )}>[{coupon?.code || "- - -"}]</ThemeText>
+              isDeliveryVendorFunded && "text-destructive"
+            )}>[{couponDelivery?.code || "- - -"}]</ThemeText>
             <SummaryRow
               label="Delivery Discount"
-              value={deliveryDiscount}
+              value={deliveryAmt?.discount}
               isDiscount
             />
           </View>
@@ -102,14 +109,17 @@ interface DeliverySummary {
 
 }
 
-export const DeliveryPaymentSummaryCard = ({ delivery, couponUsages, paymentProvider }: DeliverySummary) => {
+export const DeliveryPaymentSummaryCard = ({ delivery, paymentProvider }: DeliverySummary) => {
   const fees = 0;
   const tax = 0; // Tax is usually included or calculated separately
 
   // Calculate fee values
-  const { deliveryFee, discount, total } = useMemo(() => calculateDeliverySummary(delivery, couponUsages), [delivery, couponUsages]);
+  const deliveryAmt = useMemo(() => calculateDeliverySummary(delivery), [delivery]);
 
-  const coupon = couponUsages?.[0]?.coupon;
+  if (!deliveryAmt) return;
+
+  const { discount, total, deliveryFee } = deliveryAmt;
+  const coupon = delivery?.couponUsages?.[0]?.coupon;
 
 
   const isVendorFunded = coupon?.fundedBy === "vendor" && coupon.creatorId === delivery?.vendorId
@@ -140,7 +150,7 @@ export const DeliveryPaymentSummaryCard = ({ delivery, couponUsages, paymentProv
                 "italic font-bold text-lg text-primary",
                 isFunded && "text-destructive"
               )}>[{coupon?.code || "- - -"}]</ThemeText>
-              <DiscountValueCard coupon={coupon} colorClassName={isFunded ? "text-destructive" : "text-primary"} />
+              <DiscountValueCard coupon={coupon!} colorClassName={isFunded ? "text-destructive" : "text-primary"} />
             </View>
             <SummaryRow
               label="Delivery Discount"

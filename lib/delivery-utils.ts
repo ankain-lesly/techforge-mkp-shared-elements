@@ -46,158 +46,158 @@ export const DRIVER_CONTROLLED_STATUSES: DeliveryStatus[] = [
 // }
 
 export const DELIVERY_STATUS_CONFIG: Record<DeliveryStatus, StatusConfigItem> =
-  {
-    // === INITIAL STATES ===
-    pending: {
-      materialIcon: "schedule",
-      color: "text-amber-500",
-      bgColor: "bg-amber-100",
-      label: "Pending",
-      description: "Awaiting assignment; driver selection in progress.",
-      progress: 0,
-    },
-    confirmed: {
-      materialIcon: "check-circle",
-      color: "text-green-500",
-      bgColor: "bg-green-100",
-      label: "Confirmed",
-      description: "Order confirmed; searching for available drivers.",
-      progress: 10,
-    },
-    assigned: {
-      materialIcon: "assignment-ind",
-      color: "text-purple-500",
-      bgColor: "bg-purple-100",
-      label: "Assigned",
-      description: "Driver assigned; awaiting request acceptance.",
-      progress: 20,
-    },
+{
+  // === INITIAL STATES ===
+  pending: {
+    materialIcon: "schedule",
+    color: "text-amber-500",
+    bgColor: "bg-amber-100",
+    label: "Pending",
+    description: "Awaiting assignment; driver selection in progress.",
+    progress: 0,
+  },
+  confirmed: {
+    materialIcon: "check-circle",
+    color: "text-green-500",
+    bgColor: "bg-green-100",
+    label: "Confirmed",
+    description: "Order confirmed; searching for available drivers.",
+    progress: 10,
+  },
+  assigned: {
+    materialIcon: "assignment-ind",
+    color: "text-purple-500",
+    bgColor: "bg-purple-100",
+    label: "Assigned",
+    description: "Driver assigned; awaiting request acceptance.",
+    progress: 20,
+  },
 
-    // === DRIVER ACTION STATES ===
-    accepted: {
-      materialIcon: "check-circle-outline",
-      color: "text-emerald-500",
-      bgColor: "bg-emerald-100",
-      label: "Accepted",
-      description: "Request accepted; driver heading to pickup point.",
-      progress: 30,
-    },
-    enroute_to_pickup: {
-      featherIcon: "navigation",
-      color: "text-blue-500",
-      bgColor: "bg-blue-100",
-      label: "En Route to Pickup",
-      description: "Driver en route; approaching pickup location.",
-      progress: 40,
-    },
-    arrived_at_pickup: {
-      materialIcon: "place",
-      color: "text-indigo-500",
-      bgColor: "bg-indigo-100",
-      label: "Arrived at Pickup",
-      description: "Driver at pickup; preparing to collect package.",
-      progress: 50,
-    },
-    picked_up: {
-      materialIcon: "inventory",
-      color: "text-orange-500",
-      bgColor: "bg-orange-100",
-      label: "Picked Up",
-      description: "Package collected; starting transit to destination.",
-      progress: 60,
-    },
-    in_transit: {
-      materialIcon: "local-shipping",
-      color: "text-cyan-500",
-      bgColor: "bg-cyan-100",
-      label: "In Transit",
-      description: "Package in transit; heading to delivery address.",
-      progress: 70,
-    },
-    arrived_at_dropoff: {
-      materialIcon: "home",
-      color: "text-teal-500",
-      bgColor: "bg-teal-100",
-      label: "Arrived at Destination",
-      description: "Driver at destination; finalizing package drop-off.",
-      progress: 80,
-    },
-    delivered: {
-      materialIcon: "delivery-dining",
-      color: "text-green-600",
-      bgColor: "bg-green-100",
-      label: "Delivered",
-      description: "Package delivered; awaiting final confirmation.",
-      progress: 90,
-    },
-    // === COMPLETION STATES ===
-    completed: {
-      materialIcon: "check-circle-outline",
-      color: "text-emerald-600",
-      bgColor: "bg-emerald-100",
-      label: "Completed",
-      description: "Delivery completed; process finished successfully.",
-      progress: 100,
-    },
+  // === DRIVER ACTION STATES ===
+  accepted: {
+    materialIcon: "check-circle-outline",
+    color: "text-emerald-500",
+    bgColor: "bg-emerald-100",
+    label: "Accepted",
+    description: "Request accepted; driver heading to pickup point.",
+    progress: 30,
+  },
+  enroute_to_pickup: {
+    featherIcon: "navigation",
+    color: "text-blue-500",
+    bgColor: "bg-blue-100",
+    label: "En Route to Pickup",
+    description: "Driver en route; approaching pickup location.",
+    progress: 40,
+  },
+  arrived_at_pickup: {
+    materialIcon: "place",
+    color: "text-indigo-500",
+    bgColor: "bg-indigo-100",
+    label: "Arrived at Pickup",
+    description: "Driver at pickup; preparing to collect package.",
+    progress: 50,
+  },
+  picked_up: {
+    materialIcon: "inventory",
+    color: "text-orange-500",
+    bgColor: "bg-orange-100",
+    label: "Picked Up",
+    description: "Package collected; starting transit to destination.",
+    progress: 60,
+  },
+  in_transit: {
+    materialIcon: "local-shipping",
+    color: "text-cyan-500",
+    bgColor: "bg-cyan-100",
+    label: "In Transit",
+    description: "Package in transit; heading to delivery address.",
+    progress: 70,
+  },
+  arrived_at_dropoff: {
+    materialIcon: "home",
+    color: "text-teal-500",
+    bgColor: "bg-teal-100",
+    label: "Arrived at Destination",
+    description: "Driver at destination; finalizing package drop-off.",
+    progress: 80,
+  },
+  delivered: {
+    materialIcon: "delivery-dining",
+    color: "text-green-600",
+    bgColor: "bg-green-100",
+    label: "Delivered",
+    description: "Package delivered; awaiting final confirmation.",
+    progress: 90,
+  },
+  // === COMPLETION STATES ===
+  completed: {
+    materialIcon: "check-circle-outline",
+    color: "text-emerald-600",
+    bgColor: "bg-emerald-100",
+    label: "Completed",
+    description: "Delivery completed; process finished successfully.",
+    progress: 100,
+  },
 
-    // === EXCEPTION STATES ===
-    cancelled: {
-      materialIcon: "cancel",
-      color: "text-red-500",
-      bgColor: "bg-red-100",
-      label: "Cancelled",
-      description: "Delivery cancelled; operation terminated.",
-      progress: 100,
-    },
-    rejected: {
-      materialIcon: "close",
-      color: "text-red-500",
-      bgColor: "bg-red-100",
-      label: "Rejected",
-      description: "Request rejected; awaiting reassignment to new driver.",
-      progress: 100,
-    },
-    failed: {
-      materialIcon: "error",
-      color: "text-red-500",
-      bgColor: "bg-red-100",
-      label: "Failed",
-      description: "Delivery failed; unable to complete the request.",
-      progress: 100,
-    },
-    reassigned: {
-      materialIcon: "refresh",
-      color: "text-blue-500",
-      bgColor: "bg-blue-100",
-      label: "Reassigned",
-      description: "Request reassigned; new driver taking over.",
-      progress: 20,
-    },
-    returned_to_vendor: {
-      materialIcon: "undo",
-      color: "text-orange-500",
-      bgColor: "bg-orange-100",
-      label: "Returned to Vendor",
-      description: "Package returned; order processed as return.",
-      progress: 100,
-    },
-    rescheduled: {
-      materialIcon: "event",
-      color: "text-yellow-500",
-      bgColor: "bg-yellow-100",
-      label: "Rescheduled",
-      description: "Delivery rescheduled; pending new time window.",
-      progress: 10,
-    },
-    hold: {
-      materialIcon: "pause-circle",
-      color: "text-gray-500",
-      bgColor: "bg-gray-100",
-      label: "On Hold",
-      description: "Delivery on hold; awaiting further instructions.",
-      progress: 0,
-    },
-  };
+  // === EXCEPTION STATES ===
+  cancelled: {
+    materialIcon: "cancel",
+    color: "text-red-500",
+    bgColor: "bg-red-100",
+    label: "Cancelled",
+    description: "Delivery cancelled; operation terminated.",
+    progress: 100,
+  },
+  rejected: {
+    materialIcon: "close",
+    color: "text-red-500",
+    bgColor: "bg-red-100",
+    label: "Rejected",
+    description: "Request rejected; awaiting reassignment to new driver.",
+    progress: 100,
+  },
+  failed: {
+    materialIcon: "error",
+    color: "text-red-500",
+    bgColor: "bg-red-100",
+    label: "Failed",
+    description: "Delivery failed; unable to complete the request.",
+    progress: 100,
+  },
+  reassigned: {
+    materialIcon: "refresh",
+    color: "text-blue-500",
+    bgColor: "bg-blue-100",
+    label: "Reassigned",
+    description: "Request reassigned; new driver taking over.",
+    progress: 20,
+  },
+  returned_to_vendor: {
+    materialIcon: "undo",
+    color: "text-orange-500",
+    bgColor: "bg-orange-100",
+    label: "Returned to Vendor",
+    description: "Package returned; order processed as return.",
+    progress: 100,
+  },
+  rescheduled: {
+    materialIcon: "event",
+    color: "text-yellow-500",
+    bgColor: "bg-yellow-100",
+    label: "Rescheduled",
+    description: "Delivery rescheduled; pending new time window.",
+    progress: 10,
+  },
+  hold: {
+    materialIcon: "pause-circle",
+    color: "text-gray-500",
+    bgColor: "bg-gray-100",
+    label: "On Hold",
+    description: "Delivery on hold; awaiting further instructions.",
+    progress: 0,
+  },
+};
 
 // export const TERMINAL_DELIVERY_STATUSES: DeliveryStatus[] = [
 //   "completed",
@@ -534,7 +534,7 @@ export function getUsername(d: Delivery, type: UserType): string {
   const order = d.order;
   const cName = order
     ? `${order.user?.firstName ?? ""} ${order.user?.lastName ?? ""}`.trim() ||
-      "Customer"
+    "Customer"
     : "Customer";
   const vName = order ? order.vendor?.name?.trim() || "Vendor" : "Vendor";
   return type === "vendor" ? vName : cName;
@@ -682,6 +682,7 @@ export function getDeliveryContextActions(
     }
 
     if (
+      // TODO: Can cancel delivery if not pickedup
       isStatusAtOrAfter(delivery.status, "accepted") &&
       delivery.status !== "cancelled" &&
       delivery.status !== "delivered" &&

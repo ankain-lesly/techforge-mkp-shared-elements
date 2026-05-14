@@ -622,6 +622,7 @@ export interface Delivery {
   deliveryFee: string;
   discount: string;
   pctcut: string; // | null;
+  couponUsages?: CouponUsage[];
   // subtotal: string;
   // earnings: string;
   createdAt: string; // Date;
@@ -786,7 +787,6 @@ export interface Coupon {
   campaign?: Campaign | null;
   usages?: CouponUsage[];
   logs?: CouponAuditLog[];
-  orders?: Order[];
   _count?: {
     usages: number;
     targets: number;
@@ -1028,6 +1028,7 @@ export interface CouponUsage {
   coupon: Coupon;
   user?: User;
   order?: Order | null;
+  delivery?: Delivery | null;
   cart?: Cart | null;
 }
 
@@ -1451,6 +1452,7 @@ export interface AuditLog {
   // Change tracking
   metadata?: any; // | null;
   changes?: any; // | null;
+  details?: string; // | null;
 
   // Request context
   ipAddress?: string; // | null;

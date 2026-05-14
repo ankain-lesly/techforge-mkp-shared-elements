@@ -15,10 +15,10 @@ import { useThemeColor } from "../hooks/useThemeColor";
 import {
   Address,
   Category,
-  CouponUsage,
+  Coupon,
   Delivery,
   Order,
-  Vendor,
+  Vendor
 } from "../types/schema";
 import { getBoxShadowStyle } from "./styles.util";
 
@@ -747,14 +747,29 @@ export const hasObjectData = (inputContext: any): boolean => {
 // ===========================================
 // ORDER UTILITIES
 // ===========================================
+
+
+interface CouponUsageExtend {
+  coupon: Pick<Coupon, "fundedBy" | "creatorId">;
+}
+
+type ExtendOrder = Pick<
+  Order,
+  "subtotal" | "discount" | "pctcut" | "vendorId"
+> & { couponUsages?: CouponUsageExtend[] };
+type ExtendDelivery = Pick<
+  Delivery,
+  "deliveryFee" | "discount" | "driverId" | "vendorId" | "pctcut"
+> & { couponUsages?: CouponUsageExtend[] };
+
 export function calculateDeliveryTotal(
-  delivery: Pick<Delivery, "deliveryFee" | "discount">,
+  delivery: ExtendDelivery,
 ) {
   return Number(delivery.deliveryFee) - Number(delivery.discount);
 }
 export function calculateOrderTotal(
-  order: Pick<Order, "subtotal" | "discount">,
-  delivery?: Pick<Delivery, "deliveryFee" | "discount">,
+  order: ExtendOrder,
+  delivery?: ExtendDelivery,
 ) {
   const orderPay = Number(order.subtotal) - Number(order.discount);
 
@@ -766,13 +781,11 @@ export function calculateOrderTotal(
 }
 
 export function calculateDeliverySummary(
-  delivery: Pick<
-    Delivery,
-    "deliveryFee" | "discount" | "pctcut" | "driverId" | "vendorId"
-  >,
-  couponUsage?: CouponUsage[],
+  delivery?: ExtendDelivery,
 ) {
-  const coupon = couponUsage?.[0]?.coupon;
+  if (!delivery) return null;
+
+  const coupon = delivery?.couponUsages?.[0]?.coupon;
 
   const deliveryFee = Number(delivery.deliveryFee);
   const discount = Number(delivery.discount);
@@ -803,10 +816,9 @@ export function calculateDeliverySummary(
 }
 
 export function calculateOrderSummary(
-  order: Pick<Order, "subtotal" | "discount" | "pctcut">,
-  couponUsage?: CouponUsage[],
+  order: ExtendOrder,
 ) {
-  const fundedBy = couponUsage?.[0]?.coupon.fundedBy;
+  const fundedBy = order?.couponUsages?.[0]?.coupon.fundedBy;
 
   const subtotal = Number(order.subtotal);
   const discount = Number(order.discount);
@@ -833,9 +845,7 @@ export function calculateOrderSummary(
 
 export const getOrderSummary = (order: Order) => {
   const orderAmt = calculateOrderSummary(order);
-  const deliveryAmt = order.delivery
-    ? calculateDeliverySummary(order.delivery)
-    : null;
+  const deliveryAmt = calculateDeliverySummary(order.delivery)
 
   return {
     subtotal: orderAmt.subtotal,
