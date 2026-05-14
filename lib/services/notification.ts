@@ -331,7 +331,8 @@ export abstract class NotificationServiceCore {
       if (savedToken) {
         this.expoPushToken = savedToken;
         notifyLog(
-          "Push token found in storage, skipping Expo and backend calls.",
+          "Push token found in storage, skipping Expo and backend calls: ",
+          savedToken,
         );
         return savedToken;
       }
