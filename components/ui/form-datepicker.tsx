@@ -2,7 +2,7 @@ import { useThemeColor } from "@/@package/shared/hooks/useThemeColor";
 import { cn } from "@/@package/shared/lib/utils";
 import { Feather } from "@expo/vector-icons";
 import RNDateTimePicker, {
-  type DateTimePickerEvent
+  type DateTimePickerEvent,
 } from "@react-native-community/datetimepicker";
 import { format, isValid, parseISO } from "date-fns";
 import React, { useCallback, useMemo, useState } from "react";
@@ -12,20 +12,14 @@ import {
   type FieldPath,
   type FieldValues,
 } from "react-hook-form";
-import {
-  Platform,
-  Pressable,
-  Text,
-  View,
-  type ViewProps
-} from "react-native";
+import { Platform, Pressable, Text, View, type ViewProps } from "react-native";
 
 /* ------------------------------------------------ */
 /* Types                                            */
 /* ------------------------------------------------ */
 
 // type PickerMode = IOSNativeProps['mode'] | AndroidNativeProps['mode'];
-type PickerMode = "date" | "time"
+type PickerMode = "date" | "time";
 
 export interface BaseDateProps extends Omit<ViewProps, "value" | "onChange"> {
   label?: string;
@@ -62,7 +56,9 @@ export interface BaseDateProps extends Omit<ViewProps, "value" | "onChange"> {
 /* Helper Functions                                 */
 /* ------------------------------------------------ */
 
-const parseDateValue = (value: Date | string | null | undefined): Date | null => {
+const parseDateValue = (
+  value: Date | string | null | undefined,
+): Date | null => {
   if (!value) return null;
   if (value instanceof Date) return isValid(value) ? value : null;
   if (typeof value === "string") {
@@ -117,7 +113,7 @@ function BaseDate({
 
     const now = new Date();
 
-    if (mode === "time") return format(now, "HH:mm");       // "13:00"
+    if (mode === "time") return format(now, "HH:mm"); // "13:00"
     if (mode === "date") return format(now, "MMM dd, yyyy"); // "Apr 18, 2026"
 
     // return "Select date";
@@ -163,7 +159,7 @@ function BaseDate({
 
         // Android: event.type indicates if selection was made or dismissed
         if (event.type === "set" && selectedDate) {
-          const outputValue = selectedDate.toISOString()
+          const outputValue = selectedDate.toISOString();
           onChange?.(outputValue);
           onBlur?.();
         }
@@ -171,12 +167,12 @@ function BaseDate({
         // iOS: onChange fires for every change
         // We keep picker open and wait for dismissal
         if (selectedDate) {
-          const outputValue = selectedDate.toISOString()
+          const outputValue = selectedDate.toISOString();
           onChange?.(outputValue);
         }
       }
     },
-    [onChange, onBlur]
+    [onChange, onBlur],
   );
 
   /* ---------------------------------------------- */
@@ -219,7 +215,7 @@ function BaseDate({
     return (
       <View className={cn("", className)} {...props}>
         {label && (
-          <Text className="text-base font-semibold text-foreground mb-2">
+          <Text className="text-base font-semibold text-foreground mb-2 px-2">
             {label}
           </Text>
         )}
@@ -232,12 +228,10 @@ function BaseDate({
               errorText ? "border-destructive" : "border-foreground/40",
               disabled && "opacity-50",
               showPicker && "border-primary",
-              inputClassName
+              inputClassName,
             )}
           >
-            {leftIcon && (
-              <View className="pl-4">{leftIcon}</View>
-            )}
+            {leftIcon && <View className="pl-4">{leftIcon}</View>}
 
             {/* <View className="flex-1"> */}
             <RNDateTimePicker
@@ -253,7 +247,7 @@ function BaseDate({
               style={{
                 height: 48,
               }}
-            // textColor={colors.foreground}
+              // textColor={colors.foreground}
             />
             {/* </View> */}
 
@@ -272,8 +266,8 @@ function BaseDate({
           {notes && (
             <Text
               className={cn(
-                "text-sm mt-1 px-1 font-semibold",
-                errorText ? "text-foreground-muted" : "text-foreground-muted"
+                "text-sm mt-1 px-2 font-semibold",
+                errorText ? "text-foreground-muted" : "text-foreground-muted",
               )}
             >
               {notes}
@@ -282,7 +276,7 @@ function BaseDate({
 
           {/* Error */}
           {errorText && !hideErrorText && (
-            <Text className="text-sm text-destructive mt-1 px-1 font-semibold">
+            <Text className="text-sm text-destructive mt-1 px-2 font-semibold">
               {errorText}
             </Text>
           )}
@@ -298,7 +292,7 @@ function BaseDate({
   return (
     <View className={cn("", className)} {...props}>
       {label && (
-        <Text className="text-base font-semibold text-foreground mb-2">
+        <Text className="text-base font-semibold text-foreground mb-2 px-2">
           {label}
         </Text>
       )}
@@ -314,7 +308,7 @@ function BaseDate({
               ? "border-destructive"
               : "border-foreground/40 active:border-primary",
             disabled && "opacity-50",
-            showPicker && "border-primary"
+            showPicker && "border-primary",
           )}
         >
           {leftIcon ? (
@@ -334,7 +328,7 @@ function BaseDate({
           <Text
             className={cn(
               "flex-1 text-sm",
-              displayValue ? "text-foreground" : "text-foreground-muted"
+              displayValue ? "text-foreground" : "text-foreground-muted",
             )}
             numberOfLines={1}
           >
@@ -375,8 +369,8 @@ function BaseDate({
         {notes && (
           <Text
             className={cn(
-              "text-sm mt-1 px-1 font-semibold",
-              errorText ? "text-foreground-muted" : "text-foreground-muted"
+              "text-sm mt-1 px-2 font-semibold",
+              errorText ? "text-foreground-muted" : "text-foreground-muted",
             )}
           >
             {notes}
@@ -385,7 +379,7 @@ function BaseDate({
 
         {/* Error */}
         {errorText && !hideErrorText && (
-          <Text className="text-sm text-destructive mt-1 px-1 font-semibold">
+          <Text className="text-sm text-destructive mt-1 px-2 font-semibold">
             {errorText}
           </Text>
         )}
@@ -402,14 +396,9 @@ export interface FormDatePickerProps<
   TFieldValues extends FieldValues = FieldValues,
   TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>,
 >
-  extends Omit<
-    ControllerProps<TFieldValues, TName>,
-    "render" | "defaultValue"
-  >,
-  Omit<
-    BaseDateProps,
-    "value" | "onChange" | "onBlur" | "errorText"
-  > {
+  extends
+    Omit<ControllerProps<TFieldValues, TName>, "render" | "defaultValue">,
+    Omit<BaseDateProps, "value" | "onChange" | "onBlur" | "errorText"> {
   value?: Date | string | null;
   errorText?: string;
   onChange?: (value: string) => void;
@@ -424,16 +413,8 @@ export function FormDatePicker<
   TFieldValues extends FieldValues = FieldValues,
   TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>,
 >(props: FormDatePickerProps<TFieldValues, TName>) {
-  const {
-    control,
-    name,
-    rules,
-    value,
-    onChange,
-    onBlur,
-    errorText,
-    ...rest
-  } = props;
+  const { control, name, rules, value, onChange, onBlur, errorText, ...rest } =
+    props;
 
   /* RHF MODE */
 

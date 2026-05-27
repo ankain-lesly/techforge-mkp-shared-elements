@@ -17,7 +17,7 @@ export default function useAppStoreActions() {
   const updateOnlineStatus = useCallback(
     async (isOnline: boolean) => {
       setIsOnlineUpdating(true);
-      setIsOnline(isOnline);
+      // setIsOnline(isOnline);
 
       // Update Event handlers
       // -- Send Backend Request
@@ -30,23 +30,31 @@ export default function useAppStoreActions() {
         modal.success({
           title: "Welcome Back Online 🥳",
           message: isDriver
-            ? "You can start accepting deliveries now. Visit your deliveries page. Every delivery is an opportunity to excel! ⭐ \n\n You're not just delivering packages, you're delivering happiness!"
-            : "",
+            ? "You can start accepting deliveries now"
+            : "Nice, let's continue with our journey",
 
           // continueText: ""
+        });
+        NotificationService.schedule({
+          title: "Online & Active",
+          body: " Visit your deliveries page. Every delivery is an opportunity to excel! ⭐ \n\n You're not just delivering packages, you're delivering happiness!",
+          priority: "hight",
+          data: {
+            type: "delivery",
+          },
         });
       } else {
         NotificationService.schedule({
           title: "Offline",
           body: "You are now offline ⚠️",
-          // data: notification.data,
           priority: "hight",
         });
       }
 
       setTimeout(() => {
         setIsOnlineUpdating(false);
-      }, 500);
+        setIsOnline(isOnline);
+      }, 2000);
     },
     [modal, setIsOnline, user?.type],
   );

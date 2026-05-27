@@ -2,7 +2,7 @@ import { Badge } from "@/@package/shared/components/badge";
 import Avatar from "@/@package/shared/components/ui/avatar";
 import { ThemeText } from "@/@package/shared/components/ui/theme-text";
 import { useThemeColor } from "@/@package/shared/hooks/useThemeColor";
-import { formatDate, openPhoneNumber } from "@/@package/shared/lib/utils";
+import { formatDate, formatFullAddress, openPhoneNumber } from "@/@package/shared/lib/utils";
 import { Delivery, Order } from "@/@package/shared/types/schema";
 import { Feather, FontAwesome, MaterialIcons } from "@expo/vector-icons";
 import React, { useMemo } from "react";
@@ -125,6 +125,10 @@ export const VendorCard = ({ order, delivery, isDelivery }: LogisticsCardProps) 
         address: addr?.address,
       };
     }
+
+    return {
+      address: formatFullAddress(order?.vendor?.addresses?.[0])
+    }
   }, [order, delivery, isDeliveryMode]);
 
   const vendor = delivery?.vendor || order?.vendor;
@@ -132,16 +136,16 @@ export const VendorCard = ({ order, delivery, isDelivery }: LogisticsCardProps) 
   if (!vendor) return null;
 
   return (
-    <View className="px-6 gap-6 py-4">
+    <View className="px-6 gap-6">
       {/* Vendor Section */}
       <View>
-        <ThemeText className="text-lg font-bold text-foreground fx__nt-raleway-bold mb-4">
-          Vendor Info
-        </ThemeText>
         <View className="bg-card border border-foreground/5 p-4 rounded-3xl shadow-sm">
           <View className="flex-row items-center">
             <Avatar uri={vendor.logoUrl} size={48} className="rounded-full" />
             <View className="flex-1 ml-4">
+              <ThemeText className="text-xs font-semibold uppercase text-foreground-muted">
+                Delivo Vendor
+              </ThemeText>
               <ThemeText className="text-base font-bold text-foreground">
                 {vendor.name}
               </ThemeText>
@@ -222,7 +226,7 @@ export const CourierCard = ({ delivery }: CourierCardProps) => {
   if (!driver) return;
 
   return (
-    <View className="px-6 py-4">
+    <View className="px-6">
       <View className="bg-card border border-foreground/5 rounded-4xl p-6 shadow-sm">
         <View className="flex-row items-center mb-6">
           <View className="relative">
@@ -232,7 +236,7 @@ export const CourierCard = ({ delivery }: CourierCardProps) => {
             </View>
           </View>
           <View className="flex-1 ml-4">
-            <ThemeText className="text-xs font-medium text-foreground-muted uppercase">
+            <ThemeText className="text-xs font-semibold text-foreground-muted uppercase">
               Assigned Courier
             </ThemeText>
             <ThemeText className="text-lg font-bold text-foreground">

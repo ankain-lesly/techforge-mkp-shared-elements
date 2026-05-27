@@ -9,19 +9,30 @@ interface Props extends ViewProps {
   size?: number;
 }
 
-export default function Avatar({ uri, href, size, className, ...props }: Props) {
+export default function Avatar({
+  uri,
+  href,
+  size,
+  className,
+  ...props
+}: Props) {
   return (
     <Pressable onPress={href ? () => router.push(href) : undefined}>
       <View
-        style={size ? {
-          width: size,
-          height: size,
-        } : undefined}
+        style={
+          size
+            ? {
+                width: size,
+                height: size,
+              }
+            : undefined
+        }
         {...props}
         className={cn(
-          "bg-background-secondary border border-foreground-muted h-12 w-12 rounded-full overflow-hidden",
+          "bg-background-secondary border border-border h-12 w-12 rounded-full overflow-hidden",
           className,
-        )}>
+        )}
+      >
         {uri ? (
           <Image
             source={{ uri }}

@@ -35,19 +35,21 @@ import DeliveryTimeline from "./delivery-timeline";
 // import { useDeliveryActions } from "./useDeliveryActions";
 import { RenderXAFCard } from "../../common";
 
+interface Props {
+  delivery: Delivery;
+  isRefreshing: boolean;
+  handleRefresh: () => void;
+  children?: ReactNode;
+  handleMenuAction: (id: DeliveryContextActionsKeys) => void;
+}
+
 export function DeliveryDetailContentV2({
   delivery,
   isRefreshing,
   handleRefresh,
   handleMenuAction,
   children,
-}: {
-  delivery: Delivery;
-  isRefreshing: boolean;
-  handleRefresh: () => void;
-  children?: ReactNode;
-  handleMenuAction: (id: DeliveryContextActionsKeys) => void;
-}) {
+}: Props) {
   const { colors } = useThemeColor();
   const router = useRouter();
 
@@ -79,6 +81,7 @@ export function DeliveryDetailContentV2({
 
   // Real-time Location Tracking
   const { location: userLocation } = useLocation();
+
   const { data: routeInfo } = useDistanceMatrix(userLocation, destination);
 
   if (!delivery) return null;
@@ -88,6 +91,18 @@ export function DeliveryDetailContentV2({
 
   const summary = calculateDeliverySummary(delivery);
 
+  // const isTrackingDelivery = isStatusAfter(delivery.status, "accepted");
+  // if (isTrackingDelivery && !userLocation) {
+  //   return (
+  //     <View className="flex-1 bg-background-primary items-center justify-center">
+  //       <View className="absolute inset-0 items-center justify-center opacity-10">
+  //         <MaterialIcons name="map" size={100} color={colors.foreground} />
+  //       </View>
+  //       <ThemeText>Location Service Not available</ThemeText>
+  //     </View>
+  //   );
+  // }
+
   return (
     <View className="flex-1 bg-background">
       <ScrollView
@@ -95,23 +110,22 @@ export function DeliveryDetailContentV2({
           <RefreshControl refreshing={isRefreshing} onRefresh={handleRefresh} />
         }
         className="flex-1"
-        showsVerticalScrollIndicator={false}
-      >
-        {/* TODO: --- */}
+        contentContainerClassName="gap-4"
+        showsVerticalScrollIndicator={false}>
+        {/* BLOCK: --- */}
         {/* Delivery Map */}
         {/* <DeliveryMap
           driver={origin}
           pickup={origin}
           dropoff={destination}
           mode="pickup"
-          height={300}
+          height={340}
         /> */}
 
         {/* Map Placeholder */}
         <View
-          style={{ height: 300 }}
-          className="rounded-2xl w-full items-center justify-center border border-border overflow-hidden bg-background-primary"
-        >
+          style={{ height: 340 }}
+          className="rounded-2xl w-full items-center justify-center border border-border overflow-hidden bg-background-primary">
           <View className="absolute inset-0 items-center justify-center opacity-10">
             <MaterialIcons name="map" size={100} color={colors.foreground} />
           </View>
@@ -136,7 +150,7 @@ export function DeliveryDetailContentV2({
                   <RenderXAFCard
                     amount={summary?.driverEarnings}
                     toFixed
-                    xafClassName="text-lg font-bold text-primary"
+                    xafClassName="text-xl font-bold"
                     amtClassName="text-3xl font-black text-foreground fx__nt-raleway-bold"
                   />
                 </View>
@@ -181,8 +195,7 @@ export function DeliveryDetailContentV2({
                     new Date(delivery.deliveryTime).getTime() < Date.now()
                       ? "bg-destructive/10"
                       : "bg-primary/10",
-                  )}
-                >
+                  )}>
                   <AnimatedTimer
                     deliveryTime={delivery.deliveryTime}
                     className={cn(
@@ -198,8 +211,7 @@ export function DeliveryDetailContentV2({
                       new Date(delivery.deliveryTime).getTime() < Date.now()
                         ? "text-destructive"
                         : "text-primary",
-                    )}
-                  >
+                    )}>
                     {new Date(delivery.deliveryTime).getTime() < Date.now()
                       ? "Expired"
                       : "Time Left"}
@@ -210,8 +222,7 @@ export function DeliveryDetailContentV2({
                       new Date(delivery.deliveryTime).getTime() < Date.now()
                         ? "text-destructive"
                         : "text-foreground",
-                    )}
-                  >
+                    )}>
                     {getTimeAgo(delivery.deliveryTime)}
                   </Text>
                 </View>
@@ -244,8 +255,7 @@ export function DeliveryDetailContentV2({
           <View
             style={shadows.lg}
             // onPress={() => router.back()}
-            className="flex-row items-center gap-2 bg-background px-4 py-2 rounded-full issue__shadow-lg"
-          >
+            className="flex-row items-center gap-2 bg-background px-4 py-2 rounded-full issue__shadow-lg">
             <ThemeText className="font-semibold text-foreground">
               {`Delivery - #${delivery.order?.number}`}
             </ThemeText>
@@ -256,8 +266,7 @@ export function DeliveryDetailContentV2({
           <TouchableOpacity
             style={shadows.lg}
             onPress={() => router.back()}
-            className="bg-background p-2 rounded-full issue__shadow-lg"
-          >
+            className="bg-background p-2 rounded-full issue__shadow-lg">
             <Ionicons name="close" size={22} color="grey" />
           </TouchableOpacity>
         </View>

@@ -20,22 +20,22 @@ export type ModelStatus =
   | "rejected"
   | "approved";
 export type DriverStatus = "offline" | "available" | "on_delivery" | "on_break";
-export type VerificationMethod = "code" | "link";
+export type VerificationMethod = "code" | "link" | "token" | "otp";
 export type VerificationType =
-  | "password_reset"
   | "email_verification"
   | "phone_verification"
+  | "password_reset"
   | "two_factor_auth"
-  | "remember_me"
-  | "api_key"
-  | "session_token"
-  | "email_change_verification"
-  | "access_token"
-  | "refresh_token"
   | "passwordless_login"
-  | "subscription_confirmation"
-  | "account_deletion_confirmation"
-  | "password_change_confirmation";
+  | "email_change"
+  | "account_deletion"
+  | "subscription_confirmation";
+export type VerificationStatus =
+  | "pending"
+  | "verified"
+  | "cancelled"
+  | "expired";
+export type IdentifierType = "email" | "phone";
 export type ProductInternalGroup = "food" | "other";
 export type ProductPreOrder = "none" | "preorder_only" | "mixed";
 export type OrderType = "delivery" | "pickup" | "dine_in" | "pre_order";
@@ -314,18 +314,24 @@ export interface UserSettings {
 }
 
 export interface VerificationToken {
-  id: number;
-  token: string;
+  id: string;
+  userId: string | null;
+  identifier: string;
+  identifierType: IdentifierType;
   type: VerificationType;
   method: VerificationMethod;
-  userId: string;
-  value: string;
-  device: string; // | null;
-  ipAddress: string; // | null;
-  userAgent: string; // | null;
-  usedAt: string; // Date // | null;
-  expiresAt: string; // Date;
-  createdAt: string; // Date;
+  status: VerificationStatus;
+  tokenHash: string;
+  attempts: number;
+  ipAddress: string | null;
+  userAgent: string | null;
+  device: string | null;
+  expiresAt: string;
+  verifiedAt: string | null;
+  cancelledAt: string | null;
+  lastSentAt: string | null;
+  createdAt: string;
+  updatedAt: string;
 
   // Relations
   user?: User;
@@ -1570,4 +1576,28 @@ export interface PaymentMethod {
   updatedAt: string | Date;
 
   paymentAccount?: PaymentAccount;
+}
+
+export interface Feedback {
+  id: string;
+
+  userId: string | null;
+  vendorId: string | null;
+  driverId: string | null;
+
+  source: string;
+  target: string;
+  targetId: string | null;
+
+  rating: number | null;
+
+  category: string;
+  message: string | null;
+
+  createdAt: string; // Date;
+  updatedAt: string; // Date;
+
+  user?: User; // | null;
+  vendor?: Vendor; // | null;
+  driver?: Driver; // | null;
 }

@@ -32,12 +32,12 @@ export const shadows = {
     ...Platform.select({
       ios: {
         shadowColor: "#000",
-        shadowOffset: { width: 0, height: 1.1 },
-        shadowOpacity: 0.0812,
-        shadowRadius: 2.5,
+        shadowOffset: { width: 0, height: 1 },
+        shadowOpacity: 0.04,
+        shadowRadius: 4,
       },
       android: {
-        elevation: 2.2,
+        elevation: 1,
       },
       default: {},
     }),
@@ -46,7 +46,7 @@ export const shadows = {
     ...Platform.select({
       ios: {
         shadowColor: "#000",
-        shadowOffset: { width: 0, height: 3 },
+        shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.15,
         shadowRadius: 4,
       },
@@ -98,8 +98,8 @@ export const shadowElevationStyles = {
       width: 0,
       height: 1,
     },
-    shadowOpacity: 0.05,
-    shadowRadius: 2,
+    shadowOpacity: 0.04,
+    shadowRadius: 4,
     elevation: 1,
   },
   2: {

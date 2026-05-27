@@ -1,51 +1,122 @@
 import useDeviceNetInfo from "@/@package/shared/hooks/useDeviceNetInfo";
 import { Feather } from "@expo/vector-icons";
 import React, { useEffect } from "react";
-import { Animated, Text, View } from "react-native";
+import { Alert, Animated, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useThemeColor } from "../../hooks/useThemeColor";
+import Button from "../ui/button";
+import { ThemeText } from "../ui/theme-text";
+import { BOTTOM_TABBAR_HEIGHT } from "../../constants";
 
 export default function NetworkStatusBar() {
   const { isConnected } = useDeviceNetInfo();
   const insets = useSafeAreaInsets();
+  const { colors } = useThemeColor();
 
-  const slideAnim = React.useRef(new Animated.Value(-50)).current;
+  const slideAnim = React.useRef(new Animated.Value(0)).current;
+  const opacityAnim = React.useRef(new Animated.Value(0)).current;
+
+  const SHAPE_HEIGHT = BOTTOM_TABBAR_HEIGHT;
+  const FINAL_TRANSFORM_Y = insets.bottom + SHAPE_HEIGHT + 80;
+
+  // const [isVisible, setIsVisible] = useState(false);
+
+  // useEffect(() => {
+  //   if (!isConnected) setIsVisible(true);
+  // }, [isConnected]);
 
   useEffect(() => {
     if (!isConnected) {
       // Slide in
       Animated.timing(slideAnim, {
-        toValue: 0,
+        toValue: -FINAL_TRANSFORM_Y,
+        duration: 300,
+        useNativeDriver: true,
+      }).start();
+      Animated.timing(opacityAnim, {
+        toValue: 1,
         duration: 300,
         useNativeDriver: true,
       }).start();
     } else {
       // Slide out
       Animated.timing(slideAnim, {
-        toValue: -50,
+        toValue: 0,
+        duration: 300,
+        useNativeDriver: true,
+      }).start();
+      Animated.timing(opacityAnim, {
+        toValue: 0,
         duration: 300,
         useNativeDriver: true,
       }).start();
     }
-  }, [isConnected, slideAnim]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isConnected, opacityAnim, slideAnim]);
+
+  const handleDismiss = () => {
+    // Slide out
+    Animated.timing(slideAnim, {
+      toValue: 0,
+      duration: 300,
+      useNativeDriver: true,
+    }).start();
+
+    // Opacity
+    Animated.timing(opacityAnim, {
+      toValue: 0,
+      duration: 300,
+      useNativeDriver: true,
+    }).start();
+  };
 
   if (isConnected) return null;
 
   const textHeight = 30;
+
+  // if (!isVisible) return null;
   return (
     <Animated.View
-      className="bg-destructive z-50"
+      className="z-50 px-8 absolute w-full items-center justify-center"
       style={{
-        marginTop: -textHeight,
+        bottom: -SHAPE_HEIGHT,
+        // marginTop: -textHeight,
         transform: [{ translateY: slideAnim }],
-        paddingBottom: insets.bottom
+        opacity: opacityAnim,
+        // paddingBottom: insets.bottom,
       }}>
       <View
-        className="px-4 flex-row items-center justify-center"
         style={{
-          height: textHeight,
-        }}>
-        <Feather name="wifi-off" size={16} color="white" />
-        <Text className="text-white font-medium ml-2">No Connections</Text>
+          height: SHAPE_HEIGHT,
+        }}
+        className="max-w-xs flex-row items-center justify-between px-5 pr-3 rounded-3xl gap-4 bg-destructive/50">
+        <View
+          className="bg-destructive__rounded-2xl_px-4 flex-row items-center justify-center"
+          style={{
+            height: textHeight,
+          }}>
+          <Feather name="wifi-off" size={16} color={colors.foreground} />
+          <ThemeText className="font-medium ml-2">No Connections</ThemeText>
+        </View>
+
+        {/* Right Actions */}
+        <View className="flex-row items-center justify-between gap-2">
+          <Button
+            size="xs"
+            text={"Set"}
+            onPress={() => {
+              Alert.alert("Open Mobile Network settings to enable connection");
+            }}
+            variant="theme"
+          />
+          <Button
+            size="sm"
+            className="px-3"
+            variant="ghost"
+            leftIcon={"x"}
+            onPress={handleDismiss}
+          />
+        </View>
       </View>
     </Animated.View>
   );

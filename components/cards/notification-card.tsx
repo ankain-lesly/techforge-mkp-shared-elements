@@ -29,6 +29,9 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
+import AssetPreviewModal, {
+  AssetPreviewData,
+} from "../modal/asset-preview-modal";
 
 const SWIPEABLE_THRESHOLD = 50;
 
@@ -132,6 +135,7 @@ export const NotificationCard = React.memo(
   ({ notification, onPress }: NotificationCardProps) => {
     useThemeColor(); // keep theme hook consistent with app styling
     const modal = useLeeModal();
+    const { colors } = useThemeColor();
 
     // Animation values for removal
     const cardOpacity = useSharedValue(1);
@@ -162,6 +166,22 @@ export const NotificationCard = React.memo(
 
     const subtitle = getNotificationSubtitle(notification);
 
+    // Derive media presence from notification.data
+    const mediaCount = (() => {
+      const raw = notification.data?.media;
+      if (!raw) return 0;
+      return Array.isArray(raw) ? raw.length : 1;
+    })();
+
+    const openPreview = () => {
+      const media = notification.data?.media;
+      if (!media) return;
+      modal.show<AssetPreviewData>({
+        component: AssetPreviewModal,
+        data: { url: media, title: notification.title },
+        // presentation: "fullScreenModal",
+      });
+    };
     // Handle mark as read
     const handleMarkAsRead = useCallback(async () => {
       if (notification.isRead) {
@@ -337,6 +357,41 @@ export const NotificationCard = React.memo(
                       numberOfLines={1}>
                       {notification.message}
                     </ThemeText>
+
+                    {mediaCount > 0 && (
+                      <Pressable
+                        hitSlop={7}
+                        onPress={openPreview}
+                        className="self-baseline">
+                        <Badge
+                          className={cn(
+                            "border",
+                            isRead && "border-border bg-border",
+                            !isRead && "border-yellow-500 bg-transparent",
+                          )}>
+                          <View className="flex-row items-center gap-2">
+                            <Feather
+                              name="image"
+                              size={13}
+                              color={
+                                isRead ? colors.foregroundMuted : colors.warning
+                              }
+                            />
+                            {mediaCount > 0 && (
+                              <ThemeText
+                                className={cn(
+                                  "text-[11px] font-medium",
+                                  isRead
+                                    ? "text-foreground-muted"
+                                    : "text-warning",
+                                )}>
+                              {mediaCount} media
+                            </ThemeText>
+                            )}
+                          </View>
+                        </Badge>
+                      </Pressable>
+                    )}
                   </View>
                   <View className="flex-row items-center justify-end gap-2">
                     {priorityConfig && (

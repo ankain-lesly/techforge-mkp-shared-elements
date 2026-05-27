@@ -4,6 +4,7 @@ import {
 } from "@/@package/shared/components/modal/core/lee-modal-hook";
 import {
   EmojiRating,
+  FEEDBACK_EMOJIS,
   FeedbackModal,
 } from "@/@package/shared/components/modal/feedback-modal";
 import { CustomModalWrapper } from "@/@package/shared/components/ui/custom-modal";
@@ -13,8 +14,6 @@ import { Text, TouchableOpacity, View } from "react-native";
 import { RenderXAFCard } from "../../common";
 
 import React from "react";
-
-export const FEEDBACK_EMOJIS = ["😠", "😐", "😊", "😁", "😍"];
 
 export interface SuccessModalProps {
   earnings: {
@@ -46,7 +45,8 @@ export function DeliverySuccessModal({
   return (
     <CustomModalWrapper
       className="bg-card rounded-t-4xl overflow-hidden"
-      contentClassName="justify-center_ items-center pb-safe">
+      contentClassName="justify-center_ items-center pb-safe"
+    >
       {/* Animated Illustration */}
       <LottieView
         // ref={animationRef}
@@ -114,7 +114,8 @@ export function DeliverySuccessModal({
 
       <TouchableOpacity
         onPress={onComplete}
-        className="bg-primary w-full py-4 rounded-2xl items-center shadow-lg shadow-primary/30">
+        className="bg-primary w-full py-4 rounded-2xl items-center shadow-lg shadow-primary/30"
+      >
         <Text className="text-white font-bold text-base">
           FInd More Deliveries
         </Text>

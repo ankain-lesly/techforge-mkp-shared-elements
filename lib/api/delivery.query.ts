@@ -10,6 +10,7 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
+import { LocationCoords } from "../../types";
 
 export interface DeliveryFilterStats {
   byStatus: Record<string, number>;
@@ -82,6 +83,72 @@ export const useGetDeliveryHistoryStats = (filter: string = "") => {
     },
   });
 };
+
+export interface DeliveryLocationInput extends LocationCoords {
+  timestamp: number;
+}
+
+export interface DeliveryLocationResult {
+  location: DeliveryLocationInput;
+  history: DeliveryLocationInput[];
+  delivery: {
+    status: DeliveryStatus;
+    driverId: string | null;
+    vendorId: string | null;
+    id: string;
+    orderId: string;
+  };
+}
+// Get Delivery History
+export const useGetDeliveryTracking = (deliveryId: string, enabled = true) => {
+  return useQuery({
+    queryKey: ["deliveries", "tracking", deliveryId],
+    queryFn: async () => {
+      return await makeRequest<DeliveryLocationResult>(
+        "GET",
+        `/deliveries/${deliveryId}/location`,
+      );
+    },
+
+    // Ingestion syncing constraints
+    refetchInterval: enabled ? 5000 : false, // Fixed 5-second polling window
+    refetchIntervalInBackground: false, // Stops background data drain for customers
+    staleTime: 4000, // Data marks as stale right before the next fetch cycle
+
+    // Resilience rules
+    retry: (failureCount, error: any) => {
+      // If the backend returns 404 (driver offline), pause immediate aggressive retries
+      if (error?.response?.status === 404) return false;
+      return failureCount < 3;
+    },
+    enabled: !!deliveryId && enabled,
+  });
+};
+
+// ==========================
+// Accept Delivery Request
+// ==========================
+interface UpdateDeliveryTrackingPayload {
+  location: LocationCoords;
+  deliveryId: string;
+  orderId?: string;
+}
+
+export const useUpdateDeliveryTracking = () => {
+  return useMutation({
+    mutationFn: async ({
+      deliveryId,
+      location,
+    }: UpdateDeliveryTrackingPayload) => {
+      return await makeRequest<DeliveryLocationResult>(
+        "PUT",
+        `/deliveries/${deliveryId}/location`,
+        location,
+      );
+    },
+  });
+};
+
 // Get Delivery Details
 export const useGetDeliveryDetails = (id: string) => {
   return useQuery({

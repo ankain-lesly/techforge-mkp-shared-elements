@@ -1,5 +1,5 @@
 import { makeRequest } from "@/@package/shared/lib/api/utils/api-fetch";
-import { ModelStatus, User, UserType, Vendor } from "@/@package/shared/types/schema";
+import { ModelStatus, User, UserType } from "@/@package/shared/types/schema";
 import { useMutation, useQuery } from "@tanstack/react-query";
 
 export interface VendorContext {
@@ -21,11 +21,6 @@ interface AuthVendorResponse {
   };
 }
 
-type ChangePasswordFormData = {
-  currentPassword: string;
-  newPassword: string;
-  confirmPassword: string;
-};
 // POST /api/v1/auth/login
 export const useDriverLogin = () => {
   return useMutation({
@@ -58,41 +53,34 @@ export const useUserLogin = () => {
 export const useVendorLogin = () => {
   return useMutation({
     mutationFn: async (payload: unknown) =>
-      makeRequest<AuthVendorResponse>(
-        "POST",
-        `/auth/login?type=vendor`,
-        payload
-      ),
+      makeRequest<AuthVendorResponse>("POST", `/auth/vendor/login`, payload),
   });
 };
-// Change Password
-export const useChangePasswordMutation = () => {
-  return useMutation({
-    mutationFn: async (payload: ChangePasswordFormData) =>
-      await makeRequest<{ user: User; agent: Vendor }>(
-        "POST",
-        "/auth/change-password",
-        payload
-      ),
-  });
-};
-
 // Forgot Password
-export const useForgotPasswordMutation = () => {
+type ForgotPasswordInput = {
+  email: string;
+  type: UserType;
+};
+export const useForgotPassword = () => {
   return useMutation({
-    mutationFn: async (payload: any) =>
+    mutationFn: async (payload: ForgotPasswordInput) =>
       await makeRequest<any>("POST", "/auth/forgot-password", payload),
   });
 };
 
 // Reset Password
-export const useResetPasswordMutation = () => {
+type ResetPasswordInput = {
+  password: string;
+  token: string;
+  passwordConfirm: string;
+};
+export const useResetPassword = () => {
   return useMutation({
-    mutationFn: async (payload: any) =>
+    mutationFn: async (payload: ResetPasswordInput) =>
       await makeRequest<{ type: UserType }>(
         "POST",
         "/auth/reset-password",
-        payload
+        payload,
       ),
   });
 };
@@ -159,7 +147,7 @@ export const useSocialSignInValidate = () => {
       makeRequest<SocialSignInResponse>(
         "POST",
         "/auth/social-signin/validate",
-        payload
+        payload,
       ),
   });
 };

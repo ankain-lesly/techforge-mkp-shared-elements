@@ -12,15 +12,24 @@ import { Linking } from "react-native";
 import { twMerge } from "tailwind-merge";
 import { ThemeColorsMap } from "../constants/colors";
 import { useThemeColor } from "../hooks/useThemeColor";
+import { LocationCoords } from "../types";
 import {
   Address,
   Category,
   Coupon,
   Delivery,
   Order,
-  Vendor
+  Vendor,
 } from "../types/schema";
 import { getBoxShadowStyle } from "./styles.util";
+
+/**
+ *
+ * Development Only Testing LOGs
+ */
+global.log = (...data: unknown[]) => {
+  log(data);
+};
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -254,14 +263,6 @@ export function log(...data: unknown[]) {
     console.log(prettyData); // Single call, no extra newlines
   }
 }
-
-/**
- *
- * Only do this in development!
- */
-global.log = (...data: unknown[]) => {
-  log(data);
-};
 
 // Calculate the center and span to include all points
 export function calculateGeoCenter(points: any[]): any {
@@ -517,6 +518,28 @@ export function estimateTravelTime(
   return ` ~${timeInHours.toFixed(1)} hr `;
 }
 
+export function getDistanceInMeters(a: LocationCoords, b: LocationCoords) {
+  const toRad = (x: number) => (x * Math.PI) / 180;
+
+  const lat1 = a.latitude;
+  const lon1 = a.longitude;
+  const lat2 = b.latitude;
+  const lon2 = b.longitude;
+
+  const R = 6371000; // metres
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const radLat1 = toRad(lat1);
+  const radLat2 = toRad(lat2);
+
+  const sinLat = Math.sin(dLat / 2);
+  const sinLon = Math.sin(dLon / 2);
+  const aVal =
+    sinLat * sinLat + sinLon * sinLon * Math.cos(radLat1) * Math.cos(radLat2);
+  const c = 2 * Math.atan2(Math.sqrt(aVal), Math.sqrt(1 - aVal));
+
+  return R * c;
+}
 /**
  * Ensures a Cloudinary URL uses the HTTPS protocol.
  * @param {string} url - The image URL to verify.
@@ -680,10 +703,11 @@ export function buildLabel(
   count: number = 0,
   showCount = false,
 ): string {
+  if (!label) return "N/A";
   const l = label
-    .split("_")
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
+    ?.split("_")
+    ?.map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    ?.join(" ");
 
   return !showCount ? l : count > 0 ? `${l} (${count})` : l;
 }
@@ -744,10 +768,19 @@ export const hasObjectData = (inputContext: any): boolean => {
   );
 };
 
+export function fillNumbers(num: number, size: number) {
+  let s = num.toString();
+  while (s.length < size) s = "0" + s;
+  return s;
+}
+
+export function padNumber(num: number) {
+  return num > 9 ? num : "0" + num;
+}
+
 // ===========================================
 // ORDER UTILITIES
 // ===========================================
-
 
 interface CouponUsageExtend {
   coupon: Pick<Coupon, "fundedBy" | "creatorId">;
@@ -762,9 +795,7 @@ type ExtendDelivery = Pick<
   "deliveryFee" | "discount" | "driverId" | "vendorId" | "pctcut"
 > & { couponUsages?: CouponUsageExtend[] };
 
-export function calculateDeliveryTotal(
-  delivery: ExtendDelivery,
-) {
+export function calculateDeliveryTotal(delivery: ExtendDelivery) {
   return Number(delivery.deliveryFee) - Number(delivery.discount);
 }
 export function calculateOrderTotal(
@@ -780,9 +811,7 @@ export function calculateOrderTotal(
   return orderPay + deliveryPay;
 }
 
-export function calculateDeliverySummary(
-  delivery?: ExtendDelivery,
-) {
+export function calculateDeliverySummary(delivery?: ExtendDelivery) {
   if (!delivery) return null;
 
   const coupon = delivery?.couponUsages?.[0]?.coupon;
@@ -815,9 +844,7 @@ export function calculateDeliverySummary(
   };
 }
 
-export function calculateOrderSummary(
-  order: ExtendOrder,
-) {
+export function calculateOrderSummary(order: ExtendOrder) {
   const fundedBy = order?.couponUsages?.[0]?.coupon.fundedBy;
 
   const subtotal = Number(order.subtotal);
@@ -845,7 +872,7 @@ export function calculateOrderSummary(
 
 export const getOrderSummary = (order: Order) => {
   const orderAmt = calculateOrderSummary(order);
-  const deliveryAmt = calculateDeliverySummary(order.delivery)
+  const deliveryAmt = calculateDeliverySummary(order.delivery);
 
   return {
     subtotal: orderAmt.subtotal,
@@ -861,7 +888,7 @@ export const getOrderSummary = (order: Order) => {
 export const openPhoneNumber = (number?: string) => {
   if (!number) return;
   const url = `tel:${number}`;
-  Linking.openURL(url).catch(() => { });
+  Linking.openURL(url).catch(() => {});
 };
 
 // Greetings

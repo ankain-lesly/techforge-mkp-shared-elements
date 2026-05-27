@@ -6,11 +6,11 @@ import StatusTimelineTrackingModal, {
 import Avatar from "@/@package/shared/components/ui/avatar";
 import Button from "@/@package/shared/components/ui/button";
 import { DeliveryStatusBadge } from "@/@package/shared/components/ui/delivery-status-badge";
+import { MediaPreviewCard } from "@/@package/shared/components/ui/media-preview-card";
 import {
   StatusTracker,
   TimelineCompletedIcon,
 } from "@/@package/shared/components/ui/status-timeline";
-import { MediaPreviewCard } from "@/@package/shared/components/ui/media-preview-card";
 import { ThemeText } from "@/@package/shared/components/ui/theme-text";
 import { ThemeColorsMap } from "@/@package/shared/constants/colors";
 import { useThemeColor } from "@/@package/shared/hooks/useThemeColor";
@@ -20,14 +20,13 @@ import {
   getDeliveryStatusProgress,
   getDeliveryTrackingFlow,
 } from "@/@package/shared/lib/delivery-utils";
-import { cn, getTimeAgo, openPhoneNumber } from "@/@package/shared/lib/utils";
+import { cn, formatDate, openPhoneNumber } from "@/@package/shared/lib/utils";
 import {
   Delivery,
   DeliveryStatus,
   Order,
 } from "@/@package/shared/types/schema";
 import { Feather, MaterialIcons } from "@expo/vector-icons";
-import { Image } from "expo-image";
 import React, { memo } from "react";
 import { Text, TouchableOpacity, View } from "react-native";
 import { OrderProgressCircle } from "../orders/order-timeline";
@@ -240,7 +239,11 @@ export function DeliveryStatusTracking({
       title="Delivery Progress"
       subtitle="Track your delivery status"
       currentStatus={delivery.status}
-      flow={fullFlow ? getDeliveryFullTrackingFlow(delivery) : getDeliveryTrackingFlow(delivery)}
+      flow={
+        fullFlow
+          ? getDeliveryFullTrackingFlow(delivery)
+          : getDeliveryTrackingFlow(delivery)
+      }
       statusConfigs={DELIVERY_STATUS_CONFIG}
       history={delivery.history}
       previousStepsCount={previousStepsCount ?? undefined}
@@ -281,7 +284,7 @@ export default function DeliveryTimeline({
   delivery,
   previousStepsCount,
   fullFlow,
-  showButton
+  showButton,
 }: DeliveryStatusTrackingProps) {
   const { colors } = useThemeColor();
 
@@ -294,25 +297,33 @@ export default function DeliveryTimeline({
   const progress = getDeliveryStatusProgress(currentStatus);
 
   return (
-    <View className="p-6">
+    <View className="px-6">
       <View className="p-4 bg-card rounded-2xl">
         <View className="flex-row justify-between items-center mb-6">
-          <View className="flex-row items-center gap-4">
-            <Text className="text-foreground text-lg font-bold tracking-tight">
-              Delivery Progress
-            </Text>
-            <View className="flex-row items-center gap-2">
-              <DeliveryStatusBadge status={currentStatus} />
-              {/* <Text className="text-foreground-muted text-xs">
-              |
-            </Text> */}
-              {/* <Text className="text-foreground-muted text-xs font-bold">
-              {getDeliveryStatusProgress(currentStatus)}%
-            </Text> */}
-            </View>
-            {/* {totalSteps > 0 && (
+          <View className="">
+            <View className="flex-row items-center gap-4">
+              <Text className="text-foreground text-lg font-bold tracking-tight">
+                Delivery Progress
+              </Text>
+              <View className="flex-row items-center gap-2">
+                <DeliveryStatusBadge status={currentStatus} />
+                {/* <Text className="text-foreground-muted text-xs">
+               |
+              </Text> */}
+                {/* <Text className="text-foreground-muted text-xs font-bold">
+                {getDeliveryStatusProgress(currentStatus)}%
+              </Text> */}
+              </View>
+              {/* {totalSteps > 0 && (
                 <Text className="text-primary text-xs font-bold">Step {currentStep} of {totalSteps}</Text>
               )} */}
+            </View>
+
+            {/* Last updated */}
+            <ThemeText className="text-foreground-primary text-xs">
+              Last updated{" "}
+              {formatDate(delivery.updatedAt || delivery.createdAt)}
+            </ThemeText>
           </View>
 
           {/* <Button text="View Map" variant="secondary" size="sm" /> */}

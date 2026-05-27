@@ -224,5 +224,5 @@ export const useLocation = (options: HookOptions = {}): HookResult => {
 };
 
 function logMain(...args: any[]): void {
-  // log("🍔🍔 Use Location: ", args);
+  // log("🍔🍔 Use Location: ", ...args);
 }

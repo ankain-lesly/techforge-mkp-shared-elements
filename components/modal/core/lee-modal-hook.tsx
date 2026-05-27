@@ -6,10 +6,10 @@ import { cn } from "@/@package/shared/lib/utils";
 import { useModalProvider } from "@/@package/shared/providers/modal-provider";
 import { CustomModalProps } from "@/@package/shared/types/modal";
 import React, { useCallback } from "react";
+import { ButtonVariants } from "../../ui/button";
 import { CustomModal } from "../../ui/custom-modal";
 import GlobalLoadingModal from "../ui/global-loading-modal";
 import { PromptModal, PromptModalInput } from "../ui/prompt-modal";
-import { ButtonVariants } from "../../ui/button";
 
 /**
  * Enhanced Modal Options with DX-friendly callback functions
@@ -164,8 +164,8 @@ export const useLeeModal = (): UseGlobalModalReturn => {
   const createDefaultActions = useCallback(
     <
       T extends ConfirmModalExtraProps &
-        SuccessModalExtraProps &
-        ErrorModalExtraProps,
+      SuccessModalExtraProps &
+      ErrorModalExtraProps,
     >(
       type: "alert" | "confirm" | "success" | "error",
       options: ModalOptions & T,
@@ -369,11 +369,11 @@ export const useLeeModal = (): UseGlobalModalReturn => {
       const baseProps =
         presentation === "bottomFullScreen"
           ? {
-              position: "bottom" as const,
-              animationType: "slide" as const,
-              bottomInsets: false,
-              className: cn("px-0 w-full", rest.className),
-            }
+            position: "bottom" as const,
+            animationType: "slide" as const,
+            bottomInsets: false,
+            className: cn("px-0 w-full", rest.className),
+          }
           : {};
 
       showModal(
@@ -409,11 +409,11 @@ export const useLeeModal = (): UseGlobalModalReturn => {
       const baseProps =
         presentation === "bottomFullScreen"
           ? {
-              position: "bottom" as const,
-              animationType: "slide" as const,
-              bottomInsets: false,
-              className: cn("px-0 w-full", rest.className),
-            }
+            position: "bottom" as const,
+            animationType: "slide" as const,
+            bottomInsets: false,
+            className: cn("px-0 w-full", rest.className),
+          }
           : {};
 
       showModal(
@@ -459,7 +459,7 @@ export const useLeeModal = (): UseGlobalModalReturn => {
         2500, // Highest priority for loading
       );
     },
-    [showModal, generateModalId],
+    [generateModalId, showModal, hideModal],
   );
 
   const hide = useCallback(

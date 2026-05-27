@@ -15,7 +15,7 @@ export interface AddressComponents {
  */
 export async function reverseGeocodeToComponents(
   latitude: number,
-  longitude: number
+  longitude: number,
 ): Promise<AddressComponents | undefined> {
   try {
     const results = await Location.reverseGeocodeAsync({
@@ -28,6 +28,7 @@ export async function reverseGeocodeToComponents(
     }
 
     const addr = results[0];
+    log({ addr })
     return {
       street: addr.name
         ? `${addr.name}${addr.street ? ` - ${addr.street}` : ""}`
@@ -37,6 +38,7 @@ export async function reverseGeocodeToComponents(
       country: addr.country || "",
       postalCode: addr.postalCode || "0000",
       town: addr.district || "",
+      formattedAddress: addr.formattedAddress || "",
     };
   } catch (error) {
     console.error("Reverse geocoding error:", error);
@@ -56,13 +58,14 @@ export async function reverseGeocodeToLabel(coords: {
   try {
     const results = await reverseGeocodeToComponents(
       coords.latitude,
-      coords.longitude
+      coords.longitude,
     );
 
+    log("reverseGeocodeToLabel: results", results);
     const parts = [
-      results?.city,
       results?.street,
       results?.town,
+      results?.city,
       results?.state,
       results?.country,
     ].filter(Boolean);

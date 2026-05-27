@@ -1,7 +1,8 @@
 // App Configurations
 
-
 export const BOTTOM_TABBAR_HEIGHT = 58;
+
+export const MAX_DELIVERY_DISTANCE_KM = 24.75;
 
 // Contact Options Configuration
 export const CONTACT_OPTIONS = {
