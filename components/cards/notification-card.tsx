@@ -377,18 +377,17 @@ export const NotificationCard = React.memo(
                                 isRead ? colors.foregroundMuted : colors.warning
                               }
                             />
-                            {/* {mediaCount > 1 && ( */}
-                            <ThemeText
-                              className={cn(
-                                "text-[11px] font-medium",
-                                isRead
-                                  ? "text-foreground-muted"
-                                  : "text-warning",
-                              )}>
-                              {/* TODO: Use the Pad util */}
-                              Media 0{mediaCount}
+                            {mediaCount > 0 && (
+                              <ThemeText
+                                className={cn(
+                                  "text-[11px] font-medium",
+                                  isRead
+                                    ? "text-foreground-muted"
+                                    : "text-warning",
+                                )}>
+                              {mediaCount} media
                             </ThemeText>
-                            {/* )} */}
+                            )}
                           </View>
                         </Badge>
                       </Pressable>
