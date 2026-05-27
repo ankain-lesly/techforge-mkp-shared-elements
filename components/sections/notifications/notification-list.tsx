@@ -38,10 +38,10 @@ export function NotificationsList() {
     useNotifications();
 
   // Handle pull to refresh
-  const handleRefresh = useCallback(async () => {
+  const handleRefresh = useCallback(() => {
     setIsRefreshing(true);
     try {
-      await refetch();
+      refetch();
     } finally {
       setIsRefreshing(false);
     }

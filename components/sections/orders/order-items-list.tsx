@@ -15,12 +15,12 @@ export const OrderItemsList = ({ order }: OrderItemsListProps) => {
   if (!order.items?.length) return null;
 
   return (
-    <View className="px-6 py-4">
-      <View className="flex-row items-center justify-between mb-4">
-        <ThemeText className="text-lg font-bold text-foreground fx__nt-raleway-bold">
+    <View className="px-6">
+      <View className="flex-row items-center justify-between mb-2">
+        <ThemeText className="text-lg font-medium text-foreground fx__nt-raleway-bold">
           Order Items
         </ThemeText>
-        <View className="bg-primary/10 px-3 py-1 rounded-full">
+        <View className="bg-primary/10 px-3 rounded-full">
           <ThemeText className="text-[10px] font-bold text-primary uppercase">
             {order.items.length} {order.items.length === 1 ? 'Item' : 'Items'}
           </ThemeText>
@@ -33,7 +33,7 @@ export const OrderItemsList = ({ order }: OrderItemsListProps) => {
             key={item.id}
             entering={FadeInDown.delay(index * 100).duration(500)}
             className={cn(
-              "p-3 rounded-2xl bg-foreground/[0.02] border border-transparent",
+              "p-3 rounded-2xl bg-foreground/2 border border-transparent",
               index < order.items?.length! - 1 && "__mb-2"
             )}
           >
@@ -87,7 +87,7 @@ export const OrderItemsList = ({ order }: OrderItemsListProps) => {
                 </ThemeText>
                 <View className="gap-2">
                   {item.addons.map((addon) => (
-                    <View key={addon.id} className="flex-row justify-between items-center bg-foreground/[0.03] px-3 py-2 rounded-xl">
+                    <View key={addon.id} className="flex-row justify-between items-center bg-foreground/3 px-3 py-2 rounded-xl">
                       <View className="flex-row items-center flex-1">
                         <View className="size-1.5 rounded-full bg-primary mr-2" />
                         <ThemeText className="text-xs text-foreground font-medium flex-1">
