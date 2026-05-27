@@ -96,16 +96,8 @@ export default function UniversalModal({
   };
 
   return (
-    // <CustomModal
-    //   visible={visible}
-    //   onClose={onClose}
-    //   animationType={animationType}
-    //   position={position}
-    //   enableBackdropDismiss={type !== "loading" || enableBackdropDismiss}
-    //   enableHaptics={type !== "loading"}
-    //   {...props}>
     <CustomModalWrapper
-      className={`p-2 rounded-3xl w-full ${className}`}
+      className={cn(`max-w-sm mx-auto p-2 rounded-3xl w-full`, className)}
       contentClassName={contentClassName}>
       {type === "success" && <SuccessHeader />}
 
@@ -126,7 +118,7 @@ export default function UniversalModal({
         (typeof title === "string" || typeof title === "number" ? (
           <Text
             className={cn(
-              "text-lg font-semibold text-foreground mb-2",
+              "text-xl font-semibold text-foreground mb-2",
               type === "success" && "text-center",
             )}>
             {title}
@@ -150,7 +142,7 @@ export default function UniversalModal({
       {!!actions.length && (
         <View
           className={cn(
-            "flex-row justify-end gap-4 flex-wrap mt-6",
+            "flex-row justify-end gap-4 flex-wrap mt-4",
             type === "success" && "justify-center",
           )}>
           {actions.map((action, index) => {
@@ -161,13 +153,14 @@ export default function UniversalModal({
                 className={cn(
                   "bg-transparent",
                   action.className || variantStyles.className,
+                  actions.length > 1 ? "" : "w-full f__lex-1",
                 )}
                 textClassName={cn(
-                  "text-base text-bold text-primary",
+                  "text-lg text-bold text-primary",
                   action.textClassName || variantStyles.textClassName,
                 )}
                 // variant={action.variant || "ghost"}
-                size={type === "success" ? "lg" : "sm"}
+                size={type === "success" ? "lg" : "md"}
                 // variant="outline"
                 onPress={action.onPress}
                 text={action.label}
@@ -177,7 +170,6 @@ export default function UniversalModal({
         </View>
       )}
     </CustomModalWrapper>
-    // </CustomModal>
   );
 }
 
