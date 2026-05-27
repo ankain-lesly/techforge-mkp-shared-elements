@@ -27,8 +27,8 @@ export const PaymentSummaryCard = ({ order, }: PaymentSummaryCardProps) => {
 
   const total = orderAmt.total + (deliveryAmt?.total || 0)
   return (
-    <View className="px-6 py-4">
-      <ThemeText className="text-lg font-bold text-foreground fx__nt-raleway-bold mb-4">
+    <View className="px-6">
+      <ThemeText className="text-lg font-medium text-foreground mb-2">
         Payment Summary
       </ThemeText>
 
@@ -54,7 +54,7 @@ export const PaymentSummaryCard = ({ order, }: PaymentSummaryCardProps) => {
         )}
 
         {/* Delivery Discount */}
-        {deliveryAmt && (
+        {(deliveryAmt?.discount || 0) > 0 && (
           <View className={cn("py-2 px-4 rounded-3xl bg-primary/10 shadow",
             isDeliveryVendorFunded && "bg-destructive/10"
           )}>
@@ -64,7 +64,7 @@ export const PaymentSummaryCard = ({ order, }: PaymentSummaryCardProps) => {
             )}>[{couponDelivery?.code || "- - -"}]</ThemeText>
             <SummaryRow
               label="Delivery Discount"
-              value={deliveryAmt?.discount}
+              value={deliveryAmt?.discount!}
               isDiscount
             />
           </View>
