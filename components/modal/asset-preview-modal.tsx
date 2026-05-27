@@ -26,22 +26,13 @@ export default function AssetPreviewModal({
 
   return (
     <View className="h-full w-full items-center justify-center bg-black/80">
-      {/* Header */}
-      {/* <CustomHeader
-        className="absolute top-0 left-0 right-0 w-full"
-        // style
-        title={data.title || "Image Preview"}
-        back
-        onBack={onClose}
-      /> */}
       <View className="absolute pt-2 top-0 left-0 right-0 flex-row items-center justify-between z-50">
         <ThemeText className="text-white font-semibold text-xl">
           {data.title || "Image Preview"}
         </ThemeText>
         <TouchableOpacity
           onPress={onClose}
-          className="size-10 rounded-full bg-white/10 items-center justify-center"
-        >
+          className="size-10 rounded-full bg-white/10 items-center justify-center">
           <Feather name="x" size={24} color="white" />
         </TouchableOpacity>
       </View>
@@ -50,10 +41,9 @@ export default function AssetPreviewModal({
       <Animated.View
         style={{ width, height: height * 0.7 }}
         entering={ZoomIn.duration(300)}
-        className="w-full aspect-square rounded-3xl overflow-hidden bg-foreground-muted"
-      >
+        className="w-full aspect-square rounded-3xl overflow-hidden bg-foreground-muted">
         <Image
-          source={{ uri: mediaUrls[0] }}
+          source={{ uri: mediaUrls?.[0] }}
           contentFit="contain"
           style={{ width: "100%", height: "100%" }}
           transition={200}
@@ -63,8 +53,7 @@ export default function AssetPreviewModal({
       {/* Footer Info */}
       <Animated.View
         entering={FadeIn.delay(200)}
-        className="absolute bottom-12 px-6 items-center"
-      >
+        className="absolute bottom-12 px-6 items-center">
         <ThemeText className="text-white/60 text-xs text-center">
           High resolution preview • Tap X to dismiss
         </ThemeText>

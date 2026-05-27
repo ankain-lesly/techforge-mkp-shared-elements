@@ -239,7 +239,11 @@ export function DeliveryStatusTracking({
       title="Delivery Progress"
       subtitle="Track your delivery status"
       currentStatus={delivery.status}
-      flow={fullFlow ? getDeliveryFullTrackingFlow(delivery) : getDeliveryTrackingFlow(delivery)}
+      flow={
+        fullFlow
+          ? getDeliveryFullTrackingFlow(delivery)
+          : getDeliveryTrackingFlow(delivery)
+      }
       statusConfigs={DELIVERY_STATUS_CONFIG}
       history={delivery.history}
       previousStepsCount={previousStepsCount ?? undefined}
@@ -280,7 +284,7 @@ export default function DeliveryTimeline({
   delivery,
   previousStepsCount,
   fullFlow,
-  showButton
+  showButton,
 }: DeliveryStatusTrackingProps) {
   const { colors } = useThemeColor();
 
@@ -296,26 +300,29 @@ export default function DeliveryTimeline({
     <View className="px-6">
       <View className="p-4 bg-card rounded-2xl">
         <View className="flex-row justify-between items-center mb-6">
-          <View className="flex-row items-center gap-4">
-            <Text className="text-foreground text-lg font-bold tracking-tight">
-              Delivery Progress
-            </Text>
-            <View className="flex-row items-center gap-2">
-              <DeliveryStatusBadge status={currentStatus} />
-              {/* <Text className="text-foreground-muted text-xs">
-              |
-            </Text> */}
-              {/* <Text className="text-foreground-muted text-xs font-bold">
-              {getDeliveryStatusProgress(currentStatus)}%
-            </Text> */}
-            </View>
-            {/* {totalSteps > 0 && (
+          <View className="">
+            <View className="flex-row items-center gap-4">
+              <Text className="text-foreground text-lg font-bold tracking-tight">
+                Delivery Progress
+              </Text>
+              <View className="flex-row items-center gap-2">
+                <DeliveryStatusBadge status={currentStatus} />
+                {/* <Text className="text-foreground-muted text-xs">
+               |
+              </Text> */}
+                {/* <Text className="text-foreground-muted text-xs font-bold">
+                {getDeliveryStatusProgress(currentStatus)}%
+              </Text> */}
+              </View>
+              {/* {totalSteps > 0 && (
                 <Text className="text-primary text-xs font-bold">Step {currentStep} of {totalSteps}</Text>
               )} */}
+            </View>
 
             {/* Last updated */}
             <ThemeText className="text-foreground-primary text-xs">
-              Last updated {formatDate(delivery.updatedAt || delivery.createdAt)}
+              Last updated{" "}
+              {formatDate(delivery.updatedAt || delivery.createdAt)}
             </ThemeText>
           </View>
 
