@@ -3,11 +3,10 @@ import { useThemeColor } from "@/@package/shared/hooks/useThemeColor";
 import { useSubmitPlatformFeedback } from "@/@package/shared/lib/api/reviews.query";
 import { Feather, Ionicons } from "@expo/vector-icons";
 import {
-  ActivityIndicator,
   Text,
   TextInput,
   TouchableOpacity,
-  View,
+  View
 } from "react-native";
 import Animated, {
   Easing,
@@ -71,7 +70,7 @@ export const FeedbackModal = ({
         onComplete?.({ rating, feedback });
         onClose();
       }, 2000);
-    } catch { }
+    } catch {}
   };
 
   if (isSuccess) {
@@ -113,13 +112,14 @@ export const FeedbackModal = ({
       <TouchableOpacity
         key={star}
         className={`mx-2 ${rating >= star ? "opacity-100 scale-110" : "opacity-89"}`}
-        onPress={() => setForm((prev) => ({ ...prev, rating: star }))}>
+        onPress={() => setForm((prev) => ({ ...prev, rating: star }))}
+      >
         <Ionicons
           // name={rating >= star ? "star" : "star-outline"}
           name="star"
           size={44}
           color={rating >= star ? "#ffa200ff" : colors.foregroundMuted}
-        // fill={rating >= star ? "#F59E0B" : "transparent"}
+          // fill={rating >= star ? "#F59E0B" : "transparent"}
         />
       </TouchableOpacity>
     ));
@@ -181,11 +181,7 @@ export const FeedbackModal = ({
           }
           className="bg-primary h-14 rounded-2xl"
           textClassName="text-white font-bold text-lg"
-          leftIcon={
-            submitFeedbackMutation.isPending ? (
-              <ActivityIndicator size="small" color="white" className="mr-2" />
-            ) : undefined
-          }
+          isLoading={submitFeedbackMutation.isPending}
         />
         {submitFeedbackMutation.isError && (
           <Text className="text-destructive text-center mt-4 font-semibold">
@@ -334,7 +330,7 @@ export const EmojiItem = ({
     // Track completion — we only need to wait for the pressed emoji's
     // full sequence before firing the callback
     const fireCallback = () => {
-      onRate?.(PRESSED + 1);
+      onRate?.(rating);
     };
 
     scales.forEach((scale, i) => {
@@ -354,34 +350,32 @@ export const EmojiItem = ({
           // Quick squash down
           withTiming(0.9, { duration: 50, easing: Easing.in(Easing.quad) }),
           // Big pop up - fire callback when this finishes
-          withSpring(1.5, { damping: 10, stiffness: 450, mass: 0.8 }, (finished) => {
-            "worklet";
-            if (finished) {
-              scheduleOnRN(fireCallback);
-            }
-          }),
+          withSpring(
+            1.5,
+            { damping: 10, stiffness: 450, mass: 0.8 },
+            (finished) => {
+              "worklet";
+              if (finished) {
+                scheduleOnRN(fireCallback);
+              }
+            },
+          ),
           // Settle to selected size
           withSpring(1.2, { damping: 12, stiffness: 200 }),
         );
       } else if (i < PRESSED) {
         // ── Leading emojis: subtle shrink ───────────────────────────
         const delay = (PRESSED - 1 - i) * 20;
-        scale.value = withDelay(
-          delay,
-          withTiming(0.8, { duration: 150 }),
-        );
+        scale.value = withDelay(delay, withTiming(0.8, { duration: 150 }));
         rotation.value = withDelay(delay, withTiming(0, { duration: 100 }));
       } else {
         // ── Trailing emojis: subtle shrink ────────────────────────────
         const delay = (i - PRESSED - 1) * 20;
-        scale.value = withDelay(
-          delay,
-          withTiming(0.8, { duration: 150 }),
-        );
+        scale.value = withDelay(delay, withTiming(0.8, { duration: 150 }));
         rotation.value = withDelay(delay, withTiming(0, { duration: 100 }));
       }
     });
-  }, [index, scales, rotations, onRate]);
+  }, [index, scales, onRate, rating, rotations]);
 
   // ── Animated style reads from this emoji's own shared values ──────────────
   const animatedStyle = useAnimatedStyle(() => {
@@ -393,7 +387,9 @@ export const EmojiItem = ({
         { scale: scales[index].value },
         { rotate: `${rotations[index].value}deg` },
       ],
-      opacity: withTiming(isLessThanRating ? 1 : 0.45, { duration: 200 }),
+      opacity: withTiming(isLessThanRating ? 1 : isSelected ? 1 : 0.45, {
+        duration: 200,
+      }),
     };
   });
 
@@ -401,7 +397,8 @@ export const EmojiItem = ({
     <TouchableOpacity
       onPress={handlePress}
       activeOpacity={1} // We handle our own press feedback via animation
-      style={{ padding: 8 }}>
+      style={{ padding: 8 }}
+    >
       <Animated.View style={animatedStyle}>
         <Text style={{ fontSize: 36 }}>{emoji}</Text>
       </Animated.View>
@@ -483,7 +480,12 @@ export const EmojiRating = ({ emojis, rating, onRate }: EmojiRatingProps) => {
           rating={rating || 0}
           scales={scales}
           rotations={rotations}
-          onRate={onRate}
+          onRate={(e) => {
+            // log({e})
+            const rate = e === 1 ? 3 : e === 2 ? 5 : e;
+            onRate?.(rate);
+            // const rate = FEEDBACK_EMOJIS.map(e => e === emoji)
+          }}
         />
       ))}
     </Animated.View>

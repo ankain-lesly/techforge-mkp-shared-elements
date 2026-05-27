@@ -5,10 +5,10 @@ import { Feather } from "@expo/vector-icons";
 import { View } from "react-native";
 import { ThemeText } from "../../ui/theme-text";
 
-export function AuditLogList({ logs = [] }: { logs: AuditLog[] }) {
+export function AuditLogList({ activities = [] }: { activities: AuditLog[] }) {
   const { colors } = useThemeColor();
 
-  if (logs.length === 0) {
+  if (activities.length === 0) {
     return (
       <View className="bg-card p-10 rounded-[32px] border border-border border-dashed items-center justify-center">
         <Feather
@@ -26,24 +26,28 @@ export function AuditLogList({ logs = [] }: { logs: AuditLog[] }) {
 
   return (
     <View className="">
-      {logs.map((log, idx) => (
-        <AuditLogCard log={log} key={idx} isLast={idx === logs.length - 1} />
+      {activities.map((activity, idx) => (
+        <AuditLogCard
+          activity={activity}
+          key={idx}
+          isLast={idx === activities.length - 1}
+        />
       ))}
     </View>
   );
 }
 
 export function AuditLogCard({
-  log,
+  activity,
   isLast,
 }: {
-  log: AuditLog;
+  activity: AuditLog;
   isLast: boolean;
 }) {
   const { colors } = useThemeColor();
 
   const getIcon = () => {
-    switch (log.severity) {
+    switch (activity.severity) {
       case "ERROR":
       case "CRITICAL":
         return "alert-circle";
@@ -55,7 +59,7 @@ export function AuditLogCard({
   };
 
   const getIconColor = () => {
-    switch (log.severity) {
+    switch (activity.severity) {
       case "ERROR":
       case "CRITICAL":
         return "#EF4444";
@@ -67,7 +71,7 @@ export function AuditLogCard({
   };
 
   const getIconBg = () => {
-    switch (log.severity) {
+    switch (activity.severity) {
       case "ERROR":
       case "CRITICAL":
         return "bg-red-500/10 border-red-500/20";
@@ -88,66 +92,65 @@ export function AuditLogCard({
       <View className="items-center">
         <View
           className={cn(
-            "size-10 rounded-full items-center justify-center border",
+            "size-10 mt-2 rounded-full items-center justify-center border",
             getIconBg(),
           )}
         >
-          <Feather name={getIcon() as any} size={16} color={getIconColor()} />
+          <Feather name={getIcon()} size={16} color={getIconColor()} />
         </View>
         {!isLast && <View className="w-px flex-1 bg-border/40 my-2" />}
       </View>
       <View className="flex-1 pt-1">
         <View className="flex-row justify-between items-start mb-1">
           <ThemeText className="text-[10px] font-bold text-foreground-muted uppercase tracking-widest">
-            {log.resourceType || "SYSTEM"}
+            {activity.resourceType || "SYSTEM"}
           </ThemeText>
           <ThemeText className="text-[10px] text-foreground-muted font-medium">
-            {formatDate(log.createdAt)}
+            {formatDate(activity.createdAt)}
           </ThemeText>
         </View>
-        <ThemeText className="text-base font-bold text-foreground mb-0.5 lowercase">
-          {buildLabel(log.action)}
+        <ThemeText className="text-base capitalize font-bold text-foreground mb-0.5">
+          {buildLabel(activity.action).toLowerCase()}
         </ThemeText>
 
-        {log?.details && (
+        {activity?.details && (
           <ThemeText
-            className="text-xs text-foreground-muted leading-relaxed"
+            className="text-foreground-muted leading-relaxed"
             numberOfLines={2}
           >
-            {log?.details}
+            {activity?.details}
           </ThemeText>
         )}
 
-        {log.changes ||
-          (log.metadata && (
-            <View className="border p-2 rounded-lg">
-              {log.metadata && (
-                <ThemeText
-                  className="text-xs text-foreground-muted leading-relaxed"
-                  numberOfLines={2}
-                >
-                  {
-                    JSON.stringify(log.metadata)
-                    // .replace(/["{}]/g, "")
-                    // .replace(/:/g, ": ")
-                  }
-                </ThemeText>
-              )}
+        {(activity.changes || activity.metadata) && (
+          <View className="border border-border p-2 rounded-lg bg-background-primary/50 hidden">
+            {activity.metadata && (
+              <ThemeText
+                className="text-xs text-foreground-muted leading-relaxed"
+                numberOfLines={2}
+              >
+                {
+                  JSON.stringify(activity.metadata)
+                  // .replace(/["{}]/g, "")
+                  // .replace(/:/g, ": ")
+                }
+              </ThemeText>
+            )}
 
-              {log.changes && (
-                <ThemeText
-                  className="text-xs text-foreground-muted leading-relaxed"
-                  numberOfLines={2}
-                >
-                  {
-                    JSON.stringify(log.metadata)
-                    // .replace(/["{}]/g, "")
-                    // .replace(/:/g, ": ")
-                  }
-                </ThemeText>
-              )}
-            </View>
-          ))}
+            {activity.changes && (
+              <ThemeText
+                className="text-xs text-foreground-muted leading-relaxed"
+                numberOfLines={2}
+              >
+                {
+                  JSON.stringify(activity.changes)
+                  // .replace(/["{}]/g, "")
+                  // .replace(/:/g, ": ")
+                }
+              </ThemeText>
+            )}
+          </View>
+        )}
       </View>
     </View>
   );

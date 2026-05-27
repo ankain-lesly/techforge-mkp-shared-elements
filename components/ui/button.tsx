@@ -43,7 +43,7 @@ export interface ButtonProps {
 
 const Button: React.FC<ButtonProps> = ({
   onPress,
-  text = "Button",
+  text,
   children,
   variant = "primary",
   size = "md",
@@ -100,7 +100,7 @@ const Button: React.FC<ButtonProps> = ({
   const sizeStyles: Record<ButtonSizes, string> = {
     xs: "h-8 _py-2 px-4",
     sm: "h-10 _py-2 px-4",
-    md: "h-12 _py-3 px-6",
+    md: "h-12.5 _py-3 px-6",
     lg: "h-14 _py-4 px-8",
   };
 

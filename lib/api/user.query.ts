@@ -1,5 +1,5 @@
 import { makeRequest } from "@/@package/shared/lib/api/utils/api-fetch";
-import { CartItem, User } from "@/@package/shared/types/schema";
+import { CartItem, User, Vendor } from "@/@package/shared/types/schema";
 import { useAuth } from "@/stores/auth-store";
 import { useMutation, useQuery } from "@tanstack/react-query";
 
@@ -15,6 +15,23 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 //     },
 //   });
 // };
+
+// Change Password
+type ChangePasswordFormData = {
+  currentPassword: string;
+  newPassword: string;
+  confirmPassword: string;
+};
+export const useChangePassword = () => {
+  return useMutation({
+    mutationFn: async (payload: ChangePasswordFormData) =>
+      await makeRequest<{ user: User; agent: Vendor }>(
+        "POST",
+        "/auth/change-password",
+        payload,
+      ),
+  });
+};
 
 export const useGetUser = (id?: string) => {
   return useQuery({

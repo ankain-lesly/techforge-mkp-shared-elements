@@ -16,6 +16,7 @@ export default function useDeviceNetInfo(): NetInfoState {
     const unsubscribe = NetInfo.addEventListener((state: NetInfoState) => {
       setNetworkStatus({
         ...state,
+        isConnected: !!state.isConnected && !!state.isInternetReachable,
       });
     });
 

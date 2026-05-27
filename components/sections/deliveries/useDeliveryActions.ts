@@ -20,10 +20,12 @@ import {
   DeliveryContextActionsKeys,
   getLocations,
   getUsername,
+  isStatusAtOrAfter,
   openGoogleOrAppleMaps,
 } from "@/@package/shared/lib/delivery-utils";
 import { LToast } from "@/@package/shared/lib/toast-config";
 import { calculateDeliverySummary } from "@/@package/shared/lib/utils";
+import { useAuth } from "@/stores/auth-store";
 import { Href, useRouter } from "expo-router";
 
 interface DeliveryActionRoutes {
@@ -57,6 +59,7 @@ export function useDeliveryActions(
   const modal = useLeeModal();
   const { pickup, dropoff } = getLocations(delivery);
   const router = useRouter();
+  const { user } = useAuth();
 
   const acceptMutation = useAcceptDeliveryRequest();
   const rejectMutation = useRejectDeliveryRequest();
@@ -71,7 +74,13 @@ export function useDeliveryActions(
       LToast.success("Delivery accepted. Proceed to pickup");
       router.push(routes.deliveryNavigation(delivery.id) || routes.deliveries);
     } catch (error: any) {
-      LToast.error(error?.message || "Something went wrong");
+      modal.alert({
+        title: "Accept Options",
+        message:
+          error?.message ||
+          "Could not process delivery acceptance at the moment. Try again later",
+      });
+      // LToast.error(error?.message || "Something went wrong");
     }
   };
 
@@ -80,6 +89,7 @@ export function useDeliveryActions(
       modal.loading();
       await rejectMutation.mutateAsync({ deliveryId: delivery.id, notes });
       LToast.success("Delivery rejected successfully");
+      router.push(routes.deliveries);
     } catch (error: any) {
       LToast.error(error?.message || "Something went wrong");
     } finally {
@@ -105,7 +115,7 @@ export function useDeliveryActions(
       presentation: "bottomFullScreen",
       data: {
         earnings: {
-          // TODO: earnings ---
+          // --- Earnings ---
           // total: delivery.earnings,
           // base: delivery.earnings,
           total: driverEarnings,
@@ -115,6 +125,33 @@ export function useDeliveryActions(
       },
       onComplete: () => {
         router.push(routes.deliveries);
+      },
+    });
+  };
+
+  const handleRejectDelivery = () => {
+    modal.confirm({
+      title: "Reject Delivery",
+      message:
+        prompts?.reject?.confirmMessage ||
+        "This delivery will no longer be available for you, and other drivers will be able to accept this delivery.",
+      confirmText: "Continue to Reject",
+      confirmVariant: "destructive",
+      onConfirm: () => {
+        modal.prompt({
+          data: {
+            title: "Reject Delivery",
+            subTitle: "Please select a reason for rejecting this request.",
+            confirmText: "Reject Delivery",
+            confirmVariant: "destructive",
+            inputLabel: "Additional Details",
+            placeholder: "Why are you rejecting this request?",
+            reasons: prompts?.reject?.reasons,
+          },
+          onComplete: async ({ reason }) => {
+            handleReject(reason);
+          },
+        });
       },
     });
   };
@@ -175,7 +212,10 @@ export function useDeliveryActions(
           },
           presentation: "bottomFullScreen",
           onComplete: () => {
-            handleSuccessModal();
+            router.push(routes.deliveries);
+            setTimeout(() => {
+              handleSuccessModal();
+            }, 250);
           },
         });
         break;
@@ -218,32 +258,11 @@ export function useDeliveryActions(
         });
         break;
       case "reject":
-        modal.confirm({
-          title: "Reject Delivery",
-          message:
-            prompts?.reject?.confirmMessage ||
-            "This delivery will no longer be available for you, and other drivers will be able to accept this delivery.",
-          confirmText: "Continue to Reject",
-          confirmVariant: "destructive",
-          onConfirm: () => {
-            modal.prompt({
-              data: {
-                title: "Reject Delivery",
-                subTitle: "Please select a reason for rejecting this request.",
-                confirmText: "Reject Delivery",
-                confirmVariant: "destructive",
-                inputLabel: "Additional Details",
-                placeholder: "Why are you rejecting this request?",
-                reasons: prompts?.reject?.reasons,
-              },
-              onComplete: async ({ reason }) => {
-                handleReject(reason);
-              },
-            });
-          },
-        });
+        handleRejectDelivery();
         break;
       case "cancel":
+        if (user?.driver && isStatusAtOrAfter("picked_up", delivery.status))
+          return handleRejectDelivery();
         modal.prompt({
           data: {
             title: "Cancel Delivery",
@@ -261,6 +280,7 @@ export function useDeliveryActions(
                 reason,
               });
               LToast.success("Delivery cancelled");
+              router.push(routes.deliveries);
             } catch (error: any) {
               LToast.error(error?.message || "Failed to cancel delivery");
             }
@@ -295,6 +315,7 @@ export function useDeliveryActions(
         // Optionally handle unknown action
         break;
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return { handleMenuAction };

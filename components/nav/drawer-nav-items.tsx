@@ -14,7 +14,7 @@ export interface DrawerNavItemProps {
 }
 
 export interface DrawerNavSectionProps {
-  title: string;
+  title?: string;
   isLast?: boolean;
   items: DrawerNavItemProps[];
   icon?: keyof typeof Feather.glyphMap;
@@ -34,16 +34,19 @@ export const DrawerNavSection = ({
   // variant setup
   return (
     <View
-      className={`mb-4 ${!isLast ? `border-b border-foreground-muted/20 pb-4` : ``}`}>
+      className={`mb-4 ${!isLast ? `border-b border-foreground-muted/20 pb-4` : ``}`}
+    >
       {/* Item */}
-      <View className="flex-row items-center gap-4 mb-3 px-4">
-        {/* {icon && (
+      {title && (
+        <View className="flex-row items-center gap-4 mb-3 px-4">
+          {/* {icon && (
             <Feather name={icon} size={18} color="#6B7280" className="mr-2" />
           )} */}
-        <Text className="text-sm font-bold text-foreground-primary capitalize tracking-wide">
-          {title}
-        </Text>
-      </View>
+          <Text className="text-sm font-bold text-foreground-primary capitalize tracking-wide">
+            {title}
+          </Text>
+        </View>
+      )}
       <View className="">
         {items.map((item, index) => (
           <TouchableOpacity
@@ -52,20 +55,22 @@ export const DrawerNavSection = ({
               item.path ? router.push(item.path) : item.onPress?.()
             }
             className={cn(
-              `flex-row items-center py-0.5 px-2 rounded-3xl`,
-              pathname === item.path && "bg-foreground/10",
+              `flex-row items-center py-0.5 px-2 rounded-xl`,
+              pathname === item.path && "bg-foreground/5",
               items.length - 1 !== index && " mb-1",
-            )}>
+            )}
+          >
             <View
               className={`rounded-lg w-10 h-10 items-center justify-center mr-2 ${
                 pathname !== item.path ? "" : ""
-              }`}>
+              }`}
+            >
               <Feather
                 name={item.icon}
                 size={18}
                 color={
                   pathname === item.path
-                    ? colors.primary
+                    ? colors.foreground
                     : colors.foregroundMuted
                 }
               />
@@ -74,9 +79,10 @@ export const DrawerNavSection = ({
               <Text
                 className={`font-medium ${
                   pathname === item.path
-                    ? "text-primary"
+                    ? "text-foreground"
                     : "text-foreground-muted"
-                }`}>
+                }`}
+              >
                 {item.name}
               </Text>
             </View>

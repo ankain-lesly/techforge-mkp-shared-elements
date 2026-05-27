@@ -9,7 +9,7 @@ import { AppState, type AppStateStatus } from "react-native";
 import { default as io, type Socket } from "socket.io-client";
 
 const logSocket = (...args: any[]) => {
-  // log("🍟 :: WEBSOCKET ::", args);
+  log("🍟 :: WEBSOCKET ::", ...args);
 };
 
 interface WebSocketContextType {
@@ -97,7 +97,7 @@ export const WebSocketProvider = ({
       };
     };
 
-    // TODO: Verify Cleanup if user is logged out
+    // Verify Cleanup if user is logged out
     const cleanup = connectSocket();
     return cleanup;
   }, [user, token]);
@@ -178,12 +178,21 @@ export const useWebSocket = (): WebSocketContextType => {
 // EventHook
 // ==================
 
-export function useSocketEvent(
-  event: SOCKET_EVENT_LISTEN,
-  callback: (...args: any[]) => void,
-  closeEvent?: SOCKET_EVENT_EMIT,
-  closeEventData?: any,
-) {
+export function useSocketEvent({
+  callback,
+  event,
+  closeEvent,
+  closeEventData,
+  emitEvent,
+  emitEventData,
+}: {
+  event: SOCKET_EVENT_LISTEN;
+  callback: (...args: any[]) => void;
+  closeEvent?: SOCKET_EVENT_EMIT;
+  closeEventData?: any;
+  emitEvent?: SOCKET_EVENT_EMIT;
+  emitEventData?: any;
+}) {
   // logSocket(" 📦 Registering Event: ", event, callback, closeEvent, closeEventData);
   const { on, off, emit } = useWebSocket();
   const callbackRef = useRef(callback);
@@ -194,6 +203,14 @@ export function useSocketEvent(
   }, [callback]);
 
   useEffect(() => {
+    if (emitEvent) {
+      emit(emitEvent, emitEventData);
+    }
+  }, [emit, emitEvent, emitEventData]);
+
+  useEffect(() => {
+    if (!event) return;
+
     const handler = (...args: any[]) => {
       callbackRef.current(...args);
     };
@@ -210,7 +227,7 @@ export function useSocketEvent(
           closeEventData,
         );
       }
-      logSocket(" 📦 Removed Event: ", event);
+      // logSocket(" 📦 Removed Event: ", event);
     };
   }, [event, on, off, emit, closeEvent, closeEventData]);
 

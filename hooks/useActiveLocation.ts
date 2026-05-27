@@ -1,6 +1,6 @@
 import { reverseGeocodeToLabel } from "@/@package/shared/lib/location/reverse-geocode";
 import type { LocationCoords } from "@/@package/shared/types";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
 
 import { useLocation } from "@/@package/shared/hooks/useUserLocation";
 import { useLocationStore } from "../stores/location-store";
@@ -43,11 +43,11 @@ export function useActiveLocation(settings?: ActiveSettings) {
     const coords = toCoords(gpsLocation);
     if (!coords) return;
 
-    // Only update store if we don't have coords yet, 
+    // Only update store if we don't have coords yet,
     // or if the hardware reports a change while we have no label,
     // or if the label already exists (preserving it).
     setGpsLocation(coords, gps?.label);
-    
+
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gpsLocation?.latitude, gpsLocation?.longitude, setGpsLocation]);
 
@@ -87,15 +87,7 @@ export function useActiveLocation(settings?: ActiveSettings) {
       };
     }
     return { coords: undefined, label: undefined, mode: mode as LocationMode };
-  }, [
-    mode,
-    manual?.coords?.latitude,
-    manual?.coords?.longitude,
-    manual?.label,
-    gps?.coords?.latitude,
-    gps?.coords?.longitude,
-    gps?.label,
-  ]);
+  }, [manual?.coords, gps?.coords, mode, manual?.label, gps?.label]);
 
   return {
     ...active,

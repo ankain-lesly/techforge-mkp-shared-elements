@@ -2,8 +2,17 @@ import {
   makePaginatedRequest,
   makeRequest,
 } from "@/@package/shared/lib/api/utils/api-fetch";
-import { SupportMessage, SupportTicket } from "@/@package/shared/types/schema";
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  SupportMessage,
+  SupportTicket,
+  TicketPriority,
+} from "@/@package/shared/types/schema";
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 
 // ============= TYPES =============
 
@@ -47,9 +56,10 @@ export const useGetTickets = (filters = "") => {
       const sep = filters ? "&" : "";
 
       return await makePaginatedRequest<SupportTicket[]>(
-        `/support/tickets?${filters}${sep}page=${pageParam}`
+        `/support/tickets?${filters}${sep}page=${pageParam}`,
       );
-    }, initialPageParam: 1,
+    },
+    initialPageParam: 1,
     getNextPageParam: (lastPage) => {
       const meta = lastPage?.meta;
       if (!meta?.hasNextPage) return undefined;
@@ -68,7 +78,7 @@ export const useGetTicketDetails = (ticketId: string) => {
     queryFn: async () => {
       return await makeRequest<SupportTicket>(
         "GET",
-        `/support/tickets/${ticketId}`
+        `/support/tickets/${ticketId}`,
       );
     },
     enabled: !!ticketId,
@@ -86,18 +96,18 @@ export interface UseGetTicketMessagesOptions {
  */
 export const useGetTicketMessages = (
   ticketId: string,
-  options: UseGetTicketMessagesOptions = {}
+  options: UseGetTicketMessagesOptions = {},
 ) => {
   const { refetchInterval = 10000 } = options;
   return useQuery({
     queryKey: ["ticket-messages", ticketId],
     queryFn: async () => {
       return await makePaginatedRequest<SupportMessage>(
-        `/support/tickets/${ticketId}/messages`
+        `/support/tickets/${ticketId}/messages`,
       );
     },
     enabled: !!ticketId,
-    refetchInterval: refetchInterval ?? false,
+    // refetchInterval: refetchInterval ?? false,
   });
 };
 
@@ -108,10 +118,7 @@ export const useGetSupportStats = (filter = "") => {
   return useQuery({
     queryKey: ["support-stats", filter].filter(Boolean),
     queryFn: async () => {
-      return await makeRequest<SupportStats>(
-        "GET",
-        `/support/stats?${filter}`
-      );
+      return await makeRequest<SupportStats>("GET", `/support/stats?${filter}`);
     },
     // enabled: !!vendorId,
   });
@@ -146,7 +153,7 @@ export const useAddTicketMessage = () => {
       await makeRequest<SupportMessage>(
         "POST",
         `/support/tickets/${payload.ticketId}/messages`,
-        { message: payload.message }
+        { message: payload.message },
       ),
     onSuccess: (data, variables) => {
       queryClient.invalidateQueries({
@@ -166,7 +173,10 @@ export const useUpdateTicket = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ ticketId, ...payload }: {
+    mutationFn: async ({
+      ticketId,
+      ...payload
+    }: {
       ticketId: string;
       status?: string;
       priority?: string;
@@ -174,7 +184,7 @@ export const useUpdateTicket = () => {
       await makeRequest<SupportTicket>(
         "PATCH",
         `/support/tickets/${ticketId}`,
-        payload
+        payload,
       ),
     onSuccess: (data, variables) => {
       queryClient.invalidateQueries({ queryKey: ["tickets"] });
@@ -196,7 +206,7 @@ export const useCloseTicket = () => {
     mutationFn: async (ticketId: string) =>
       await makeRequest<SupportTicket>(
         "PATCH",
-        `/support/tickets/${ticketId}/close`
+        `/support/tickets/${ticketId}/close`,
       ),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["tickets"] });
@@ -210,7 +220,7 @@ export const useCloseTicket = () => {
 /**
  * Get priority color class
  */
-export const getPriorityColor = (priority: string): string => {
+export const getPriorityColor = (priority: TicketPriority): string => {
   switch (priority) {
     case "urgent":
       return "text-red-600 bg-red-50 border-red-200";

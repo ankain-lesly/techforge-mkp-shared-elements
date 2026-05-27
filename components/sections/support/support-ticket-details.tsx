@@ -126,21 +126,23 @@ export default function SupportTicketThreadDetails() {
 
             <View className="flex-row items-center justify-between">
               <View className="flex-row gap-2">
-                <View
-                  className={`px-3 py-1.5 rounded-full ${getStatusColor(ticket.status)}`}>
+                <ThemeText
+                  className={`px-3 py-1.5 rounded-full ${getStatusColor(ticket.status)}`}
+                >
                   <ThemeText className="text-xs font-bold uppercase tracking-tight">
                     {formatStatus(ticket.status)}
                   </ThemeText>
-                </View>
-                <View
-                  className={`px-3 py-1.5 rounded-full ${getPriorityColor(ticket.priority)} flex-row items-center gap-1.5`}>
+                </ThemeText>
+                <ThemeText
+                  className={`px-3 py-1.5 rounded-full ${getPriorityColor(ticket.priority)} flex-row items-center gap-1.5`}
+                >
                   <ThemeText className="text-xs">
                     {getPriorityIcon(ticket.priority)}
                   </ThemeText>
                   <ThemeText className="text-xs font-bold uppercase tracking-tight">
                     {ticket.priority}
                   </ThemeText>
-                </View>
+                </ThemeText>
               </View>
               {canReply && (
                 <Button

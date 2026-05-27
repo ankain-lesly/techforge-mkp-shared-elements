@@ -14,13 +14,7 @@ import {
   type FieldPath,
   type FieldValues,
 } from "react-hook-form";
-import {
-  Platform,
-  Pressable,
-  Text,
-  View,
-  type ViewProps,
-} from "react-native";
+import { Platform, Pressable, Text, View, type ViewProps } from "react-native";
 
 export interface FormSelectOption<T = string> {
   value: T;
@@ -91,7 +85,8 @@ function BaseSelect({
   const [isPickerFocused, setIsPickerFocused] = useState(false);
 
   // Determine which UI to use
-  const useNativePicker = mode === "picker" || (mode === "auto" && isNativePickerReliable);
+  const useNativePicker =
+    mode === "picker" || (mode === "auto" && isNativePickerReliable);
 
   // Normalize value to array for internal handling
   // const selectedValues = useMemo(() => {
@@ -114,8 +109,8 @@ function BaseSelect({
   // Find the currently selected options
   const selectedOptions = useMemo(() => {
     const val = Array.isArray(value) ? value : value ? [value] : [];
-    return options.filter((opt) => val.find(v => v === opt.value)) || [];
-  }, [options, value, selectionMode]);
+    return options.filter((opt) => val.find((v) => v === opt.value)) || [];
+  }, [options, value]);
 
   // Get display label for the selected value(s)
   const displayLabel = useMemo(() => {
@@ -136,7 +131,7 @@ function BaseSelect({
     const actions: ActionSheetAction[] = options.map((opt) => ({
       id: opt.value,
       title: opt.label,
-      isSelected: !!selectedOptions.find(o => o.value === opt.value),
+      isSelected: !!selectedOptions.find((o) => o.value === opt.value),
       isMuted: opt.disabled,
     }));
 
@@ -154,7 +149,8 @@ function BaseSelect({
       component: ActionSheetModal,
       data: {
         title: label || "Select an option",
-        subTitle: selectionMode === "multiple" ? "Tap to select multiple" : undefined,
+        subTitle:
+          selectionMode === "multiple" ? "Tap to select multiple" : undefined,
         actions,
       },
       onComplete: (result: ActionSheetAction) => {
@@ -163,10 +159,12 @@ function BaseSelect({
             // onChange?.(undefined);
             // onChangeMultiple?.([]);
           } else if (selectionMode === "multiple") {
-            const selectedOption = options.find(o => o.value === result.id);
+            const selectedOption = options.find((o) => o.value === result.id);
             if (!selectedOption) return;
 
-            const isSelected = selectedOptions.some(o => o.value === result.id);
+            const isSelected = selectedOptions.some(
+              (o) => o.value === result.id,
+            );
             const newOptions = isSelected
               ? selectedOptions.filter((o) => o.value !== result.id)
               : [...selectedOptions, selectedOption];
@@ -174,18 +172,27 @@ function BaseSelect({
             onChange?.(newOptions?.[0]);
             onChangeMultiple?.(newOptions);
           } else {
-            const selectedOption = options.find(o => o.value === result.id);
+            const selectedOption = options.find((o) => o.value === result.id);
             if (selectedOption) {
               onChange?.(selectedOption);
               onBlur?.();
             }
           }
         }
-      }
+      },
     });
-
-
-  }, [disabled, options, selectedOptions, selectionMode, clearable, modal, label, onChange, onChangeMultiple, onBlur]);
+  }, [
+    disabled,
+    options,
+    selectedOptions,
+    selectionMode,
+    clearable,
+    modal,
+    label,
+    onChange,
+    onChangeMultiple,
+    onBlur,
+  ]);
 
   /* ---------------------------------------------- */
   /* Native Picker Change Handler                   */
@@ -194,13 +201,13 @@ function BaseSelect({
   const handlePickerChange = useCallback(
     (itemValue: string) => {
       if (itemValue === "__placeholder__") return;
-      const selectedOption = options.find(o => o.value === itemValue);
+      const selectedOption = options.find((o) => o.value === itemValue);
       if (selectedOption) {
         onChange?.(selectedOption);
         onBlur?.();
       }
     },
-    [onChange, onBlur, options]
+    [onChange, onBlur, options],
   );
 
   /* ---------------------------------------------- */
@@ -211,7 +218,7 @@ function BaseSelect({
     return (
       <View className={cn("", className)} {...props}>
         {label && (
-          <Text className="text-base font-semibold text-foreground mb-2">
+          <Text className="text-base font-semibold text-foreground mb-2 px-2">
             {label}
           </Text>
         )}
@@ -219,17 +226,15 @@ function BaseSelect({
         <View>
           <View
             className={cn(
-              "border-[1.5px] rounded-xl bg-background-primary__ overflow-hidden",
+              "border-[1.5px] rounded-xl bg-background-primary overflow-hidden",
               leftIcon && "flex-row items-center",
-              errorText ? "border-destructive" : "border-foreground/40",
+              errorText ? "border-destructive" : "border-foreground/30",
               isPickerFocused && "border-primary",
               disabled && "opacity-50",
-              inputClassName
+              inputClassName,
             )}
           >
-            {leftIcon && (
-              <View className="pl-4">{leftIcon}</View>
-            )}
+            {leftIcon && <View className="pl-4">{leftIcon}</View>}
             <Picker
               selectedValue={(value as string) || ""}
               onValueChange={handlePickerChange}
@@ -266,8 +271,8 @@ function BaseSelect({
           {notes && (
             <Text
               className={cn(
-                "text-sm mt-1 px-1 font-semibold",
-                errorText ? "text-foreground-muted" : "text-foreground-muted"
+                "text-sm mt-1 px-2 font-semibold",
+                errorText ? "text-foreground-muted" : "text-foreground-muted",
               )}
             >
               {notes}
@@ -276,7 +281,7 @@ function BaseSelect({
 
           {/* Error */}
           {errorText && (
-            <Text className="text-sm text-destructive mt-1 px-1 font-semibold">
+            <Text className="text-sm text-destructive mt-1 px-2 font-semibold">
               {errorText}
             </Text>
           )}
@@ -292,7 +297,7 @@ function BaseSelect({
   return (
     <View className={cn("", className)} {...props}>
       {label && (
-        <Text className="text-base font-semibold text-foreground mb-2">
+        <Text className="text-base font-semibold text-foreground mb-2 px-2">
           {label}
         </Text>
       )}
@@ -307,7 +312,7 @@ function BaseSelect({
             errorText
               ? "border-destructive"
               : "border-foreground/40 active:border-primary",
-            disabled && "opacity-50"
+            disabled && "opacity-50",
           )}
         >
           {leftIcon && (
@@ -319,7 +324,7 @@ function BaseSelect({
           <Text
             className={cn(
               "flex-1 text-base",
-              displayLabel ? "text-foreground" : "text-foreground-muted"
+              displayLabel ? "text-foreground" : "text-foreground-muted",
             )}
             numberOfLines={1}
           >
@@ -351,8 +356,8 @@ function BaseSelect({
         {notes && (
           <Text
             className={cn(
-              "text-sm mt-1 px-1 font-semibold",
-              errorText ? "text-foreground-muted" : "text-foreground-muted"
+              "text-sm mt-1 px-2 font-semibold",
+              errorText ? "text-foreground-muted" : "text-foreground-muted",
             )}
           >
             {notes}
@@ -361,7 +366,7 @@ function BaseSelect({
 
         {/* Error */}
         {errorText && (
-          <Text className="text-sm text-destructive mt-1 px-1 font-semibold">
+          <Text className="text-sm text-destructive mt-1 px-2 font-semibold">
             {errorText}
           </Text>
         )}
@@ -378,15 +383,13 @@ export interface FormSelectProps<
   TFieldValues extends FieldValues = FieldValues,
   TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>,
 >
-  extends Omit<
-    ControllerProps<TFieldValues, TName>,
-    "render" | "defaultValue"
-  >,
-  Omit<
-    BaseSelectProps,
-    // "value" | "onChange" | "onChangeMultiple" | "onBlur" | "errorText"
-    ""
-  > {
+  extends
+    Omit<ControllerProps<TFieldValues, TName>, "render" | "defaultValue">,
+    Omit<
+      BaseSelectProps,
+      // "value" | "onChange" | "onChangeMultiple" | "onBlur" | "errorText"
+      ""
+    > {
   value?: string | string[];
   // errorText?: string;
   // onChange?: (value: string | string[]) => void;
@@ -416,17 +419,20 @@ export function FormSelect<
   } = props;
 
   // Wrapper to convert FormSelectOption to string value for RHF
-  const handleChange = useCallback((val: FormSelectOption | FormSelectOption[]) => {
-    if (Array.isArray(val)) {
-      // const stringValues = val.map(v => v.value);
-      onChange?.(val?.[0]);
-      onChangeMultiple?.(val);
-    } else if (val) {
-      onChange?.(val);
-      // } else {
-      // onChange?.();
-    }
-  }, [onChange, onChangeMultiple, rest.selectionMode]);
+  const handleChange = useCallback(
+    (val: FormSelectOption | FormSelectOption[]) => {
+      if (Array.isArray(val)) {
+        // const stringValues = val.map(v => v.value);
+        onChange?.(val?.[0]);
+        onChangeMultiple?.(val);
+      } else if (val) {
+        onChange?.(val);
+        // } else {
+        // onChange?.();
+      }
+    },
+    [onChange, onChangeMultiple],
+  );
 
   /* RHF MODE */
 
@@ -446,13 +452,13 @@ export function FormSelect<
             // value={rhfValue ?? (rest.selectionMode === "multiple" ? [] : "")}
             value={rhfValue}
             onChange={(val) => {
-              console.log(val)
-              rhfOnChange(val.value)
+              console.log(val);
+              rhfOnChange(val.value);
               // handleChange(val)
             }}
             onChangeMultiple={(vals) => {
-              console.log(vals)
-              rhfOnChange(vals?.map(v => v.value))
+              console.log(vals);
+              rhfOnChange(vals?.map((v) => v.value));
               // handleChange(vals)
             }}
             onBlur={rhfBlur}

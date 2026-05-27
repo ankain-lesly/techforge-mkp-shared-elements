@@ -102,7 +102,6 @@ export const TransactionCard = ({ payout }: { payout: Transaction }) => {
     //     params: payout as any,
     //   })
     // }
-
     >
       <View className="rounded-2xl p-5 issue__shadow-sm mb-4 border border-background-secondary">
         {/* Header Row */}
@@ -110,7 +109,8 @@ export const TransactionCard = ({ payout }: { payout: Transaction }) => {
           <View className="flex-row items-center flex-1">
             <View
               className="w-12 h-12 rounded-xl items-center justify-center mr-4"
-              style={{ backgroundColor: statusColors.icon + "20" }}>
+              style={{ backgroundColor: statusColors.icon + "20" }}
+            >
               <Feather
                 name={providerIcon as any}
                 size={20}
@@ -131,7 +131,7 @@ export const TransactionCard = ({ payout }: { payout: Transaction }) => {
               </View>
               <View className="flex-row items-center gap-2">
                 <Text className="text-foreground-primary text-sm mt-1">
-                  {getTimeAgo(payout.createdAt)}
+                  {getTimeAgo(payout.completedAt || payout.createdAt)}
                 </Text>
                 <View className="flex-row items-center">
                   <Feather name="tag" size={14} color="#6B7280" />
@@ -144,7 +144,8 @@ export const TransactionCard = ({ payout }: { payout: Transaction }) => {
           </View>
           <View className={`px-3 py-1.5 rounded-full ${statusColors.bg}`}>
             <Text
-              className={`${statusColors.text} font-semibold text-xs uppercase tracking-wide`}>
+              className={`${statusColors.text} font-semibold text-xs uppercase tracking-wide`}
+            >
               {payout.status}
             </Text>
           </View>
@@ -154,7 +155,8 @@ export const TransactionCard = ({ payout }: { payout: Transaction }) => {
         <View className="mb-3 flex-row items-center justify-between gap-2">
           <Text
             className="text-foreground-primary text-sm leading-5 flex-1"
-            numberOfLines={2}>
+            numberOfLines={2}
+          >
             {payout.description}
           </Text>
 

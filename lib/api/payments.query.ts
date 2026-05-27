@@ -3,6 +3,7 @@ import {
   makeRequest,
 } from "@/@package/shared/lib/api/utils/api-fetch";
 import {
+  DriverStatus,
   PaymentAccount,
   PaymentMethod,
   Transaction,
@@ -259,7 +260,7 @@ export const useGetWalletStats = () => {
 // Withdrawal interfaces
 interface WithdrawalRequest {
   amount: string;
-  paymentMethodId?: string;
+  paymentMethod?: string;
 }
 
 interface WithdrawalResponse {
@@ -303,11 +304,11 @@ export const useWithdrawRequestStatus = () => {
 
 export const useGetPayouts = (filter?: string) => {
   return useQuery({
-    queryKey: ["payouts"],
+    queryKey: ["payouts", filter].filter(Boolean),
     queryFn: async () => {
       return await makeRequest<Transaction[]>(
         "GET",
-        `/payments/transactions${filter ? `?${filter}` : ""}`,
+        `/payments/transactions?${filter}`,
       );
     },
   });
@@ -328,10 +329,12 @@ interface StatsPeriod {
 // }
 
 interface DriverAnalytics {
+  rating: number;
   points: number;
   wallet: Wallet;
   today: StatsPeriod;
   allTime: StatsPeriod;
+  state: DriverStatus;
   // analytics: Analytics;
 }
 
@@ -343,16 +346,3 @@ export const useGetDriverStats = () => {
     },
   });
 };
-
-// Withdrawal interfaces
-interface WithdrawalRequest {
-  amount: string;
-  paymentMethodId?: string;
-}
-
-interface WithdrawalResponse {
-  success: boolean;
-  message: string;
-  transactionId?: string;
-  status?: string;
-}

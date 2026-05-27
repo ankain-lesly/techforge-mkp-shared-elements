@@ -81,7 +81,13 @@ function BaseInput({
     icon: React.ReactElement | FeatherIconType,
   ): React.ReactElement => {
     if (typeof icon === "string") {
-      return <Feather name={icon} size={18} color={colors.foregroundMuted} />;
+      return (
+        <Feather
+          name={icon}
+          size={18}
+          color={errorText ? colors.destructive : colors.foregroundMuted}
+        />
+      );
     }
     return icon;
   };
@@ -89,7 +95,7 @@ function BaseInput({
     // <KeyboardStickyView offset={{ closed: 0, opened: 0 }}>
     <View className={cn("", className)}>
       {label && (
-        <Text className="text-base font-semibold text-foreground mb-2">
+        <Text className="text-base font-semibold text-foreground mb-2 px-2">
           {label}
         </Text>
       )}
@@ -115,12 +121,12 @@ function BaseInput({
             returnKeyType={nextInputRef ? "next" : "done"}
             onSubmitEditing={() => nextInputRef?.current?.focus()}
             className={cn(
-              "border-[1.5px] rounded-xl text-foreground text-base bg-background-primary__ py-3 focus:border-primary",
+              "border-[1.5px] rounded-xl text-foreground text-base bg-background-primary py-3 focus:border-primary",
               leftIcon ? "pl-12" : "pl-4",
               rightIcon || isPassword ? "pr-12" : "pr-4",
               errorText
                 ? "border-destructive focus:border-destructive/50"
-                : "border-foreground/40",
+                : "border-foreground/30",
               disabled && "opacity-50",
               props.multiline && "min-h-25",
               inputClassName,
@@ -134,7 +140,8 @@ function BaseInput({
             <Pressable
               onPress={togglePassword}
               className="absolute right-4 top-1/2 -translate-y-1/2"
-              hitSlop={10}>
+              hitSlop={10}
+            >
               <Feather
                 name={secure ? "eye-off" : "eye"}
                 size={20}
@@ -148,7 +155,8 @@ function BaseInput({
             <Pressable
               onPress={onRightIconPress}
               className="absolute right-4 top-1/2 -translate-y-1/2"
-              hitSlop={10}>
+              hitSlop={10}
+            >
               {renderIcon(rightIcon)}
             </Pressable>
           )}
@@ -158,15 +166,16 @@ function BaseInput({
         {notes && (
           <Text
             className={cn(
-              "text-sm mt-1 px-1 font-semibold",
+              "text-sm mt-1 px-2 font-semibold",
               errorText ? "text-foreground-muted" : "text-foreground-muted",
-            )}>
+            )}
+          >
             {notes}
           </Text>
         )}
         {/* Error */}
         {errorText && (
-          <Text className="text-sm text-destructive mt-1 px-1 font-semibold">
+          <Text className="text-sm text-destructive mt-1 px-2 font-semibold">
             {errorText}
           </Text>
         )}
