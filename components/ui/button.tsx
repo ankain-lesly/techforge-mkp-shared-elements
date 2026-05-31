@@ -1,6 +1,7 @@
 import { cn } from "@/@package/shared/lib/utils";
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
+import { Href, router } from "expo-router";
 import React, { ReactNode } from "react";
 import {
   ActivityIndicator,
@@ -35,6 +36,7 @@ export interface ButtonProps {
   disableLoadingActivity?: boolean;
   /** Haptic feedback on press (expo-haptics). Default true. No-op on web. */
   enableHaptics?: boolean;
+  href?: Href;
   className?: string;
   textClassName?: string;
   leftIcon?: React.ReactElement | FeatherIconType;
@@ -55,6 +57,7 @@ const Button: React.FC<ButtonProps> = ({
   textClassName = "",
   leftIcon,
   rightIcon,
+  href,
 }) => {
   const { colors } = useThemeColor();
 
@@ -62,7 +65,11 @@ const Button: React.FC<ButtonProps> = ({
     if (enableHaptics && Platform.OS !== "web") {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     }
-    onPress?.(e);
+    if (href) {
+      router.push(href)
+    } else {
+      onPress?.(e);
+    }
   };
   const baseButtonStyles =
     "items-center flex-row rounded-2xl px-8 gap-x-2 items-center justify-center _active:bg-foreground-secondary/20";
@@ -156,27 +163,27 @@ const Button: React.FC<ButtonProps> = ({
         // <View className="flex-row items-center justify-center size-8 bg-background rounded-full">
         <ActivityIndicator color={iconColors[variant]} size="small" />
       ) : // </View>
-      children ? (
-        typeof children === "string" || typeof children === "number" ? (
-          <Text className={cn(textClasses)} numberOfLines={1}>
-            {children}
-          </Text>
+        children ? (
+          typeof children === "string" || typeof children === "number" ? (
+            <Text className={cn(textClasses)} numberOfLines={1}>
+              {children}
+            </Text>
+          ) : (
+            children
+          )
         ) : (
-          children
-        )
-      ) : (
-        <>
-          {leftIcon && renderIcon(leftIcon)}
-          {typeof text === "string" ? (
-            <ThemeText className={cn(textClasses)} numberOfLines={1}>
-              {text}
-            </ThemeText>
-          ) : text ? (
-            <View>{text}</View>
-          ) : null}
-          {rightIcon && renderIcon(rightIcon)}
-        </>
-      )}
+          <>
+            {leftIcon && renderIcon(leftIcon)}
+            {typeof text === "string" ? (
+              <ThemeText className={cn(textClasses)} numberOfLines={1}>
+                {text}
+              </ThemeText>
+            ) : text ? (
+              <View>{text}</View>
+            ) : null}
+            {rightIcon && renderIcon(rightIcon)}
+          </>
+        )}
     </TouchableOpacity>
   );
 };
