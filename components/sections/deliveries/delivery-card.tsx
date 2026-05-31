@@ -72,6 +72,11 @@ export function DeliveryCard({
   const action = getDeliveryPrimaryAction(delivery.status);
 
   const summary = calculateDeliverySummary(delivery);
+
+  const showActionContext =
+    showActions ?? isStatusAfter(delivery.status, "accepted");
+
+  // :Sjop
   return (
     <Pressable
       onPress={handlePress}
@@ -79,8 +84,7 @@ export function DeliveryCard({
       style={({ pressed }) => [
         { opacity: pressed ? 0.96 : 1, borderCurve: "continuous" },
       ]}
-      className="rounded-2xl border border-border bg-card overflow-hidden"
-    >
+      className="rounded-2xl border border-border bg-card overflow-hidden">
       {/* Top Bar: Financials & Status */}
       {/* <View className="flex-row gap-2 items-center px-4 pt-4 pb-2">
         <View className="flex-row items-baseline gap-1">
@@ -107,8 +111,7 @@ export function DeliveryCard({
             style={{
               borderColor: "transparent",
               backgroundColor: config.bgColor,
-            }}
-          >
+            }}>
             <Feather name="package" size={14} color={"grey"} />
           </View>
           <View
@@ -117,8 +120,7 @@ export function DeliveryCard({
           />
           <View
             className="w-8 h-8 rounded-full items-center justify-center border-2 border-border"
-            style={{ borderColor: "grey", backgroundColor: config.bgColor }}
-          >
+            style={{ borderColor: "grey", backgroundColor: config.bgColor }}>
             <Feather name="map-pin" size={14} color={"grey"} />
           </View>
         </View>
@@ -129,14 +131,12 @@ export function DeliveryCard({
             <View className="flex-1">
               <ThemeText
                 className="text-base font-bold text-foreground"
-                numberOfLines={1}
-              >
+                numberOfLines={1}>
                 {name}
               </ThemeText>
               <ThemeText
                 numberOfLines={1}
-                className="text-foreground-muted text-xs font-medium"
-              >
+                className="text-foreground-muted text-xs font-medium">
                 #{delivery.order?.number} •{" "}
                 <ThemeText className="text-secondary">
                   {/* {getDeliveryTypeLabel(delivery.type)} */}
@@ -178,8 +178,7 @@ export function DeliveryCard({
               />
               <ThemeText
                 className="text-sm flex-1 text-foreground-secondary font-medium"
-                numberOfLines={showPickup ? 2 : 2}
-              >
+                numberOfLines={showPickup ? 2 : 2}>
                 {pickup}
               </ThemeText>
             </View>
@@ -192,8 +191,7 @@ export function DeliveryCard({
                 />
                 <ThemeText
                   className="text-sm flex-1 text-foreground-secondary font-medium"
-                  numberOfLines={2}
-                >
+                  numberOfLines={2}>
                   {dropoff}
                 </ThemeText>
               </View>
@@ -248,7 +246,7 @@ export function DeliveryCard({
             </View>
 
             {/* Persistent Bottom Action Bar */}
-            {showActions && action && action.length > 0 && (
+            {showActionContext && action && action.length > 0 && (
               <View className="flex-row gap-2 pt-2">
                 {action.map((a) => {
                   return (
@@ -355,8 +353,7 @@ export function DeliveryActionsButton({
     <Pressable
       onPress={handleOpenMenu}
       hitSlop={8}
-      className={cn("p-2 bg-background-primary__rounded-lg", className)}
-    >
+      className={cn("p-2 bg-background-primary__rounded-lg", className)}>
       <Ionicons
         name="ellipsis-vertical"
         size={19}
