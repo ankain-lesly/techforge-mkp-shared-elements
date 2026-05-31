@@ -4,7 +4,10 @@ import ActionSheetModal, {
 } from "@/@package/shared/components/modal/action-sheet-modal";
 import { useLeeModal } from "@/@package/shared/components/modal/core/lee-modal-hook";
 import { CustomHeader } from "@/@package/shared/components/ui/custom-header";
-import { useNotifications } from "@/@package/shared/hooks/useNotifications";
+import {
+  useNotificationVisitTracker,
+  useNotifications,
+} from "@/@package/shared/hooks/useNotifications";
 import { useThemeColor } from "@/@package/shared/hooks/useThemeColor";
 
 // import { useNotifications } from "@/hooks/useNotifications";
@@ -26,6 +29,7 @@ export function NotificationsListScreen() {
   const modal = useLeeModal();
   const { colors } = useThemeColor();
   const { isAuthenticated } = useAuth();
+  useNotificationVisitTracker();
   const { unreadCount, hasNotifications } = useNotifications();
 
   // const markAllMutation = useMarkAllAsRead()

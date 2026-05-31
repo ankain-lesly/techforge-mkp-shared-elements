@@ -2,7 +2,9 @@ import { NotificationCard } from "@/@package/shared/components/cards/notificatio
 import { ThemeText } from "@/@package/shared/components/ui/theme-text";
 import { useNotifications } from "@/@package/shared/hooks/useNotifications";
 import { useThemeColor } from "@/@package/shared/hooks/useThemeColor";
+import { useSocketEvent } from "@/@package/shared/providers/websocket-provider";
 import type { ANotification } from "@/@package/shared/types/schema";
+import NotificationService from "@/lib/services/notification";
 import { useAuth } from "@/stores/auth-store";
 import { Feather } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
@@ -36,6 +38,22 @@ export function NotificationsList() {
   const insets = useSafeAreaInsets();
   const { sections, isLoading, isError, error, formatRelativeTime, refetch } =
     useNotifications();
+
+  // Handle new notifications
+  useSocketEvent({
+    event: "notification",
+    callback: (data) => {
+      refetch();
+      NotificationService.schedule({
+        title: `New Notification`,
+        body: `You have a new ${data.type || "general"} notification`,
+        data: {
+          type: "notification",
+          ...data?.data,
+        },
+      });
+    },
+  });
 
   // Handle pull to refresh
   const handleRefresh = useCallback(() => {

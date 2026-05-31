@@ -121,7 +121,7 @@ function BaseInput({
             returnKeyType={nextInputRef ? "next" : "done"}
             onSubmitEditing={() => nextInputRef?.current?.focus()}
             className={cn(
-              "border-[1.5px] rounded-xl text-foreground text-base bg-background-primary py-3 focus:border-primary",
+              "border-[1.5px] rounded-xl text-foreground text-base bg-background-primary/50 py-3 focus:border-primary",
               leftIcon ? "pl-12" : "pl-4",
               rightIcon || isPassword ? "pr-12" : "pr-4",
               errorText
@@ -140,8 +140,7 @@ function BaseInput({
             <Pressable
               onPress={togglePassword}
               className="absolute right-4 top-1/2 -translate-y-1/2"
-              hitSlop={10}
-            >
+              hitSlop={10}>
               <Feather
                 name={secure ? "eye-off" : "eye"}
                 size={20}
@@ -155,8 +154,7 @@ function BaseInput({
             <Pressable
               onPress={onRightIconPress}
               className="absolute right-4 top-1/2 -translate-y-1/2"
-              hitSlop={10}
-            >
+              hitSlop={10}>
               {renderIcon(rightIcon)}
             </Pressable>
           )}
@@ -168,8 +166,7 @@ function BaseInput({
             className={cn(
               "text-sm mt-1 px-2 font-semibold",
               errorText ? "text-foreground-muted" : "text-foreground-muted",
-            )}
-          >
+            )}>
             {notes}
           </Text>
         )}

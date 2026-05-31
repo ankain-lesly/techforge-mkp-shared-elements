@@ -1,5 +1,8 @@
 import { useGetNotifications } from "@/@package/shared/lib/api/notification.query";
-import { useNotificationStore } from "@/@package/shared/stores/notification-store";
+import {
+  selectUnreadCountSinceLastVisit,
+  useNotificationStore,
+} from "@/@package/shared/stores/notification-store";
 import { ANotification } from "@/@package/shared/types/schema";
 import { useAuth } from "@/stores/auth-store";
 import { useFocusEffect } from "expo-router";
@@ -44,11 +47,8 @@ const groupByDate = (notifications: ANotification[]) => {
   return groups;
 };
 
-/**
- * Format relative time
- */
 const formatRelativeTime = (dateString: string): string => {
-  return formatDate(dateString)
+  return formatDate(dateString);
 };
 
 export interface GroupedNotifications {
@@ -63,67 +63,23 @@ export interface NotificationSection {
   data: ANotification[];
 }
 
-/**
- * Custom hook for notifications data access and utilities.
- * Provides notifications data, grouping, and helper functions.
- * Uses React Query for data fetching and notification store for state.
- *
- * Features:
- * - Initial notification fetch on mount (when authenticated)
- * - Track last visit timestamp
- * - Group notifications by date
- * - Computed unread count based on last visit
- * - Auto-refresh on screen focus
- */
-export function useNotifications() {
-  const { isAuthenticated } = useAuth();
-  // Select only what we need from the store (avoid subscribing to whole store object)
-  const notifications = useNotificationStore((s) => s.notifications);
+/** Load persisted last-visit + sync React Query list into the store. */
+function useNotificationStoreSync(isAuthenticated: boolean) {
   const isInitialized = useNotificationStore((s) => s.isInitialized);
-
   const setNotifications = useNotificationStore((s) => s.setNotifications);
   const setInitialized = useNotificationStore((s) => s.setInitialized);
-  const setLastVisitTimestamp = useNotificationStore(
-    (s) => s.setLastVisitTimestamp,
-  );
   const getLastVisitTimestamp = useNotificationStore(
     (s) => s.getLastVisitTimestamp,
   );
-  const getUnreadCountSinceLastVisit = useNotificationStore(
-    (s) => s.getUnreadCountSinceLastVisit,
-  );
-  const getNotificationByIdFromStore = useNotificationStore(
-    (s) => s.getNotificationById,
-  );
-  const getNotificationsByTypeFromStore = useNotificationStore(
-    (s) => s.getNotificationsByType,
-  );
-  const getUnreadNotificationsFromStore = useNotificationStore(
-    (s) => s.getUnreadNotifications,
-  );
 
-  // Use React Query for fetching - only enable when authenticated
   const notificationsQuery = useGetNotifications(isAuthenticated);
 
-  // Initialize store on mount
   useEffect(() => {
-    if (isAuthenticated && !isInitialized) {
-      // Load last visit timestamp from storage
-      getLastVisitTimestamp().then((timestamp) => {
-        if (!timestamp) {
-          // First time - set current time as last visit
-          setLastVisitTimestamp(new Date().toISOString());
-        }
-      });
+    if (isAuthenticated) {
+      getLastVisitTimestamp();
     }
-  }, [
-    isAuthenticated,
-    isInitialized,
-    getLastVisitTimestamp,
-    setLastVisitTimestamp,
-  ]);
+  }, [isAuthenticated, getLastVisitTimestamp]);
 
-  // Sync store with query data
   useEffect(() => {
     if (notificationsQuery.data && isAuthenticated) {
       setNotifications(notificationsQuery.data);
@@ -139,23 +95,51 @@ export function useNotifications() {
     setInitialized,
   ]);
 
-  // Update last visit timestamp when screen is focused
+  return notificationsQuery;
+}
+
+/**
+ * Resets last-visit when the notifications screen is focused.
+ * Use only on the notifications screen — not for dashboard/drawer badges.
+ */
+export function useNotificationVisitTracker() {
+  const { isAuthenticated } = useAuth();
+  const setLastVisitTimestamp = useNotificationStore(
+    (s) => s.setLastVisitTimestamp,
+  );
+
   useFocusEffect(
     useCallback(() => {
       if (isAuthenticated) {
-        const now = new Date().toISOString();
-        setLastVisitTimestamp(now);
+        setLastVisitTimestamp(new Date().toISOString());
       }
     }, [isAuthenticated, setLastVisitTimestamp]),
   );
+}
 
-  // Group notifications by date
+export function useNotifications() {
+  const { isAuthenticated } = useAuth();
+  const notifications = useNotificationStore((s) => s.notifications);
+  const isInitialized = useNotificationStore((s) => s.isInitialized);
+  const unreadCount = useNotificationStore(selectUnreadCountSinceLastVisit);
+
+  const getNotificationByIdFromStore = useNotificationStore(
+    (s) => s.getNotificationById,
+  );
+  const getNotificationsByTypeFromStore = useNotificationStore(
+    (s) => s.getNotificationsByType,
+  );
+  const getUnreadNotificationsFromStore = useNotificationStore(
+    (s) => s.getUnreadNotifications,
+  );
+
+  const notificationsQuery = useNotificationStoreSync(isAuthenticated);
+
   const groupedNotifications = useMemo(
     () => groupByDate(notifications),
     [notifications],
   );
 
-  // Convert grouped notifications to sections for FlatList
   const sections = useMemo((): NotificationSection[] => {
     const sections: NotificationSection[] = [];
 
@@ -181,11 +165,6 @@ export function useNotifications() {
     return sections;
   }, [groupedNotifications]);
 
-  // Get unread count based on last visit
-  // (computed from store state; no need for useMemo deps)
-  const unreadCount = getUnreadCountSinceLastVisit();
-
-  // Get notification by ID
   const getNotificationById = useCallback(
     (id: string): ANotification | undefined => {
       return getNotificationByIdFromStore(id);
@@ -193,7 +172,6 @@ export function useNotifications() {
     [getNotificationByIdFromStore],
   );
 
-  // Get notifications by type
   const getNotificationsByType = useCallback(
     (type: string): ANotification[] => {
       return getNotificationsByTypeFromStore(type);
@@ -201,40 +179,34 @@ export function useNotifications() {
     [getNotificationsByTypeFromStore],
   );
 
-  // Get unread notifications
   const unreadNotifications = getUnreadNotificationsFromStore();
 
-  // Force refetch notifications from API
   const refetch = useCallback(async () => {
-    if (!isAuthenticated) return;
-    return notificationsQuery.refetch();
-  }, [isAuthenticated, notificationsQuery]);
+    return await notificationsQuery.refetch();
+  }, [notificationsQuery]);
 
   return {
-    // Data
     notifications,
     groupedNotifications,
     sections,
     unreadNotifications,
-
-    // State (from React Query)
     isLoading: notificationsQuery.isLoading,
     isFetching: notificationsQuery.isFetching,
+    isRefetching: notificationsQuery.isRefetching,
     isError: notificationsQuery.isError,
     error: notificationsQuery.error?.message,
     isInitialized,
-
-    // Computed values
     unreadCount,
-    // overallCount: notifications?.length || 0,
     hasNotifications: notifications.length > 0,
-
-    // Utilities
     getNotificationById,
     getNotificationsByType,
     formatRelativeTime,
-
-    // Actions
     refetch,
   };
 }
+
+export const useUnreadCount = () => {
+  const { isAuthenticated } = useAuth();
+  useNotificationStoreSync(isAuthenticated);
+  return useNotificationStore(selectUnreadCountSinceLastVisit);
+};
