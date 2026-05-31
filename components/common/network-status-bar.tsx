@@ -3,10 +3,10 @@ import { Feather } from "@expo/vector-icons";
 import React, { useEffect } from "react";
 import { Alert, Animated, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { BOTTOM_TABBAR_HEIGHT } from "../../constants";
 import { useThemeColor } from "../../hooks/useThemeColor";
 import Button from "../ui/button";
 import { ThemeText } from "../ui/theme-text";
-import { BOTTOM_TABBAR_HEIGHT } from "../../constants";
 
 export default function NetworkStatusBar() {
   const { isConnected } = useDeviceNetInfo();
@@ -17,7 +17,7 @@ export default function NetworkStatusBar() {
   const opacityAnim = React.useRef(new Animated.Value(0)).current;
 
   const SHAPE_HEIGHT = BOTTOM_TABBAR_HEIGHT;
-  const FINAL_TRANSFORM_Y = insets.bottom + SHAPE_HEIGHT + 80;
+  const FINAL_TRANSFORM_Y = insets.bottom + SHAPE_HEIGHT + 100;
 
   // const [isVisible, setIsVisible] = useState(false);
 
@@ -89,7 +89,7 @@ export default function NetworkStatusBar() {
         style={{
           height: SHAPE_HEIGHT,
         }}
-        className="max-w-xs flex-row items-center justify-between px-5 pr-3 rounded-3xl gap-4 bg-destructive/50">
+        className="max-w-xs flex-row items-center justify-between px-5 pr-3 rounded-3xl gap-4 bg-destructive/70">
         <View
           className="bg-destructive__rounded-2xl_px-4 flex-row items-center justify-center"
           style={{
