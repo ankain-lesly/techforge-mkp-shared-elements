@@ -23,7 +23,7 @@ export default function SupportTicketList({
   filters = {},
   onlyShowAvailable = false,
 }: {
-  onlyShowAvailable?: boolean,
+  onlyShowAvailable?: boolean;
   filters?: SupportTicketFilters;
 }) {
   const { colors } = useThemeColor();
@@ -61,7 +61,7 @@ export default function SupportTicketList({
     [router],
   );
 
-  if (!tickets.length && onlyShowAvailable) return null
+  if (!tickets.length && onlyShowAvailable) return null;
 
   return (
     <>
@@ -184,31 +184,26 @@ export function SupportTicketListMin({
 }: {
   filters?: SupportTicketFilters;
 }) {
-  const { colors } = useThemeColor();
   const router = useRouter();
-  const modal = useLeeModal();
 
-  const {
-    data: ticketsRes,
-    refetch,
-  } = useGetTickets(toQueryParams(filters));
+  const { data: ticketsRes, refetch } = useGetTickets(toQueryParams(filters));
   const { data: stats, refetch: refetchStats } = useGetSupportStats();
 
   const tickets = ticketsRes?.pages?.flatMap((p) => p.data ?? []) ?? [];
 
   useFocusEffect(
     useCallback(() => {
-      refetch()
-      refetchStats()
-    }, []))
-
+      refetch();
+      refetchStats();
+    }, [refetch, refetchStats]),
+  );
 
   const handleTicketPress = useCallback(
     (ticketId: string) => router.push(`/(drawer)/support/${ticketId}`),
     [router],
   );
 
-  if (!tickets.length) return null
+  if (!tickets.length) return null;
 
   return (
     <View className="px-6 mt-10">
