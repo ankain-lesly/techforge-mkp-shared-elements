@@ -17,7 +17,7 @@ export default function NetworkStatusBar() {
   const opacityAnim = React.useRef(new Animated.Value(0)).current;
 
   const SHAPE_HEIGHT = BOTTOM_TABBAR_HEIGHT;
-  const FINAL_TRANSFORM_Y = insets.bottom + SHAPE_HEIGHT + 100;
+  const FINAL_TRANSFORM_Y = insets.bottom + SHAPE_HEIGHT + 80;
 
   // const [isVisible, setIsVisible] = useState(false);
 
@@ -72,9 +72,6 @@ export default function NetworkStatusBar() {
 
   if (isConnected) return null;
 
-  const textHeight = 30;
-
-  // if (!isVisible) return null;
   return (
     <Animated.View
       className="z-50 px-8 absolute w-full items-center justify-center"
@@ -88,13 +85,10 @@ export default function NetworkStatusBar() {
       <View
         style={{
           height: SHAPE_HEIGHT,
+          // backgroundColor: "#f20",
         }}
-        className="max-w-xs flex-row items-center justify-between px-5 pr-3 rounded-3xl gap-4 bg-destructive/70">
-        <View
-          className="bg-destructive__rounded-2xl_px-4 flex-row items-center justify-center"
-          style={{
-            height: textHeight,
-          }}>
+        className="max-w-xs flex-row items-center justify-between px-5 pr-3 rounded-3xl gap-4 bg-[#f20] dark:bg-[#f20]">
+        <View className="flex-row items-center justify-center">
           <Feather name="wifi-off" size={16} color={colors.foreground} />
           <ThemeText className="font-medium ml-2">No Connections</ThemeText>
         </View>

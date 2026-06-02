@@ -63,7 +63,7 @@ export default function PickupConfirmationModal({
         title: "Pickup Confirmed",
         message:
           "You have successfully confirmed the pickup. Proceed to the next step and deliver the order to the customer.",
-        continueText: "OK",
+        continueText: "Continue to delivery",
       });
     } catch (error: any) {
       LToast.error(error?.message || "Failed to confirm pickup");
@@ -80,25 +80,6 @@ export default function PickupConfirmationModal({
           Please provide photo evidence of the package to confirm pickup for
           Order #{data.orderNumber}
         </Text>
-      </View>
-
-      {/* Instructions */}
-      <View className="bg-primary/10 border border-primary/10 p-6 rounded-xl mb-8">
-        <View className="flex-row items-start">
-          <View className="w-10 h-10 bg-primary/20 rounded-full items-center justify-center mr-4">
-            <Feather name="info" size={20} color={colors.primary} />
-          </View>
-          <View className="flex-1">
-            <Text className="text-primary font-semibold mb-2">
-              Pickup Instructions
-            </Text>
-            <Text className="text-primary leading-6">
-              1. Verify the package contents with the sender{"\n"}
-              2. Take a clear photo of the package{"\n"}
-              3. Confirm pickup to start delivery
-            </Text>
-          </View>
-        </View>
       </View>
 
       <View className="items-center justify-center mb-8">
@@ -146,8 +127,9 @@ export default function PickupConfirmationModal({
 
           <View className="flex-row items-center">
             <View
-              className={`w-6 h-6 rounded-full items-center justify-center mr-3 ${image ? "bg-primary/10" : "bg-gray-300"
-                }`}>
+              className={`w-6 h-6 rounded-full items-center justify-center mr-3 ${
+                image ? "bg-primary/10" : "bg-gray-300"
+              }`}>
               <Feather name="check" size={14} color="white" />
             </View>
             <Text className="text-foreground-primary flex-1">

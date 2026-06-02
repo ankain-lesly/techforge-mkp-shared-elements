@@ -246,6 +246,34 @@ export const rejectDeliveryRequestFunc = async ({
 };
 
 // ==========================
+// Driver Arrived (pickup or dropoff)
+// ==========================
+export type DriverArrivedLocationType = "pickup" | "dropoff";
+
+export const useDriverArrived = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({
+      deliveryId,
+      locationType,
+    }: {
+      deliveryId: string;
+      locationType: DriverArrivedLocationType;
+    }) => {
+      return await makeRequest<Delivery>(
+        "POST",
+        `/deliveries/${deliveryId}/arrived`,
+        { locationType },
+      );
+    },
+    onSuccess: (_, variables) => {
+      handleRevalidateQueries(queryClient, variables.deliveryId);
+    },
+  });
+};
+
+// ==========================
 // Confirm Delivery (Pickup or Complete)
 // ==========================
 export const useConfirmDelivery = (type: "pickup" | "complete") => {

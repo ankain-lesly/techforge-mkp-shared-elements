@@ -6,27 +6,27 @@ import {
   CreateTicketInput,
   PRIORITY_LEVELS,
   useCreateTicket,
-  VENDOR_TICKET_CATEGORIES
+  VENDOR_TICKET_CATEGORIES,
 } from "@/@package/shared/lib/api/support.query";
 import { LToast } from "@/@package/shared/lib/toast-config";
 import React, { useState } from "react";
 import { ScrollView, View } from "react-native";
 import { FormSelectOption } from "../ui/form-select";
 import { ThemeText } from "../ui/theme-text";
-import { FilterChipsGroup, FilterOptionsGroup } from "./filter-modal-wrapper-modal";
+import { FilterChipsGroup } from "./filter-modal-wrapper-modal";
 
 export interface CreateTicketModalDateProps {
   orderId?: string;
   vendorId?: string;
   orderNumber?: string;
-  categories?: FormSelectOption[]
+  categories?: FormSelectOption[];
 }
 
 export default function CreateTicketModal({
   data = {},
   onComplete,
 }: LeeModalProps<CreateTicketModalDateProps>) {
-  const { vendorId, orderId, categories = [] } = data
+  const { vendorId, orderId, categories = [] } = data;
 
   const createTicket = useCreateTicket();
   const [category, setCategory] = useState(VENDOR_TICKET_CATEGORIES[0].value);
@@ -60,27 +60,36 @@ export default function CreateTicketModal({
   const submitting = createTicket.isPending;
 
   return (
-    <CustomModalWrapper title="New ticket" closeBtn nudge>
-      <ScrollView className="pb-24 max-h-[60vh]" showsVerticalScrollIndicator={false}>
+    <CustomModalWrapper
+      title="New ticket"
+      closeBtn
+      nudge
+      className="h-full"
+      contentClassName="justify-between flex-1">
+      <ScrollView
+        className="pb-24 max-h-screen"
+        showsVerticalScrollIndicator={false}>
         <View className="gap-4">
           <FilterChipsGroup
             label="Category"
             values={category}
             options={[...categories, ...VENDOR_TICKET_CATEGORIES]}
-            onOptionChange={o => setCategory(o.value)}
+            onOptionChange={(o) => setCategory(o.value)}
+            maxVisible={15}
           />
-          <FilterOptionsGroup
+          <FilterChipsGroup
             values={priority}
-            label="Priority"
+            label="Ticket Priority"
             options={PRIORITY_LEVELS}
-            onOptionChange={o => setPriority(o.value)}
+            onOptionChange={(o) => setPriority(o.value)}
           />
           <FormInputSimple
             label="Subject"
             placeholder="Brief subject"
             editable={!submitting}
             value={subject}
-            onChangeText={setSubject} />
+            onChangeText={setSubject}
+          />
           <FormInputSimple
             label="Your issue"
             editable={!submitting}
@@ -94,17 +103,19 @@ export default function CreateTicketModal({
           />
         </View>
       </ScrollView>
-      <CustomModalWrapper.Footer>
-        <Button
-          text="Create ticket"
-          onPress={handleSubmit}
-          disabled={!subject.trim() || !message.trim() || submitting}
-          isLoading={createTicket.isPending}
-        />
-        {createTicket.error && (
-          <ThemeText className="text-sm text-destructive font-semibold px-2 text-center">{createTicket.error?.message}</ThemeText>
-        )}
-      </CustomModalWrapper.Footer>
+      {/* <CustomModalWrapper.Footer> */}
+      <Button
+        text="Create ticket"
+        onPress={handleSubmit}
+        disabled={!subject.trim() || !message.trim() || submitting}
+        isLoading={createTicket.isPending}
+      />
+      {createTicket.error && (
+        <ThemeText className="text-sm text-destructive font-semibold px-2 text-center">
+          {createTicket.error?.message}
+        </ThemeText>
+      )}
+      {/* </CustomModalWrapper.Footer> */}
     </CustomModalWrapper>
   );
 }

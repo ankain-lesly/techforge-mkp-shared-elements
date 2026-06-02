@@ -4,7 +4,9 @@ import React, { ReactNode } from "react";
 
 import AnimatedTimer from "@/@package/shared/components/ui/animated-timer";
 import { DeliveryStatusBadge } from "@/@package/shared/components/ui/delivery-status-badge";
+import { useDistanceMatrix } from "@/@package/shared/hooks/useDistanceMatrix";
 import { useThemeColor } from "@/@package/shared/hooks/useThemeColor";
+import { useLocation } from "@/@package/shared/hooks/useUserLocation";
 import {
   DeliveryContextActionsKeys,
   getDeliveryPrimaryAction,
@@ -18,6 +20,7 @@ import {
 } from "@/@package/shared/lib/utils";
 import { Delivery } from "@/@package/shared/types/schema";
 import { Feather, Ionicons, MaterialIcons } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
 import {
   RefreshControl,
   ScrollView,
@@ -25,10 +28,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-// import DeliveryMap from "../../map/delivery-map";
-import { useDistanceMatrix } from "@/@package/shared/hooks/useDistanceMatrix";
-import { useLocation } from "@/@package/shared/hooks/useUserLocation";
-import { useRouter } from "expo-router";
+import { DeliveryMapPreview } from "../../map/delivery-map-preview";
 import { CustomerCard, VendorCard } from "../orders/logistics-card";
 import { OrderItemsList } from "../orders/order-items-list";
 import DeliveryTimeline from "./delivery-timeline";
@@ -71,6 +71,19 @@ export function DeliveryDetailContentV2({
     delivery.status === "accepted" ||
     delivery.status === "pending";
 
+  const pickupCoords = pickupLocation
+    ? {
+        latitude: Number(pickupLocation.latitude),
+        longitude: Number(pickupLocation.longitude),
+      }
+    : null;
+  const dropoffCoords = dropoffLocation
+    ? {
+        latitude: Number(dropoffLocation.latitude),
+        longitude: Number(dropoffLocation.longitude),
+      }
+    : null;
+
   const targetLocation = needsPickup ? pickupLocation : dropoffLocation;
   const destination = targetLocation
     ? {
@@ -112,23 +125,42 @@ export function DeliveryDetailContentV2({
         className="flex-1"
         contentContainerClassName="gap-4"
         showsVerticalScrollIndicator={false}>
-        {/* BLOCK: --- */}
-        {/* Delivery Map */}
-        {/* <DeliveryMap
-          driver={origin}
-          pickup={origin}
-          dropoff={destination}
-          mode="pickup"
-          height={340}
-        /> */}
-
-        {/* Map Placeholder */}
+        {/* Delivery Map preview — tap to open full navigation */}
         <View
           style={{ height: 340 }}
-          className="rounded-2xl w-full items-center justify-center border border-border overflow-hidden bg-background-primary">
-          <View className="absolute inset-0 items-center justify-center opacity-10">
-            <MaterialIcons name="map" size={100} color={colors.foreground} />
-          </View>
+          className="rounded-2xl w-full overflow-hidden border border-border bg-background-primary">
+          {pickupCoords || dropoffCoords ? (
+            <>
+              <DeliveryMapPreview
+                driver={userLocation}
+                pickup={pickupCoords}
+                dropoff={dropoffCoords}
+                mode={needsPickup ? "pickup" : "dropoff"}
+                active={isStatusAfter(delivery.status, "accepted")}
+              />
+              {/* Tap-to-expand affordance */}
+              <View className="absolute bottom-3 right-3 flex-row items-center gap-1.5 bg-background/90 px-3 py-1.5 rounded-full">
+                <Feather
+                  name="maximize-2"
+                  size={12}
+                  color={colors.foreground}
+                />
+                <ThemeText className="text-xs font-semibold text-foreground">
+                  Navigate
+                </ThemeText>
+              </View>
+            </>
+          ) : (
+            <View className="flex-1 items-center justify-center">
+              <View className="absolute inset-0 items-center justify-center opacity-10">
+                <MaterialIcons
+                  name="map"
+                  size={100}
+                  color={colors.foreground}
+                />
+              </View>
+            </View>
+          )}
         </View>
 
         {/* Header Amount Stats */}

@@ -509,7 +509,7 @@ export const openGoogleOrAppleMaps = async (
   const { latitude: originLat, longitude: originLng } = origin || {};
 
   // Construct Google Maps URL
-  let googleMapsUrl = `https://www.google.com/maps/dir/?api=1&destination=$${destLat},${destLng}&travelmode=driving`;
+  let googleMapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${destLat},${destLng}&travelmode=driving`;
   if (origin) {
     googleMapsUrl = `https://www.google.com/maps/dir/?api=1&origin=${originLat},${originLng}&destination=${destLat},${destLng}&travelmode=driving`;
   }
@@ -598,7 +598,6 @@ export function getDeliveryContextActions(
     id: "navigate_pickup",
     title: "Navigate to Pickup",
     featherIcon: "map-pin",
-    // systemIcon: "map",
     _remove:
       isStatusAfter(delivery.status, "accepted") &&
       isStatusAtOrAfter(delivery.status, "picked_up"),
@@ -608,7 +607,6 @@ export function getDeliveryContextActions(
     id: "navigate_dropoff",
     title: "Navigate to Dropoff",
     featherIcon: "map-pin",
-    // systemIcon: "map",
     _remove: !isStatusAtOrAfter(delivery.status, "picked_up") && !isCompleted,
   });
   // }
@@ -619,13 +617,11 @@ export function getDeliveryContextActions(
         id: "call_customer",
         title: "Call Customer",
         featherIcon: "phone",
-        // systemIcon: "phone",
       },
       {
         id: "call_vendor",
         title: "Call Vendor",
         featherIcon: "phone",
-        // systemIcon: "phone",
       },
     );
   } else if (userType === "vendor") {
@@ -633,7 +629,6 @@ export function getDeliveryContextActions(
       id: "call_customer",
       title: "Call Customer",
       featherIcon: "phone",
-      // systemIcon: "phone",
     });
   } else if (userType === "customer") {
     actions.push(
@@ -641,13 +636,11 @@ export function getDeliveryContextActions(
         id: "call_vendor",
         title: "Call Vendor",
         featherIcon: "phone",
-        // systemIcon: "phone",
       },
       {
         id: "call_driver",
         title: "Call Driver",
         featherIcon: "phone",
-        // systemIcon: "phone",
       },
     );
   }
@@ -656,40 +649,36 @@ export function getDeliveryContextActions(
     // Status Based Actions
     switch (delivery.status) {
       // case "confirmed":
-      case "assigned":
-        actions.push({
-          id: "accept",
-          title: "Accept Delivery",
-          // systemIcon: "checkmark.circle",
-          featherIcon: "check-circle",
-          isSelected: true,
-        });
-        break;
-      case "accepted":
-      case "enroute_to_pickup":
-      case "arrived_at_pickup":
-        actions.push({
-          id: "confirm_pickup",
-          title: "Confirm Pickup",
-          // systemIcon: "mappin.and.ellipse",
-          featherIcon: "map-pin",
-        });
-        break;
-      case "picked_up":
-      case "in_transit":
-      case "arrived_at_dropoff":
-        actions.push({
-          id: "confirm_delivery",
-          title: "Confirm Delivery",
-          // systemIcon: "checkmark.seal",
-          featherIcon: "package",
-        });
-        break;
+      // case "assigned":
+      //   actions.push({
+      //     id: "accept",
+      //     title: "Accept Delivery",
+      //     featherIcon: "check-circle",
+      //     isSelected: true,
+      //   });
+      //   break;
+      // case "accepted":
+      // case "enroute_to_pickup":
+      // case "arrived_at_pickup":
+      //   actions.push({
+      //     id: "confirm_pickup",
+      //     title: "Confirm Pickup",
+      //     featherIcon: "map-pin",
+      //   });
+      //   break;
+      // case "picked_up":
+      // case "in_transit":
+      // case "arrived_at_dropoff":
+      //   actions.push({
+      //     id: "confirm_delivery",
+      //     title: "Confirm Delivery",
+      //     featherIcon: "package",
+      //   });
+      //   break;
       case "delivered":
         actions.push({
           id: "view_receipt",
           title: "View Receipt",
-          // systemIcon: "doc.text",
           featherIcon: "file-text",
           isMuted: true,
         });
@@ -698,37 +687,36 @@ export function getDeliveryContextActions(
         actions.push({
           id: "reopen",
           title: "Reopen Delivery",
-          // systemIcon: "arrow.uturn.backward.circle",
           featherIcon: "rotate-ccw",
           isSelected: true,
         });
         break;
     }
 
-    if (
-      // TODO: Can cancel delivery if not pickedup
-      isStatusAtOrAfter(delivery.status, "accepted") &&
-      delivery.status !== "cancelled" &&
-      delivery.status !== "delivered" &&
-      delivery.status !== "completed"
-    ) {
-      actions.push({
-        id: "cancel",
-        title: "Cancel Delivery",
-        featherIcon: "slash",
-        // systemIcon: "xmark.circle",
-        isMuted: true,
-      });
-    }
+    // if (
+    //   // TODO: Can cancel delivery if not pickedup
+    //   isStatusAtOrAfter(delivery.status, "accepted") &&
+    //   delivery.status !== "cancelled" &&
+    //   delivery.status !== "delivered" &&
+    //   delivery.status !== "completed"
+    // ) {
+    //   actions.push({
+    //     id: "cancel",
+    //     title: "Cancel Delivery",
+    //     featherIcon: "slash",
+    //     isMuted: true,
+    //   });
+    // }
   }
   // Safety Actions
   actions.push({
     id: "report_issue",
     title: "Report Issue",
     featherIcon: "alert-triangle",
-    // systemIcon: "exclamationmark.triangle",
     isDestructive: true,
   });
+
+  // TODO: Support Action
 
   return actions.filter((o) => !filter.includes(o.id));
 }

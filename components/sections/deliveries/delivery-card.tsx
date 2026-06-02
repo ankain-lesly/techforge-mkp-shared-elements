@@ -177,7 +177,7 @@ export function DeliveryCard({
                 color={colors.primary}
               />
               <ThemeText
-                className="text-sm flex-1 text-foreground-secondary font-medium"
+                className="text-sm flex-1 text-foreground font-medium"
                 numberOfLines={showPickup ? 2 : 2}>
                 {pickup}
               </ThemeText>
@@ -190,7 +190,7 @@ export function DeliveryCard({
                   color={colors.tertiary ?? colors.primary}
                 />
                 <ThemeText
-                  className="text-sm flex-1 text-foreground-secondary font-medium"
+                  className="text-sm flex-1 text-foreground font-medium"
                   numberOfLines={2}>
                   {dropoff}
                 </ThemeText>

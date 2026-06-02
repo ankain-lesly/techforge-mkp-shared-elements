@@ -89,6 +89,7 @@ interface WrapperProps extends ViewProps {
   title?: string;
   subTitle?: string;
   nudge?: boolean;
+  centerTitle?: boolean;
   contentClassName?: string;
   children: ReactNode;
   footer?: ReactNode;
@@ -103,6 +104,7 @@ export const CustomModalWrapper = ({
   footer: footerProp,
   style,
   title,
+  centerTitle,
   subTitle,
   nudge,
   closeBtn,
@@ -142,7 +144,7 @@ export const CustomModalWrapper = ({
   return (
     <View
       className={cn(
-        "bg-background dark:bg-background-primary rounded-t-3xl rounded-b-3xl issue__shadow-lg ring-2 ring-blue-300/10 border border-foreground/10",
+        "bg-card dark:bg-background-primary rounded-t-3xl rounded-b-3xl issue__shadow-lg ring-2 ring-blue-300/10 border border-foreground/10",
         isBottomSheet && "rounded-t-3xl rounded-b-none border-b-0",
         // isBottomSheet && pb-safe
         className,
@@ -157,18 +159,32 @@ export const CustomModalWrapper = ({
       )}
 
       {title && (
-        <View className="flex-row items-center justify-between px-6 py-4 border-b_border-border">
+        <View
+          className={cn(
+            "flex-row items-center px-6 py-4 justify-between border-b_border-border",
+            // centerTitle ? "justify-center" : "",
+          )}>
+          {centerTitle && <View className="size-10" />}
           <View>
-            <ThemeText className="text-xl font-normal text-foreground">
+            <ThemeText
+              className={cn(
+                "text-xl font-normal text-foreground",
+                centerTitle && "text-center",
+              )}>
               {title}
             </ThemeText>
             {subTitle && (
-              <ThemeText className="text-xs text-foreground-muted font-semibold tracking-wider">
+              <ThemeText
+                className={cn(
+                  "text-xs text-foreground-muted font-semibold tracking-wider",
+                  centerTitle && "text-center",
+                )}>
                 {subTitle}
               </ThemeText>
             )}
           </View>
 
+          {centerTitle && !closeBtn && <View className="size-10" />}
           {renderCloseBtn()}
         </View>
       )}

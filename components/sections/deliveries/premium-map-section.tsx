@@ -1,109 +1,368 @@
-import { ThemeText } from "@/@package/shared/components/ui/theme-text";
 import { useThemeColor } from "@/@package/shared/hooks/useThemeColor";
-import { getLocations } from "@/@package/shared/lib/delivery-utils";
-import { Delivery } from "@/@package/shared/types/schema";
-import { Feather, Ionicons, MaterialIcons } from "@expo/vector-icons";
-import React from "react";
-import { View } from "react-native";
+import { shadows } from "@/@package/shared/lib/styles.util";
+import { getDistanceInMeters } from "@/@package/shared/lib/utils";
+import { LocationCoords } from "@/@package/shared/types";
+import { Feather } from "@expo/vector-icons";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import {
+  ActivityIndicator,
+  Dimensions,
+  StyleProp,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+  ViewStyle,
+} from "react-native";
+import MapView, { PROVIDER_GOOGLE, type Region } from "react-native-maps";
+import { HIDE_MAP_LABELS_STYLE } from "../../../lib/map/minimal-map-style";
+import { MapRoutePolyline } from "../../map/map-route-polyline";
+import { DriverMarker, DropoffMarker, PickupMarker } from "../../map/markers";
 
-interface PremiumMapSectionProps {
-  delivery: Delivery;
+const { height: SCREEN_HEIGHT } = Dimensions.get("window");
+
+type FocusPoint = "all" | "pickup" | "dropoff" | "driver";
+
+export interface PremiumMapSectionProps {
+  /** "driver" follows self (native dot); "customer" follows the driver pin. */
+  variant: "driver" | "customer";
+  /** Active leg endpoint selector — drives both personas. */
+  mode: "pickup" | "dropoff";
+  /** Live origin of the active leg (driver position) in BOTH modes. */
+  driver?: LocationCoords | null;
+  pickup?: LocationCoords | null;
+  dropoff?: LocationCoords | null;
+  /** GPS heading for the driver puck (customer variant). */
+  heading?: number | null;
+  /** Delivery active — drives the driver pulse + live route refetch. */
+  active?: boolean;
+  /** Show the faded pickup→dropoff context leg. Default true. */
+  showContextRoute?: boolean;
+  /** Bottom sheet height (px) → dynamic mapPadding.bottom. */
+  sheetHeight?: number;
+  /** Hide POI/transit/label clutter on the map. Default false. */
+  hideLabels?: boolean;
+  style?: StyleProp<ViewStyle>;
+  /** Floating overlays (header, ETA chip) rendered above the map. */
+  children?: React.ReactNode;
 }
 
-export const PremiumMapSection = ({ delivery }: PremiumMapSectionProps) => {
-  const { colors } = useThemeColor();
-  const { pickup, dropoff } = getLocations(delivery);
+const DEFAULT_DELTA = 0.02;
 
-  // const handleNavigate = () => {
-  //   openGoogleOrAppleMaps(pickup, dropoff);
-  // };
+// GPS jitter clamp: ignore sub-threshold wobble and very low-accuracy fixes so
+// the driver puck glides smoothly instead of teleporting around the map.
+const MIN_MOVE_METERS = 4;
+const MAX_ACCURACY_METERS = 60;
 
-  return (
-    <View className="gap-5">
-      <View className="px-6 py-4">
-        <View className="flex-row items-center justify-between mb-4">
-          <ThemeText className="text-lg font-bold text-foreground fx__nt-raleway-bold">
-            Live Tracking
-          </ThemeText>
-          {/* <TouchableOpacity onPress={handleNavigate} className="flex-row items-center bg-primary/10 px-3 py-1.5 rounded-full">
-            <Feather name="navigation" size={14} color={colors.primary} />
-            <ThemeText className="text-[10px] font-bold text-primary ml-1.5 uppercase">Open Maps</ThemeText>
-          </TouchableOpacity> */}
-        </View>
+/**
+ * Smooths a noisy GPS coordinate stream: keeps the last accepted fix unless the
+ * new fix moved more than `MIN_MOVE_METERS` and is not a low-accuracy outlier.
+ * The marker's own AnimatedRegion then interpolates between accepted fixes.
+ */
+const useStableCoordinate = (
+  raw?: LocationCoords | null,
+): LocationCoords | null => {
+  const [stable, setStable] = useState<LocationCoords | null>(raw ?? null);
+  const lastRef = useRef<LocationCoords | null>(raw ?? null);
 
-        <View className="relative rounded-4xl overflow-hidden gap-4 p-4 bg-foreground/5 border border-foreground/5 shadow-inner">
-          {/* Map Placeholder */}
-          <View className="rounded-2xl h-40 w-full items-center justify-center border border-border overflow-hidden bg-background-primary">
-            {/* Placeholder for actual MapView or static map image */}
-            <Ionicons name="map" size={40} color={colors.border} />
-            <View className="absolute">
-              <MaterialIcons
-                name="location-on"
-                size={36}
-                color={colors.foregroundMuted}
-              />
-            </View>
-          </View>
+  useEffect(() => {
+    if (!raw) return;
+    const last = lastRef.current;
+    if (!last) {
+      lastRef.current = raw;
+      setStable(raw);
+      return;
+    }
+    // Drop very low-accuracy fixes once we already have a position.
+    if (raw.accuracy != null && raw.accuracy > MAX_ACCURACY_METERS) return;
+    // Ignore jitter below the movement threshold.
+    if (getDistanceInMeters(last, raw) < MIN_MOVE_METERS) return;
+    lastRef.current = raw;
+    setStable(raw);
+    // Depend on primitive coords, not the object identity, to avoid churn.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [raw?.latitude, raw?.longitude, raw?.accuracy]);
 
-          {/* Map Placeholder Graphic */}
-          <View className="absolute inset-0 items-center justify-center opacity-10">
-            <MaterialIcons name="map" size={100} color={colors.foreground} />
-          </View>
-
-          {/* Address Overlays */}
-          <View className="absolute_top-4_left-4_right-4 gap-2">
-            <GlassOverlay
-              icon="shopping-bag"
-              label="Pickup"
-              address={pickup?.address}
-            />
-            <GlassOverlay
-              icon="map-pin"
-              label="Drop-off"
-              address={dropoff?.address}
-              color={colors.primary}
-            />
-          </View>
-
-          {/* Route Line Placeholder */}
-          <View className="absolute_ h-12 bg-background-primary/80 border border-white/20 rounded-2xl flex-row items-center px-4 backdrop-blur-lg">
-            <Feather name="truck" size={16} color={colors.primary} />
-            <ThemeText className="text-xs font-bold text-foreground flex-1 ml-3">
-              Courier is en route to drop-off
-            </ThemeText>
-            <ThemeText className="text-[10px] font-bold text-primary uppercase">
-              Active
-            </ThemeText>
-          </View>
-        </View>
-      </View>
-    </View>
-  );
+  return stable;
 };
 
-const GlassOverlay = ({ icon, label, address, color }: any) => {
+const regionFrom = (coords: LocationCoords[]): Region | undefined => {
+  const valid = coords.filter(Boolean);
+  if (valid.length === 0) return undefined;
+
+  const lats = valid.map((c) => c.latitude);
+  const lngs = valid.map((c) => c.longitude);
+  const minLat = Math.min(...lats);
+  const maxLat = Math.max(...lats);
+  const minLng = Math.min(...lngs);
+  const maxLng = Math.max(...lngs);
+
+  return {
+    latitude: (minLat + maxLat) / 2,
+    longitude: (minLng + maxLng) / 2,
+    latitudeDelta: Math.max((maxLat - minLat) * 1.6, DEFAULT_DELTA),
+    longitudeDelta: Math.max((maxLng - minLng) * 1.6, DEFAULT_DELTA),
+  };
+};
+
+/**
+ * PremiumMapSection — shared delivery map for driver navigation + customer tracking.
+ *
+ * Active leg origin is always the live `driver` position; only the destination
+ * changes with `mode` (pickup vs dropoff). The pickup→dropoff context leg is
+ * rendered faded when relevant (see route/mode matrix in the plan).
+ */
+export const PremiumMapSection: React.FC<PremiumMapSectionProps> = ({
+  variant,
+  mode,
+  driver,
+  pickup,
+  dropoff,
+  heading,
+  active = true,
+  showContextRoute = true,
+  sheetHeight,
+  hideLabels = false,
+  style,
+  children,
+}) => {
   const { colors } = useThemeColor();
-  return (
-    <View className="flex-row items-center bg-background-primary border border-white/50 p-2.5 rounded-2xl shadow-sm backdrop-blur-md">
+  const mapRef = useRef<MapView>(null);
+  const hasFitted = useRef(false);
+  const [focusPoint, setFocusPoint] = useState<FocusPoint>("all");
+
+  // Clamp GPS noise so the driver puck (and the route lead) stay stable.
+  const stableDriver = useStableCoordinate(driver);
+
+  const activeOrigin = stableDriver;
+  const activeDestination =
+    mode === "pickup" ? (pickup ?? null) : (dropoff ?? null);
+
+  // Context leg shown for every persona/phase except a driver heading to pickup.
+  const showContext =
+    showContextRoute &&
+    !!pickup &&
+    !!dropoff &&
+    !(variant === "driver" && mode === "pickup");
+
+  const bottomPadding = sheetHeight ?? Math.round(SCREEN_HEIGHT * 0.35);
+
+  // Derive initial region once from whatever coords exist at mount — no stale state.
+  const [initialRegion] = useState<Region | undefined>(() =>
+    regionFrom(
+      [activeOrigin, activeDestination, pickup, dropoff].filter(
+        (c): c is LocationCoords => !!c,
+      ),
+    ),
+  );
+
+  const fitAll = useCallback(
+    (animated = true) => {
+      const coords = [activeOrigin, activeDestination, pickup, dropoff].filter(
+        (c): c is LocationCoords => !!c,
+      );
+      if (!mapRef.current || coords.length === 0) return;
+
+      if (coords.length === 1) {
+        mapRef.current.animateToRegion(
+          {
+            ...coords[0],
+            latitudeDelta: DEFAULT_DELTA,
+            longitudeDelta: DEFAULT_DELTA,
+          },
+          animated ? 600 : 0,
+        );
+        return;
+      }
+
+      mapRef.current.fitToCoordinates(coords, {
+        edgePadding: {
+          top: 130,
+          right: 12,
+          // bottom: bottomPadding + 60,
+          bottom: 0,
+          left: 12,
+        },
+        animated,
+      });
+    },
+    [activeOrigin, activeDestination, pickup, dropoff],
+  );
+
+  const focusOn = useCallback(
+    (point: FocusPoint) => {
+      if (!mapRef.current) return;
+      const single = (coord?: LocationCoords | null) => {
+        if (!coord) return;
+        mapRef.current?.animateToRegion(
+          {
+            ...coord,
+            latitudeDelta: DEFAULT_DELTA / 2,
+            longitudeDelta: DEFAULT_DELTA / 2,
+          },
+          600,
+        );
+      };
+
+      switch (point) {
+        case "pickup":
+          single(pickup);
+          break;
+        case "dropoff":
+          single(dropoff);
+          break;
+        case "driver":
+          single(stableDriver);
+          break;
+        default:
+          fitAll();
+      }
+    },
+    [pickup, dropoff, stableDriver, fitAll],
+  );
+
+  // Fit once coords first become available.
+  useEffect(() => {
+    if (hasFitted.current) return;
+    if (activeDestination || activeOrigin || pickup || dropoff) {
+      const t = setTimeout(() => {
+        fitAll(false);
+        hasFitted.current = true;
+      }, 600);
+      return () => clearTimeout(t);
+    }
+  }, [activeOrigin, activeDestination, pickup, dropoff, fitAll]);
+
+  const cycleFocus = () => {
+    const order: FocusPoint[] = ["all", "pickup", "dropoff", "driver"];
+    const next = order[(order.indexOf(focusPoint) + 1) % order.length];
+    setFocusPoint(next);
+    focusOn(next);
+  };
+
+  const focusIcon = useMemo<keyof typeof Feather.glyphMap>(() => {
+    switch (focusPoint) {
+      case "driver":
+        return "navigation";
+      case "pickup":
+        return "map-pin";
+      case "dropoff":
+        return "flag";
+      default:
+        return "maximize-2";
+    }
+  }, [focusPoint]);
+
+  if (!initialRegion) {
+    return (
       <View
-        className="size-8 rounded-xl items-center justify-center"
-        style={{ backgroundColor: `${color || colors.foregroundMuted}15` }}>
-        <Feather
-          name={icon}
-          size={14}
-          color={color || colors.foregroundMuted}
-        />
+        style={[
+          StyleSheet.absoluteFill,
+          { alignItems: "center", justifyContent: "center" },
+          style,
+        ]}
+        className="bg-background-primary">
+        <View className="flex-row items-center gap-x-3">
+          <ActivityIndicator size="large" color={colors.primary} />
+          <Text className="text-foreground text-sm font-medium">
+            Preparing route…
+          </Text>
+        </View>
       </View>
-      <View className="flex-1 ml-3">
-        <ThemeText className="text-sm font-bold text-foreground-muted uppercase tracking-wider">
-          {label}
-        </ThemeText>
-        <ThemeText
-          className="text-xs font-bold text-foreground"
-          numberOfLines={2}>
-          {address || "—"}
-        </ThemeText>
-      </View>
+    );
+  }
+
+  // Render our own smoothed puck for both personas. The native blue dot
+  // (`showsUserLocation`) re-renders every raw OS fix and visibly jumps; the
+  // custom DriverMarker glides via AnimatedRegion and tracks the clamped coord.
+  const showCustomDriver = !!stableDriver;
+
+  return (
+    <View style={[{ flex: 1 }, style]}>
+      <MapView
+        ref={mapRef}
+        provider={PROVIDER_GOOGLE}
+        style={StyleSheet.absoluteFill}
+        initialRegion={initialRegion}
+        showsUserLocation={false}
+        showsMyLocationButton={false}
+        showsCompass
+        loadingEnabled
+        showsPointsOfInterests={!hideLabels}
+        customMapStyle={hideLabels ? HIDE_MAP_LABELS_STYLE : undefined}
+        userInterfaceStyle={colors.background === "#ffffff" ? "light" : "dark"}
+        onMapReady={() => fitAll(false)}
+        mapPadding={{
+          top: 100,
+          // bottom: bottomPadding + 60,
+          bottom: 0,
+          left: 12,
+          right: 12,
+        }}>
+        {pickup ? <PickupMarker coordinate={pickup} label="Pickup" /> : null}
+        {dropoff ? (
+          <DropoffMarker coordinate={dropoff} label="Drop-off" />
+        ) : null}
+        {showCustomDriver ? (
+          <DriverMarker
+            coordinate={stableDriver!}
+            heading={heading}
+            active={active}
+          />
+        ) : null}
+
+        {/* Faded context leg: pickup → dropoff */}
+        {showContext ? (
+          <MapRoutePolyline
+            origin={pickup}
+            destination={dropoff}
+            variant="context"
+            staleTime={30 * 60 * 1000}
+          />
+        ) : null}
+
+        {/* Active leg: live driver → active destination.
+            `leadCoordinate` stitches the line onto the puck so it always
+            connects, despite the Routes API snapping the origin to a road. */}
+        {activeOrigin && activeDestination ? (
+          <MapRoutePolyline
+            origin={activeOrigin}
+            destination={activeDestination}
+            variant="active"
+            enabled={active}
+            leadCoordinate={stableDriver}
+            endConnector={activeDestination}
+          />
+        ) : null}
+      </MapView>
+
+      {/* Floating focus-cycle control (bottom-right, above the sheet) */}
+      <TouchableOpacity
+        onPress={cycleFocus}
+        accessibilityLabel="Cycle map focus"
+        style={[
+          {
+            position: "absolute",
+            right: 16,
+            top: bottomPadding + 16,
+            backgroundColor: colors.background,
+            padding: 14,
+            borderRadius: 999,
+          },
+          shadows.lg,
+        ]}>
+        <Feather name={focusIcon} size={18} color={colors.foreground} />
+      </TouchableOpacity>
+
+      {children}
     </View>
   );
 };
+
+export default PremiumMapSection;

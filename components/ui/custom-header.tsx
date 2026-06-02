@@ -97,7 +97,7 @@ export const CustomHeader: React.FC<HeaderProps> = ({
   className,
   showBorder = true,
   sticky = false,
-  elevation = 1,
+  elevation = 0,
   backHref,
   onBack,
   topInsets = true,
@@ -136,8 +136,7 @@ export const CustomHeader: React.FC<HeaderProps> = ({
         showBorder && `border-b border-border`,
         sticky && "sticky top-0 z-50",
         className,
-      )}
-    >
+      )}>
       {/* Top Insets */}
       {topInsets && (
         <View
@@ -185,8 +184,7 @@ export const CustomHeader: React.FC<HeaderProps> = ({
               <TouchableOpacity
                 onPress={handleBack}
                 className="p-2 -mx-2_ min-h-11 min-w-11 items-center justify-center"
-                accessibilityLabel="Go back"
-              >
+                accessibilityLabel="Go back">
                 <Ionicons
                   name="arrow-back"
                   size={20}
@@ -201,14 +199,12 @@ export const CustomHeader: React.FC<HeaderProps> = ({
         {/* Center Content */}
         {!bigTitle && (
           <View
-            className={`flex-1 justify-center ${centerTitle ? "items-center" : ""}`}
-          >
+            className={`flex-1 justify-center ${centerTitle ? "items-center" : ""}`}>
             {typeof title === "string" ? (
               <Text
                 className={`text-foreground-primary ${subtitle ? "mb-[-4px]" : ""}`}
                 style={{ fontSize: 20 }}
-                numberOfLines={1}
-              >
+                numberOfLines={1}>
                 {title}
               </Text>
             ) : (
@@ -218,8 +214,7 @@ export const CustomHeader: React.FC<HeaderProps> = ({
             {subtitle && (
               <Text
                 className="text-base text-foreground-muted"
-                numberOfLines={1}
-              >
+                numberOfLines={1}>
                 {subtitle}
               </Text>
             )}
@@ -238,8 +233,7 @@ export const CustomHeader: React.FC<HeaderProps> = ({
           <View className={`flex-1 `}>
             {title && (
               <Text
-                className={`text-2xl font-semibold text-foreground-primary`}
-              >
+                className={`text-2xl font-semibold text-foreground-primary`}>
                 {title}
               </Text>
             )}
@@ -254,8 +248,7 @@ export const CustomHeader: React.FC<HeaderProps> = ({
       {contentBottom && (
         <HeaderContainer
           noBackground
-          className={`px-6 pt-0 ${contentBottomClassName}`}
-        >
+          className={`px-6 pt-0 ${contentBottomClassName}`}>
           <View className="w-full">{contentBottom}</View>
         </HeaderContainer>
       )}
@@ -290,8 +283,7 @@ export const DrawerButton = ({
   return (
     <TouchableOpacity
       onPress={openDrawer}
-      className={cn("flex-row gap-x-4 items-center", className)}
-    >
+      className={cn("flex-row gap-x-4 items-center", className)}>
       {/* {showIcon && <MaterialIcons name="menu" size={24} color={colors.foreground} />} */}
       {/* {showIcon && <Avatar uri={user?.avatarUrl} />} */}
       {showIcon && (
@@ -320,8 +312,7 @@ export const NotificationButton = ({ href }: NotificationButtonProps) => {
   return (
     <Pressable
       onPress={() => router.push(href)}
-      className="relative p-2 rounded-lg _bg-background-primary"
-    >
+      className="relative p-2 rounded-lg _bg-background-primary">
       {/* <MaterialIcons name="notifications-active" size={24} color={colors.foregroundMuted} /> */}
       <Feather name="bell" size={22} color={colors.foregroundPrimary} />
       {unreadCount > 0 && (
