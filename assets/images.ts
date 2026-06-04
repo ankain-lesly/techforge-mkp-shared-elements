@@ -4,6 +4,7 @@ export { default as NotificationIcon } from "./images/notification-icon.png";
 export { default as OrangeMoneyLogo } from "./images/orange-money-logo.webp";
 
 export { default as CustomerServiceSVG } from "./illustrations/customer-service.svg";
+export { default as FeedbackCenterSVG } from "./illustrations/feedback-center.svg";
 
 // Image constants (replace with generated paths)
 // export { default as ACADEMY_IMG } from "@/assets/academy_illustration_1778228503375.png";

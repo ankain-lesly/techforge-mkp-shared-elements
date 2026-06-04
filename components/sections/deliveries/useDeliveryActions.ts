@@ -124,7 +124,7 @@ export function useDeliveryActions(
         },
       },
       onComplete: () => {
-        router.push(routes.deliveries);
+        router.replace(routes.deliveries);
       },
     });
   };
@@ -212,10 +212,7 @@ export function useDeliveryActions(
           },
           presentation: "bottomFullScreen",
           onComplete: () => {
-            router.push(routes.deliveries);
-            setTimeout(() => {
-              handleSuccessModal();
-            }, 250);
+            handleSuccessModal();
           },
         });
         break;

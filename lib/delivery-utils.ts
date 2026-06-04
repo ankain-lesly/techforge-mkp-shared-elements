@@ -338,6 +338,12 @@ export function isTerminalDeliveryStatus(status: DeliveryStatus): boolean {
   return EXCEPTION_STATUSES.includes(status);
 }
 
+/** True while driver navigation should publish GPS and compute live routes */
+export function shouldRunLiveNavigation(status: DeliveryStatus): boolean {
+  if (isTerminalDeliveryStatus(status)) return false;
+  return !isStatusAtOrAfter(status, "delivered");
+}
+
 // Get delivery status configuration
 export function getDeliveryStatusConfig(status: DeliveryStatus) {
   return DELIVERY_STATUS_CONFIG[status];

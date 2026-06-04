@@ -323,6 +323,7 @@ export const PremiumMapSection: React.FC<PremiumMapSectionProps> = ({
             origin={pickup}
             destination={dropoff}
             variant="context"
+            enabled={active}
             staleTime={30 * 60 * 1000}
           />
         ) : null}

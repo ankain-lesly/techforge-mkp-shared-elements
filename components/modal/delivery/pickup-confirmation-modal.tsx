@@ -49,6 +49,11 @@ export default function PickupConfirmationModal({
       // Create FormData for the image
       const formData = new FormData();
       const asset = await handleImageResizing(image);
+      if (!asset || Array.isArray(asset)) {
+        LToast.error("Failed to process image. Please try again.");
+        setImage(null);
+        return;
+      }
       formData.append("pickupProof", asset as unknown as Blob);
 
       await pickupMutation.mutateAsync({

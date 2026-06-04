@@ -44,9 +44,9 @@ export function DeliverySuccessModal({
 
   return (
     <CustomModalWrapper
+      closeBtn
       className="bg-card rounded-t-4xl overflow-hidden"
-      contentClassName="justify-center_ items-center pb-safe"
-    >
+      contentClassName="justify-center_ items-center pb-safe">
       {/* Animated Illustration */}
       <LottieView
         // ref={animationRef}
@@ -114,8 +114,7 @@ export function DeliverySuccessModal({
 
       <TouchableOpacity
         onPress={onComplete}
-        className="bg-primary w-full py-4 rounded-2xl items-center shadow-lg shadow-primary/30"
-      >
+        className="bg-primary w-full py-4 rounded-2xl items-center shadow-lg shadow-primary/30">
         <Text className="text-white font-bold text-base">
           FInd More Deliveries
         </Text>

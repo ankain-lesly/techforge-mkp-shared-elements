@@ -1,7 +1,7 @@
 import { useThemeColor } from "@/@package/shared/hooks/useThemeColor";
 import { getBoxShadowStyle } from "@/@package/shared/lib/styles.util";
 import { cn } from "@/@package/shared/lib/utils";
-import { Feather, Ionicons } from "@expo/vector-icons";
+import { Ionicons } from "@expo/vector-icons";
 import { DrawerActions } from "@react-navigation/native";
 import { Href, useNavigation, useRouter } from "expo-router";
 import React, { ReactNode } from "react";
@@ -16,7 +16,7 @@ import {
   NativeSafeAreaViewProps,
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
-import { useNotifications } from "../../hooks/useNotifications";
+import { useUnreadCount } from "../../hooks/useNotifications";
 import { BarsIcon } from "../icons";
 import HeaderContainer from "./header-container";
 import { ThemeText } from "./theme-text";
@@ -307,16 +307,27 @@ interface NotificationButtonProps {
 export const NotificationButton = ({ href }: NotificationButtonProps) => {
   const router = useRouter();
   const { colors } = useThemeColor();
-  const { unreadCount } = useNotifications();
+  const unreadCount = useUnreadCount();
 
   return (
-    <Pressable
-      onPress={() => router.push(href)}
-      className="relative p-2 rounded-lg _bg-background-primary">
-      {/* <MaterialIcons name="notifications-active" size={24} color={colors.foregroundMuted} /> */}
-      <Feather name="bell" size={22} color={colors.foregroundPrimary} />
+    <Pressable onPress={() => router.push(href)} className="relative px-2">
+      <Ionicons
+        name="notifications-outline"
+        size={24}
+        color={colors.foregroundPrimary}
+      />
+      {/* Notification Bubble */}
       {unreadCount > 0 && (
-        <View className="absolute top-0 right-0 w-2 h-2 bg-destructive/70 rounded-full" />
+        <View
+          className="absolute w-4 h-4 bg-destructive rounded-full border border-white items-center justify-center"
+          style={{
+            top: -2,
+            right: 4,
+          }}>
+          <Text className="text-white text-[10px] font-bold">
+            {unreadCount > 9 ? "9+" : unreadCount}
+          </Text>
+        </View>
       )}
     </Pressable>
   );

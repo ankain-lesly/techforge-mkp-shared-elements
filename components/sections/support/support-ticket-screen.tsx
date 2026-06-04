@@ -5,11 +5,11 @@ import { SupportTicketFilters } from "@/@package/shared/lib/api/support.query";
 import { useCallback, useState } from "react";
 import { View } from "react-native";
 import CreateTicketModal from "../../modal/create-ticket-modal";
-import TicketFilterSheet from "../../modal/ticket-filter-sheet";
 import SupportTicketList from "./support-ticket-list";
 
 /**
- * Support tickets list — stats, filter, create ticket, list.
+ * Support tickets list — stats, create ticket, list.
+ * Status filtering is driven by tapping the stats strip in the list.
  * Purpose: View and open support conversations. Primary: tap ticket → thread.
  */
 export default function SupportTicketScreen() {
@@ -23,35 +23,11 @@ export default function SupportTicketScreen() {
     });
   }, [modal]);
 
-  const handleFilterPress = useCallback(() => {
-    modal.show({
-      component: TicketFilterSheet,
-      presentation: "bottomFullScreen",
-      data: { currentFilters: filters },
-      onComplete: (newFilters: SupportTicketFilters) => setFilters(newFilters),
-    });
-  }, [modal, filters]);
-
   return (
     <View className="flex-1 bg-background">
-      <CustomHeader
-        back
-        title="Support"
-        showDrawerButton={false}
-        contentRight={
-          <Button
-            text="Filter"
-            variant="ghost"
-            size="sm"
-            onPress={handleFilterPress}
-            leftIcon="filter"
-            className="min-h-9"
-          />
-        }
-      />
+      <CustomHeader back centerTitle title="My tickets" />
 
-      {/* List */}
-      <SupportTicketList filters={filters} />
+      <SupportTicketList filters={filters} onFiltersChange={setFilters} />
 
       <Button
         size="sm"
