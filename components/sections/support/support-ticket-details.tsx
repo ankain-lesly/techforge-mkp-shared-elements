@@ -73,11 +73,14 @@ export default function SupportTicketThreadDetails() {
   );
 
   const handleCloseTicket = useCallback(() => {
+    const isResolved = ticket?.status === "resolved";
+
     modal.confirm({
-      title: "Close ticket?",
-      message:
-        "This will mark the ticket as closed. You can still view the conversation.",
-      confirmText: "Continue",
+      title: isResolved ? "Close ticket?" : "Close without resolution?",
+      message: isResolved
+        ? "This will mark the ticket as closed. You can still view the conversation."
+        : "This ticket is not resolved yet. Closing it will end the conversation, but you can still view it later.",
+      confirmText: isResolved ? "Close ticket" : "Close anyway",
       onConfirm: async () => {
         try {
           await closeTicket.mutateAsync(ticketId);
@@ -87,12 +90,10 @@ export default function SupportTicketThreadDetails() {
         }
       },
     });
-  }, [modal, closeTicket, ticketId]);
+  }, [modal, closeTicket, ticketId, ticket?.status]);
 
-  // const canReply = ticket?.status !== "closed" && ticket?.status !== "cancelled";
   const canReply = !["closed", "cancelled"].includes(ticket?.status ?? "");
-  // Backend only allows closing a ticket once it has been resolved.
-  const canClose = ticket?.status === "resolved";
+  const canClose = !["closed", "cancelled"].includes(ticket?.status ?? "");
 
   return (
     <View className="flex-1 bg-background">

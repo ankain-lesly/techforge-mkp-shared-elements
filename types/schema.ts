@@ -164,7 +164,9 @@ export type NotificationType =
   | "account"
   | "feedback"
   | "reminders"
-  | "other";
+  | "other"
+  | "general"
+  | "wallet";
 export type NotificationPriority = "default" | "normal" | "high";
 export type TicketPriority = "low" | "medium" | "high" | "urgent";
 export type TicketStatus =

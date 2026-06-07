@@ -6,9 +6,11 @@ import React, { ReactNode } from "react";
 import {
   ActivityIndicator,
   Platform,
+  StyleProp,
   Text,
   TouchableOpacity,
   View,
+  ViewStyle,
 } from "react-native";
 import { useThemeColor } from "../../hooks/useThemeColor";
 import { ThemeText } from "./theme-text";
@@ -26,8 +28,13 @@ export type ButtonVariants =
 export type FeatherIconType = keyof typeof Feather.glyphMap;
 
 export interface ButtonProps {
+  style?: StyleProp<ViewStyle>;
   onPress?: (e: any) => void;
+  /**
+   * @deprecated no longer user update to {label}
+   */
   text?: ReactNode;
+  label?: ReactNode;
   children?: React.ReactElement;
   variant?: ButtonVariants;
   size?: ButtonSizes;
@@ -44,8 +51,10 @@ export interface ButtonProps {
 }
 
 const Button: React.FC<ButtonProps> = ({
+  style,
   onPress,
-  text,
+  text: _text,
+  label: _label,
   children,
   variant = "primary",
   size = "md",
@@ -59,6 +68,8 @@ const Button: React.FC<ButtonProps> = ({
   rightIcon,
   href,
 }) => {
+  const text = _text || _label;
+
   const { colors } = useThemeColor();
 
   const handlePress = (e: any) => {
@@ -66,7 +77,7 @@ const Button: React.FC<ButtonProps> = ({
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     }
     if (href) {
-      router.push(href)
+      router.push(href);
     } else {
       onPress?.(e);
     }
@@ -158,32 +169,33 @@ const Button: React.FC<ButtonProps> = ({
       onPress={handlePress}
       className={cn(buttonClasses)}
       disabled={isLoading || disabled}
-      activeOpacity={0.7}>
+      activeOpacity={0.7}
+      style={style}>
       {isLoading && !disableLoadingActivity ? (
         // <View className="flex-row items-center justify-center size-8 bg-background rounded-full">
         <ActivityIndicator color={iconColors[variant]} size="small" />
       ) : // </View>
-        children ? (
-          typeof children === "string" || typeof children === "number" ? (
-            <Text className={cn(textClasses)} numberOfLines={1}>
-              {children}
-            </Text>
-          ) : (
-            children
-          )
+      children ? (
+        typeof children === "string" || typeof children === "number" ? (
+          <Text className={cn(textClasses)} numberOfLines={1}>
+            {children}
+          </Text>
         ) : (
-          <>
-            {leftIcon && renderIcon(leftIcon)}
-            {typeof text === "string" ? (
-              <ThemeText className={cn(textClasses)} numberOfLines={1}>
-                {text}
-              </ThemeText>
-            ) : text ? (
-              <View>{text}</View>
-            ) : null}
-            {rightIcon && renderIcon(rightIcon)}
-          </>
-        )}
+          children
+        )
+      ) : (
+        <>
+          {leftIcon && renderIcon(leftIcon)}
+          {typeof text === "string" ? (
+            <ThemeText className={cn(textClasses)} numberOfLines={1}>
+              {text}
+            </ThemeText>
+          ) : text ? (
+            <View>{text}</View>
+          ) : null}
+          {rightIcon && renderIcon(rightIcon)}
+        </>
+      )}
     </TouchableOpacity>
   );
 };

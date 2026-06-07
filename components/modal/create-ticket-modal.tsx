@@ -9,7 +9,7 @@ import {
   VENDOR_TICKET_CATEGORIES,
 } from "@/@package/shared/lib/api/support.query";
 import { LToast } from "@/@package/shared/lib/toast-config";
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { ScrollView, View } from "react-native";
 import { FormSelectOption } from "../ui/form-select";
 import { ThemeText } from "../ui/theme-text";
@@ -17,22 +17,42 @@ import { FilterChipsGroup } from "./filter-modal-wrapper-modal";
 
 export interface CreateTicketModalDateProps {
   orderId?: string;
+  deliveryId?: string;
   vendorId?: string;
   orderNumber?: string;
   categories?: FormSelectOption[];
+  defaultSubject?: string;
+  defaultDescription?: string;
 }
 
 export default function CreateTicketModal({
   data = {},
   onComplete,
 }: LeeModalProps<CreateTicketModalDateProps>) {
-  const { vendorId, orderId, categories = [] } = data;
+  const {
+    vendorId,
+    orderId,
+    deliveryId,
+    orderNumber,
+    categories = [],
+    defaultSubject,
+    defaultDescription,
+  } = data;
+
+  const categoryOptions = useMemo(
+    () => (categories.length > 0 ? categories : VENDOR_TICKET_CATEGORIES),
+    [categories],
+  );
+
+  const initialSubject =
+    defaultSubject ??
+    (orderNumber ? `Help with order #${orderNumber}` : "");
 
   const createTicket = useCreateTicket();
-  const [category, setCategory] = useState(VENDOR_TICKET_CATEGORIES[0].value);
+  const [category, setCategory] = useState(categoryOptions[0]?.value ?? "");
   const [priority, setPriority] = useState("medium");
-  const [subject, setSubject] = useState("");
-  const [message, setMessage] = useState("");
+  const [subject, setSubject] = useState(initialSubject);
+  const [message, setMessage] = useState(defaultDescription ?? "");
 
   const handleSubmit = async () => {
     const trimmedSubject = subject.trim();
@@ -45,6 +65,7 @@ export default function CreateTicketModal({
       description: trimmedMessage,
       priority,
       orderId,
+      deliveryId,
       vendorId,
     };
 
@@ -73,7 +94,7 @@ export default function CreateTicketModal({
           <FilterChipsGroup
             label="Category"
             values={category}
-            options={[...categories, ...VENDOR_TICKET_CATEGORIES]}
+            options={categoryOptions}
             onOptionChange={(o) => setCategory(o.value)}
             maxVisible={15}
           />
@@ -103,7 +124,6 @@ export default function CreateTicketModal({
           />
         </View>
       </ScrollView>
-      {/* <CustomModalWrapper.Footer> */}
       <Button
         text="Create ticket"
         onPress={handleSubmit}
@@ -115,7 +135,6 @@ export default function CreateTicketModal({
           {createTicket.error?.message}
         </ThemeText>
       )}
-      {/* </CustomModalWrapper.Footer> */}
     </CustomModalWrapper>
   );
 }

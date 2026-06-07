@@ -3,7 +3,10 @@ import Button from "@/@package/shared/components/ui/button";
 import { CustomModalWrapper } from "@/@package/shared/components/ui/custom-modal";
 import { ThemeText } from "@/@package/shared/components/ui/theme-text";
 import { useThemeColor } from "@/@package/shared/hooks/useThemeColor";
-import { useSubmitFeedback } from "@/@package/shared/lib/api/feedback.query";
+import {
+  mapDriverFeedbackPayload,
+  useSubmitFeedback,
+} from "@/@package/shared/lib/api/feedback.query";
 import { Ionicons } from "@expo/vector-icons";
 import { zodResolver } from "@hookform/resolvers/zod";
 import React from "react";
@@ -31,6 +34,11 @@ type FeedbackFormData = z.infer<typeof feedbackSchema>;
 
 export interface FeedbackFormModalProps {
   category: string;
+  source?: "customer" | "vendor" | "driver" | "default";
+  target?: string;
+  targetId?: string;
+  deliveryId?: string;
+  orderId?: string;
 }
 
 export default function FeedbackFormModal({
@@ -57,12 +65,17 @@ export default function FeedbackFormModal({
 
   const onSubmit = async (formData: FeedbackFormData) => {
     try {
-      await submitFeedback.mutateAsync({
-        category: formData.category,
-        target: formData.target,
-        rating: formData.rating,
-        message: formData.message,
-      });
+      await submitFeedback.mutateAsync(
+        mapDriverFeedbackPayload({
+          source: data.source ?? "driver",
+          category: formData.category,
+          target: formData.target,
+          targetId: data.targetId ?? data.deliveryId,
+          orderId: data.orderId,
+          rating: formData.rating && formData.rating > 0 ? formData.rating : undefined,
+          message: formData.message,
+        }),
+      );
       onComplete?.();
     } catch {
       // Error is handled in the mutation

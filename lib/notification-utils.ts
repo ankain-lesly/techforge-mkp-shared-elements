@@ -1,4 +1,4 @@
-import { Feather } from "@expo/vector-icons";
+import type { Feather } from "@expo/vector-icons";
 import { ANotification, NotificationType } from "../types/schema";
 
 // Gmail-like subtitle line (category/source)
@@ -17,6 +17,8 @@ export function getNotificationSubtitle(n: ANotification): string {
     feedback: "Feedback",
     reminders: "Reminder",
     other: "Notification",
+    wallet: "Wallet",
+    general: "General",
   };
 
   // Prefer explicit source cues
@@ -104,6 +106,16 @@ export const NOTIFICATION_TYPE_CONFIG: Record<
     color: "#6B7280",
     bgColor: "#F3F4F6",
   },
+  wallet: {
+    icon: "dollar-sign",
+    color: "#14B8A6",
+    bgColor: "#CCFBF1",
+  },
+  general: {
+    icon: "bell",
+    color: "#6B7280",
+    bgColor: "#F3F4F6",
+  },
 };
 
 // Priority configuration
@@ -116,3 +128,95 @@ export const PRIORITY_CONFIG: Record<
   high: { color: "#F59E0B", bgColor: "#FEF3C7", label: "High" },
   urgent: { color: "#EF4444", bgColor: "#FEE2E2", label: "Urgent" },
 };
+
+// ============================================================================
+// NOTIFICATION CATEGORIES
+// ============================================================================
+/** Mirrors mkp-backend NotificationCategory enum values. */
+export const NOTIFICATION_CATEGORIES = {
+  order_update: "order_update",
+  delivery_update: "delivery_update",
+  delivery_request: "delivery_request",
+  earnings_update: "earnings_update",
+  inventory: "inventory",
+} as const;
+
+export type NotificationCategoryId =
+  (typeof NOTIFICATION_CATEGORIES)[keyof typeof NOTIFICATION_CATEGORIES];
+
+const CATEGORY_VALUES = new Set<string>(Object.values(NOTIFICATION_CATEGORIES));
+
+function isNotificationCategoryId(
+  value: string,
+): value is NotificationCategoryId {
+  return CATEGORY_VALUES.has(value);
+}
+
+/**
+ * Resolves notification category — explicit data.categoryId wins, else defaults
+ * from notification.type (aligned with backend getChannels category leg).
+ */
+export function getNotificationCategory(
+  notification: ANotification,
+): NotificationCategoryId | undefined {
+  const explicit = notification.data?.categoryId;
+  if (typeof explicit === "string" && isNotificationCategoryId(explicit)) {
+    return explicit;
+  }
+
+  switch (notification.type) {
+    case "order":
+      return NOTIFICATION_CATEGORIES.order_update;
+    case "delivery":
+      return NOTIFICATION_CATEGORIES.delivery_update;
+    case "wallet":
+      return NOTIFICATION_CATEGORIES.earnings_update;
+    default:
+      return undefined;
+  }
+}
+
+export interface NotificationContext {
+  deliveryId?: string;
+  orderId?: string;
+  ticketId?: string;
+  event?: string;
+  earnings?: number;
+}
+
+/** Typed read of common notification.data fields (no type inference from data). */
+export function parseNotificationContext(
+  notification: ANotification,
+): NotificationContext {
+  const data = notification.data ?? {};
+
+  return {
+    deliveryId:
+      typeof data.deliveryId === "string" ? data.deliveryId : undefined,
+    orderId: typeof data.orderId === "string" ? data.orderId : undefined,
+    ticketId: typeof data.ticketId === "string" ? data.ticketId : undefined,
+    event: typeof data.event === "string" ? data.event : undefined,
+    earnings:
+      typeof data.earnings === "number"
+        ? data.earnings
+        : typeof data.earnings === "string"
+          ? Number.parseFloat(data.earnings)
+          : undefined,
+  };
+}
+
+// ============================================================================
+// NOTIFICATION ACTIONS TYPES
+// ============================================================================
+export type NotificationActionKind = "navigate" | "handler";
+
+export type NotificationActionVariant = "primary" | "secondary" | "destructive";
+
+export interface NotificationAction {
+  id: string;
+  label: string;
+  kind: NotificationActionKind;
+  variant?: NotificationActionVariant;
+  icon?: keyof typeof Feather.glyphMap;
+  href?: string;
+}

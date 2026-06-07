@@ -164,8 +164,8 @@ export const useLeeModal = (): UseGlobalModalReturn => {
   const createDefaultActions = useCallback(
     <
       T extends ConfirmModalExtraProps &
-      SuccessModalExtraProps &
-      ErrorModalExtraProps,
+        SuccessModalExtraProps &
+        ErrorModalExtraProps,
     >(
       type: "alert" | "confirm" | "success" | "error",
       options: ModalOptions & T,
@@ -263,7 +263,7 @@ export const useLeeModal = (): UseGlobalModalReturn => {
   const confirm = useCallback(
     (options: ModalOptions & ConfirmModalExtraProps) => {
       // Production validation
-      if (!options.message) return;
+      // if (!options.message) return;
 
       const modalId = generateModalId("confirm");
       const actions = createDefaultActions<ConfirmModalExtraProps>(
@@ -369,11 +369,11 @@ export const useLeeModal = (): UseGlobalModalReturn => {
       const baseProps =
         presentation === "bottomFullScreen"
           ? {
-            position: "bottom" as const,
-            animationType: "slide" as const,
-            bottomInsets: false,
-            className: cn("px-0 w-full", rest.className),
-          }
+              position: "bottom" as const,
+              animationType: "slide" as const,
+              bottomInsets: false,
+              className: cn("px-0 w-full", rest.className),
+            }
           : {};
 
       showModal(
@@ -409,11 +409,11 @@ export const useLeeModal = (): UseGlobalModalReturn => {
       const baseProps =
         presentation === "bottomFullScreen"
           ? {
-            position: "bottom" as const,
-            animationType: "slide" as const,
-            bottomInsets: false,
-            className: cn("px-0 w-full", rest.className),
-          }
+              position: "bottom" as const,
+              animationType: "slide" as const,
+              bottomInsets: false,
+              className: cn("px-0 w-full", rest.className),
+            }
           : {};
 
       showModal(

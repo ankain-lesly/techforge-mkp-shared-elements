@@ -115,13 +115,13 @@ export function useDeliveryActions(
       presentation: "bottomFullScreen",
       data: {
         earnings: {
-          // --- Earnings ---
-          // total: delivery.earnings,
-          // base: delivery.earnings,
           total: driverEarnings,
           base: driverEarnings,
           tip: 0,
         },
+        deliveryId: delivery.id,
+        orderId: delivery.orderId ?? delivery.order?.id,
+        orderNumber: delivery.order?.number,
       },
       onComplete: () => {
         router.replace(routes.deliveries);
@@ -181,9 +181,9 @@ export function useDeliveryActions(
         break;
       case "accept":
         modal.confirm({
-          title: "Accept Delivery",
-          message: "Are you ready to start this delivery?",
-          confirmText: "Accept Delivery",
+          title: "I am ready to accept and start this delivery on time.",
+          // message: "Are you ready to start this delivery?",
+          confirmText: "Yes, Start Delivery",
           onConfirm: async () => {
             handleAccept();
           },

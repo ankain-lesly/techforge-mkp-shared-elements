@@ -31,7 +31,6 @@ import {
 import { DeliveryMapPreview } from "../../map/delivery-map-preview";
 import { CustomerCard, VendorCard } from "../orders/logistics-card";
 import { OrderItemsList } from "../orders/order-items-list";
-import DeliveryTimeline from "./delivery-timeline";
 // import { useDeliveryActions } from "./useDeliveryActions";
 import { RenderXAFCard } from "../../common";
 
@@ -123,7 +122,7 @@ export function DeliveryDetailContentV2({
           <RefreshControl refreshing={isRefreshing} onRefresh={handleRefresh} />
         }
         className="flex-1"
-        contentContainerClassName="gap-4"
+        contentContainerClassName="gap-4 pb-20"
         showsVerticalScrollIndicator={false}>
         {/* Delivery Map preview — tap to open full navigation */}
         <View
@@ -278,7 +277,7 @@ export function DeliveryDetailContentV2({
         {/* Order Items */}
         <OrderItemsList order={delivery.order!} />
 
-        <DeliveryTimeline order={delivery?.order} delivery={delivery} />
+        {/* <DeliveryTimeline order={delivery?.order} delivery={delivery} /> */}
         {children}
       </ScrollView>
       {/* HEADER INFO */}

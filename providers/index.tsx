@@ -111,7 +111,6 @@ export function RootProviders({ children }: { children: ReactNode }) {
                       </LeeModalProvider>
                       {/* Network Status Bar */}
                       <NetworkStatusBar />
-                      <Toast config={toastConfig} position="bottom" />
                     </PressablesConfig>
                   </ThemeProvider>
                 </SafeAreaListener>
@@ -120,6 +119,8 @@ export function RootProviders({ children }: { children: ReactNode }) {
           </QueryClientProvider>
         </BottomSheetModalProvider>
       </SafeAreaProvider>
+      {/* Toast */}
+      <Toast config={toastConfig} position="bottom" />
       {/* </NavigationContainer> */}
     </GestureHandlerRootView>
   );

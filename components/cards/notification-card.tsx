@@ -10,6 +10,7 @@ import {
 import {
   getNotificationSubtitle,
   NOTIFICATION_TYPE_CONFIG,
+  NotificationAction,
   PRIORITY_CONFIG,
 } from "@/@package/shared/lib/notification-utils";
 import { cn, formatDate } from "@/@package/shared/lib/utils";
@@ -39,6 +40,13 @@ interface NotificationCardProps {
   notification: ANotification;
   onPress?: () => void;
   formatRelativeTime?: (dateString: string) => string;
+  resolveNotificationActions?: (
+    notification: ANotification,
+  ) => NotificationAction[];
+  onNotificationAction?: (
+    action: NotificationAction,
+    notification: ANotification,
+  ) => Promise<void>;
 }
 
 // Left Action: Mark as Read
@@ -132,7 +140,12 @@ const RightAction = (prog: SharedValue<number>, drag: SharedValue<number>) => {
 };
 
 export const NotificationCard = React.memo(
-  ({ notification, onPress }: NotificationCardProps) => {
+  ({
+    notification,
+    onPress,
+    resolveNotificationActions,
+    onNotificationAction,
+  }: NotificationCardProps) => {
     useThemeColor(); // keep theme hook consistent with app styling
     const modal = useLeeModal();
     const { colors } = useThemeColor();
@@ -258,7 +271,11 @@ export const NotificationCard = React.memo(
         modal.show({
           component: NotificationDetailsModal,
           presentation: "bottomFullScreen",
-          data: { notification },
+          data: {
+            notification,
+            actions: resolveNotificationActions?.(notification) ?? [],
+            onAction: onNotificationAction,
+          },
         });
 
         // Mark as read if unread
@@ -266,7 +283,14 @@ export const NotificationCard = React.memo(
           markAsReadMutation.mutate({ notificationId: notification.id });
         }
       }
-    }, [notification, onPress, modal, markAsReadMutation]);
+    }, [
+      notification,
+      onPress,
+      modal,
+      markAsReadMutation,
+      resolveNotificationActions,
+      onNotificationAction,
+    ]);
 
     // const getNotificationPressHandler = useCallback(
     //   (notification: ANotification) => {
@@ -385,8 +409,8 @@ export const NotificationCard = React.memo(
                                     ? "text-foreground-muted"
                                     : "text-warning",
                                 )}>
-                              {mediaCount} media
-                            </ThemeText>
+                                {mediaCount} media
+                              </ThemeText>
                             )}
                           </View>
                         </Badge>

@@ -300,7 +300,7 @@ export function SupportTicketListMin({
   );
 
   const handleTicketPress = useCallback(
-    (ticketId: string) => router.push(`/(drawer)/support/${ticketId}`),
+    (ticketId: string) => router.push(`/(drawer)/support/tickets/${ticketId}`),
     [router],
   );
 

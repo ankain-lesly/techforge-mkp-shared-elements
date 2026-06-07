@@ -1,29 +1,27 @@
-import Button from "@/@package/shared/components/ui/button";
-import { Feather } from "@expo/vector-icons";
-import { Illustration, IllustrationVariant } from "@/@package/shared/components/ui/illustration";
+import Button, { ButtonProps } from "@/@package/shared/components/ui/button";
 import { IconCircle } from "@/@package/shared/components/ui/icon-circle";
+import {
+  Illustration,
+  IllustrationVariant,
+} from "@/@package/shared/components/ui/illustration";
 import { ScreenLoadingState } from "@/@package/shared/components/ui/screen-loading-state";
 import { ThemeText } from "@/@package/shared/components/ui/theme-text";
 import { useThemeColor } from "@/@package/shared/hooks/useThemeColor";
 import { cn } from "@/@package/shared/lib/utils";
+import { Feather } from "@expo/vector-icons";
 import React from "react";
-import { Pressable, View, ViewProps } from "react-native";
+import { View, ViewProps } from "react-native";
 
 export type EmptyStateIcon = keyof typeof Feather.glyphMap;
-
-export interface ScreenEmptyStateAction {
-  label: string;
-  onPress: () => void;
-  /** `soft` = tinted pill; default uses shared Button */
-  variant?: "button" | "soft";
-}
 
 export interface ScreenEmptyStateProps extends ViewProps {
   title: string;
   description?: string;
   variant?: IllustrationVariant;
+  /** Custom illustration (e.g. app SVG). Takes precedence over `variant`. */
+  illustration?: React.ReactNode;
   icon?: EmptyStateIcon;
-  action?: ScreenEmptyStateAction;
+  action?: ButtonProps;
   isLoading?: boolean;
   loadingLabel?: string;
   useIllustration?: boolean;
@@ -33,6 +31,7 @@ export function ScreenEmptyState({
   title,
   description,
   variant,
+  illustration,
   icon,
   action,
   isLoading = false,
@@ -55,16 +54,20 @@ export function ScreenEmptyState({
     );
   }
 
-  const showIllustration = useIllustration && variant;
-  const showIcon = icon && !showIllustration;
+  const showCustomIllustration = !!illustration;
+  const showVariantIllustration =
+    useIllustration && !!variant && !showCustomIllustration;
+  const showIcon = icon && !showCustomIllustration && !showVariantIllustration;
 
   return (
     <View
       className={cn("py-12 items-center px-8", className)}
       style={style}
-      {...props}
-    >
-      {showIllustration && variant ? (
+      {...props}>
+      {showCustomIllustration ? (
+        <View className="mb-4 items-center">{illustration}</View>
+      ) : null}
+      {showVariantIllustration && variant ? (
         <Illustration variant={variant} className="mb-4" />
       ) : null}
       {showIcon ? (
@@ -72,33 +75,15 @@ export function ScreenEmptyState({
           <Feather name={icon} size={32} color={colors.foregroundMuted} />
         </IconCircle>
       ) : null}
-      <ThemeText className="text-lg font-bold text-foreground text-center mb-2">
+      <ThemeText className="text-base font-bold text-foreground text-center mb-2">
         {title}
       </ThemeText>
       {description ? (
-        <ThemeText className="text-sm text-foreground-muted text-center mb-6">
+        <ThemeText className="max-w-xs text-sm text-foreground-muted text-center mb-6">
           {description}
         </ThemeText>
       ) : null}
-      {action ? (
-        action.variant === "soft" ? (
-          <Pressable
-            onPress={action.onPress}
-            className="bg-primary/10 px-6 py-3 rounded-2xl min-h-[44px] justify-center"
-          >
-            <ThemeText className="text-primary font-bold text-center">
-              {action.label}
-            </ThemeText>
-          </Pressable>
-        ) : (
-          <Button
-            text={action.label}
-            variant="primary"
-            size="sm"
-            onPress={action.onPress}
-          />
-        )
-      ) : null}
+      {action && <Button size="sm" variant="primary" {...action} />}
     </View>
   );
 }

@@ -15,7 +15,10 @@ import { useAuth } from "@/stores/auth-store";
 import { Ionicons } from "@expo/vector-icons";
 import React, { useCallback } from "react";
 import { TouchableOpacity, View } from "react-native";
-import { NotificationsList } from "./notification-list";
+import {
+  NotificationsList,
+  type NotificationsListProps,
+} from "./notification-list";
 
 /**
  * Notification center — stack from More / drawer.
@@ -25,7 +28,10 @@ import { NotificationsList } from "./notification-list";
  *
  * Layout: header + single column list with section headers (Today, Yesterday, etc.).
  */
-export function NotificationsListScreen() {
+export function NotificationsListScreen({
+  resolveNotificationActions,
+  onNotificationAction,
+}: NotificationsListProps = {}) {
   const modal = useLeeModal();
   const { colors } = useThemeColor();
   const { isAuthenticated } = useAuth();
@@ -108,7 +114,10 @@ export function NotificationsListScreen() {
           )
         }
       />
-      <NotificationsList />
+      <NotificationsList
+        resolveNotificationActions={resolveNotificationActions}
+        onNotificationAction={onNotificationAction}
+      />
     </View>
   );
 }

@@ -6,12 +6,15 @@ import { ActivityIndicator, View, ViewProps } from "react-native";
 
 export interface ScreenLoadingStateProps extends ViewProps {
   label?: string;
+  /** Optional illustration above the spinner */
+  illustration?: React.ReactNode;
   minHeight?: number;
   size?: "small" | "large";
 }
 
 export function ScreenLoadingState({
   label,
+  illustration,
   minHeight = 200,
   size = "large",
   className,
@@ -26,6 +29,9 @@ export function ScreenLoadingState({
       style={[{ minHeight }, style]}
       {...props}
     >
+      {illustration ? (
+        <View className="mb-4 items-center">{illustration}</View>
+      ) : null}
       <ActivityIndicator
         size={size}
         color={colors.foregroundMuted}

@@ -21,6 +21,9 @@ export interface SuccessModalProps {
     base: string | number;
     tip: string | number;
   };
+  deliveryId?: string;
+  orderId?: string;
+  orderNumber?: string;
 }
 
 export function DeliverySuccessModal({
@@ -30,7 +33,7 @@ export function DeliverySuccessModal({
   const { colors } = useThemeColor();
   const modal = useLeeModal();
 
-  const { earnings } = data;
+  const { earnings, deliveryId, orderId, orderNumber } = data;
 
   const openFeedbackModal = (rating: number) => {
     modal.show({
@@ -38,6 +41,13 @@ export function DeliverySuccessModal({
       presentation: "bottomFullScreen",
       data: {
         rating,
+        deliveryId,
+        orderId,
+        orderNumber,
+        label: "Great job completing delivery!",
+        message: orderNumber
+          ? `How was your experience with order #${orderNumber}?`
+          : "How was your overall experience with this delivery?",
       },
     });
   };

@@ -40,6 +40,7 @@ export interface CreateTicketInput {
   priority?: string;
   attachments?: string[];
   orderId?: string;
+  deliveryId?: string;
   vendorId?: string;
 }
 
@@ -106,7 +107,7 @@ export const useGetTicketMessages = (
       );
     },
     enabled: !!ticketId,
-    // refetchInterval: refetchInterval ?? false,
+    refetchInterval: refetchInterval ?? false,
   });
 };
 
@@ -207,8 +208,9 @@ export const useCloseTicket = () => {
         "PATCH",
         `/support/tickets/${ticketId}/close`,
       ),
-    onSuccess: () => {
+    onSuccess: (_data, ticketId) => {
       queryClient.invalidateQueries({ queryKey: ["tickets"] });
+      queryClient.invalidateQueries({ queryKey: ["ticket", ticketId] });
       queryClient.invalidateQueries({ queryKey: ["support-stats"] });
     },
   });
@@ -247,6 +249,19 @@ export function formatMessageTime(iso: string): string {
     minute: "2-digit",
   });
 }
+
+/**
+ * Support ticket categories for drivers
+ */
+export const DRIVER_TICKET_CATEGORIES = [
+  { value: "delivery_issues", label: "Active delivery" },
+  { value: "payment_problems", label: "Earnings & payouts" },
+  { value: "app_technical_issues", label: "GPS / app issues" },
+  { value: "account_issues", label: "Account & documents" },
+  { value: "feedback_suggestion", label: "Feedback" },
+  { value: "general_inquiry", label: "General" },
+  { value: "other", label: "Other" },
+];
 
 /**
  * Support ticket categories for vendors

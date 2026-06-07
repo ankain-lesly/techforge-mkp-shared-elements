@@ -1,17 +1,37 @@
-import useDeviceNetInfo from "@/@package/shared/hooks/useDeviceNetInfo";
 import { Feather } from "@expo/vector-icons";
 import React, { useEffect } from "react";
-import { Alert, Animated, View } from "react-native";
+import { Animated, Linking, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BOTTOM_TABBAR_HEIGHT } from "../../constants";
+import useDeviceNetInfo from "../../hooks/useDeviceNetInfo";
 import { useThemeColor } from "../../hooks/useThemeColor";
 import Button from "../ui/button";
 import { ThemeText } from "../ui/theme-text";
 
+/** Plain offline-banner fills — muted red tint, not full destructive */
+const NETWORK_OFFLINE_COLORS = {
+  light: {
+    background: "#F2DEDE",
+    icon: "#AD4F4F",
+  },
+  dark: {
+    background: "#322628",
+    icon: "#E08A8A",
+  },
+} as const;
+
+async function openNetworkSettings() {
+  await Linking.openSettings();
+}
+
 export default function NetworkStatusBar() {
   const { isConnected } = useDeviceNetInfo();
   const insets = useSafeAreaInsets();
-  const { colors } = useThemeColor();
+  const { theme } = useThemeColor();
+  const offlineColors =
+    theme === "dark"
+      ? NETWORK_OFFLINE_COLORS.dark
+      : NETWORK_OFFLINE_COLORS.light;
 
   const slideAnim = React.useRef(new Animated.Value(0)).current;
   const opacityAnim = React.useRef(new Animated.Value(0)).current;
@@ -85,12 +105,14 @@ export default function NetworkStatusBar() {
       <View
         style={{
           height: SHAPE_HEIGHT,
-          // backgroundColor: "#f20",
+          backgroundColor: offlineColors.background,
         }}
-        className="max-w-xs flex-row items-center justify-between px-5 pr-3 rounded-3xl gap-4 bg-[#f20] dark:bg-[#f20]">
+        className="max-w-xs flex-row items-center justify-between px-5 pr-3 rounded-3xl gap-4">
         <View className="flex-row items-center justify-center">
-          <Feather name="wifi-off" size={16} color={colors.foreground} />
-          <ThemeText className="font-medium ml-2">No Connections</ThemeText>
+          <Feather name="wifi-off" size={16} color={offlineColors.icon} />
+          <ThemeText className="font-medium ml-2 text-foreground">
+            No Connections
+          </ThemeText>
         </View>
 
         {/* Right Actions */}
@@ -99,7 +121,7 @@ export default function NetworkStatusBar() {
             size="xs"
             text={"Set"}
             onPress={() => {
-              Alert.alert("Open Mobile Network settings to enable connection");
+              void openNetworkSettings();
             }}
             variant="theme"
           />

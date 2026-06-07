@@ -155,7 +155,6 @@ export default function DeliveryConfirmationModal({
       </View>
       <View className="flex-col gap-1">
         <Button
-          size="sm"
           disabled={!isComplete || confirmMutation.isPending}
           isLoading={confirmMutation.isPending}
           text="Validate Code"

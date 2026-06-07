@@ -3,6 +3,7 @@ import { ThemeText } from "@/@package/shared/components/ui/theme-text";
 import { useNotifications } from "@/@package/shared/hooks/useNotifications";
 import { useThemeColor } from "@/@package/shared/hooks/useThemeColor";
 import { useSocketEvent } from "@/@package/shared/providers/websocket-provider";
+import type { NotificationAction } from "@/@package/shared/types/notification-action";
 import type { ANotification } from "@/@package/shared/types/schema";
 import NotificationService from "@/lib/services/notification";
 import { useAuth } from "@/stores/auth-store";
@@ -30,7 +31,18 @@ interface NotificationSection {
   data: ANotification[];
 }
 
-export function NotificationsList() {
+export interface NotificationsListProps {
+  resolveNotificationActions?: (notification: ANotification) => NotificationAction[];
+  onNotificationAction?: (
+    action: NotificationAction,
+    notification: ANotification,
+  ) => Promise<void>;
+}
+
+export function NotificationsList({
+  resolveNotificationActions,
+  onNotificationAction,
+}: NotificationsListProps = {}) {
   const router = useRouter();
   const { colors } = useThemeColor();
   const { isAuthenticated } = useAuth();
@@ -74,10 +86,12 @@ export function NotificationsList() {
         <NotificationCard
           notification={item}
           formatRelativeTime={formatRelativeTime}
+          resolveNotificationActions={resolveNotificationActions}
+          onNotificationAction={onNotificationAction}
         />
       </Animated.View>
     ),
-    [formatRelativeTime],
+    [formatRelativeTime, resolveNotificationActions, onNotificationAction],
   );
 
   // Render section header

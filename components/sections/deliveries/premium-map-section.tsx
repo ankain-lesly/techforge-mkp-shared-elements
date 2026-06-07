@@ -351,14 +351,14 @@ export const PremiumMapSection: React.FC<PremiumMapSectionProps> = ({
           {
             position: "absolute",
             right: 16,
-            top: bottomPadding + 16,
-            backgroundColor: colors.background,
-            padding: 14,
-            borderRadius: 999,
+            bottom: 80,
+            backgroundColor: colors.foreground,
+            padding: 16,
+            borderRadius: 18,
           },
           shadows.lg,
         ]}>
-        <Feather name={focusIcon} size={18} color={colors.foreground} />
+        <Feather name={focusIcon} size={18} color={colors.background} />
       </TouchableOpacity>
 
       {children}
