@@ -14,6 +14,7 @@ import {
   useRejectDeliveryRequest,
   useReopenDelivery,
   useReportDeliveryIssue,
+  useStartScheduledDelivery,
 } from "@/@package/shared/lib/api/delivery.query";
 import {
   DeliveryActions,
@@ -62,6 +63,7 @@ export function useDeliveryActions(
   const { user } = useAuth();
 
   const acceptMutation = useAcceptDeliveryRequest();
+  const startScheduledMutation = useStartScheduledDelivery();
   const rejectMutation = useRejectDeliveryRequest();
   const cancelMutation = useCancelDelivery();
   const reopenMutation = useReopenDelivery();
@@ -71,6 +73,12 @@ export function useDeliveryActions(
   const handleAccept = async () => {
     try {
       await acceptMutation.mutateAsync({ deliveryId: delivery.id });
+      if (delivery.type === "scheduled") {
+        LToast.success(
+          "Scheduled delivery reserved. We'll notify you when it's time to start.",
+        );
+        return;
+      }
       LToast.success("Delivery accepted. Proceed to pickup");
       router.push(routes.deliveryNavigation(delivery.id) || routes.deliveries);
     } catch (error: any) {
@@ -81,6 +89,21 @@ export function useDeliveryActions(
           "Could not process delivery acceptance at the moment. Try again later",
       });
       // LToast.error(error?.message || "Something went wrong");
+    }
+  };
+
+  const handleStartScheduled = async () => {
+    try {
+      await startScheduledMutation.mutateAsync({ deliveryId: delivery.id });
+      LToast.success("Starting delivery navigation");
+      router.push(routes.deliveryNavigation(delivery.id) || routes.deliveries);
+    } catch (error: any) {
+      modal.alert({
+        title: "Cannot start yet",
+        message:
+          error?.message ||
+          "Scheduled delivery is not ready to start. Try again closer to your start time.",
+      });
     }
   };
 
@@ -181,13 +204,21 @@ export function useDeliveryActions(
         break;
       case "accept":
         modal.confirm({
-          title: "I am ready to accept and start this delivery on time.",
-          // message: "Are you ready to start this delivery?",
-          confirmText: "Yes, Start Delivery",
+          title:
+            delivery.type === "scheduled"
+              ? "Accept this scheduled delivery slot?"
+              : "I am ready to accept and start this delivery on time.",
+          confirmText:
+            delivery.type === "scheduled"
+              ? "Yes, Reserve Slot"
+              : "Yes, Start Delivery",
           onConfirm: async () => {
             handleAccept();
           },
         });
+        break;
+      case "start_delivery":
+        handleStartScheduled();
         break;
       case "confirm_pickup":
         modal.show({
@@ -195,11 +226,10 @@ export function useDeliveryActions(
           data: {
             deliveryId: delivery.id,
             orderNumber: delivery.order?.number,
+            requirePickupCodeValidation:
+              delivery.requirePickupCodeValidation ?? false,
           },
           presentation: "bottomFullScreen",
-          // onComplete: async () => {
-
-          // }
         });
         break;
       case "confirm_delivery":

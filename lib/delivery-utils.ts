@@ -339,10 +339,58 @@ export function isTerminalDeliveryStatus(status: DeliveryStatus): boolean {
 }
 
 /** True while driver navigation should publish GPS and compute live routes */
-export function shouldRunLiveNavigation(status: DeliveryStatus): boolean {
+export function shouldRunLiveNavigation(
+  status: DeliveryStatus,
+  delivery?: Pick<Delivery, "type">,
+): boolean {
   if (isTerminalDeliveryStatus(status)) return false;
+  if (delivery?.type === "scheduled" && status === "accepted") return false;
   return !isStatusAtOrAfter(status, "delivered");
 }
+
+// const DRIVER_REQUEST_POOL_STATUSES: DeliveryStatus[] = [
+//   "pending",
+//   "confirmed",
+//   "assigned",
+// ];
+
+// const DRIVER_NAVIGATION_STATUSES: DeliveryStatus[] = [
+//   "enroute_to_pickup",
+//   "arrived_at_pickup",
+//   "picked_up",
+//   "in_transit",
+//   "arrived_at_dropoff",
+// ];
+
+// /** Whether the authenticated driver may open delivery detail or navigation. */
+// export function canDriverAccessDelivery(
+//   delivery: Pick<Delivery, "driverId" | "status" | "type">,
+//   driverId: string | undefined,
+//   mode: "detail" | "navigation",
+// ): boolean {
+//   if (!driverId) return false;
+
+//   const isAssignedDriver = delivery.driverId === driverId;
+//   const inRequestPool =
+//     DRIVER_REQUEST_POOL_STATUSES.includes(delivery.status) &&
+//     (!delivery.driverId || delivery.driverId === driverId);
+
+//   if (mode === "detail") {
+//     return isAssignedDriver || inRequestPool;
+//   }
+
+//   if (!isAssignedDriver) return false;
+
+//   if (delivery.type === "scheduled" && delivery.status === "accepted") {
+//     return false;
+//   }
+
+//   if (delivery.type !== "scheduled" && delivery.status === "accepted") {
+//     return true;
+//   }
+
+//   return DRIVER_NAVIGATION_STATUSES.includes(delivery.status);
+// }
 
 // Get delivery status configuration
 export function getDeliveryStatusConfig(status: DeliveryStatus) {
@@ -442,6 +490,7 @@ export type DeliveryContextActionsKeys =
   | "navigate_pickup"
   | "navigate_dropoff"
   | "accept"
+  | "start_delivery"
   | "reject"
   | "confirm_pickup"
   | "confirm_delivery"
@@ -595,26 +644,26 @@ export function getDeliveryContextActions(
 ): DeliveryContextActions[] {
   const actions: DeliveryContextActions[] = [];
 
-  const isCompleted = delivery?.status === "completed";
+  // const isCompleted = delivery?.status === "completed";
   // Universal Actions
   // const isHeadingToPickup = ["assigned", "accepted", "enroute_to_pickup", "arrived_at_pickup"].includes(delivery.status);
 
   // if (!) {
-  actions.push({
-    id: "navigate_pickup",
-    title: "Navigate to Pickup",
-    featherIcon: "map-pin",
-    _remove:
-      isStatusAfter(delivery.status, "accepted") &&
-      isStatusAtOrAfter(delivery.status, "picked_up"),
-  });
+  // actions.push({
+  //   id: "navigate_pickup",
+  //   title: "Navigate to Pickup",
+  //   featherIcon: "map-pin",
+  //   _remove:
+  //     isStatusAfter(delivery.status, "accepted") &&
+  //     isStatusAtOrAfter(delivery.status, "picked_up"),
+  // });
   // } else {
-  actions.push({
-    id: "navigate_dropoff",
-    title: "Navigate to Dropoff",
-    featherIcon: "map-pin",
-    _remove: !isStatusAtOrAfter(delivery.status, "picked_up") && !isCompleted,
-  });
+  // actions.push({
+  //   id: "navigate_dropoff",
+  //   title: "Navigate to Dropoff",
+  //   featherIcon: "map-pin",
+  //   _remove: !isStatusAtOrAfter(delivery.status, "picked_up") && !isCompleted,
+  // });
   // }
 
   if (userType === "driver") {
@@ -728,8 +777,17 @@ export function getDeliveryContextActions(
 }
 
 export function getDeliveryNextActionNew(
-  status: DeliveryStatus,
+  delivery: Pick<Delivery, "status" | "type"> & {
+    scheduledWindows?: Delivery["scheduledWindows"];
+  },
 ): NextAction | NextAction[] {
+  const { status, type, scheduledWindows } = delivery;
+  log({ status, type, scheduledWindows });
+  const startGraceMs = 5 * 60 * 1000; // 5 minutes
+  const canStartScheduled =
+    !!scheduledWindows?.startAt &&
+    new Date(scheduledWindows.startAt).getTime() - startGraceMs <= Date.now();
+
   switch (status) {
     case "confirmed":
       return {
@@ -762,7 +820,28 @@ export function getDeliveryNextActionNew(
       ];
     case "arrived_at_pickup":
     case "enroute_to_pickup":
+      return {
+        id: "confirm_pickup",
+        button: {
+          variant: "primary",
+          text: "Next: Pickup & Confirm",
+          rightIcon: "arrow-right",
+        },
+      };
     case "accepted":
+      if (type === "scheduled") {
+        return {
+          id: "start_delivery",
+          button: {
+            variant: "theme",
+            text: canStartScheduled
+              ? "Start Delivery"
+              : "Start at scheduled time",
+            rightIcon: "arrow-right",
+            disabled: !canStartScheduled,
+          },
+        };
+      }
       return {
         id: "confirm_pickup",
         button: {
@@ -797,7 +876,11 @@ export function getDeliveryNextActionNew(
   }
 }
 
-export const getDeliveryPrimaryAction = (status: DeliveryStatus) => {
-  const action = getDeliveryNextActionNew(status);
+export const getDeliveryPrimaryAction = (
+  delivery: Pick<Delivery, "status" | "type"> & {
+    scheduledWindows?: Delivery["scheduledWindows"];
+  },
+) => {
+  const action = getDeliveryNextActionNew(delivery);
   return Array.isArray(action) ? action : [action];
 };

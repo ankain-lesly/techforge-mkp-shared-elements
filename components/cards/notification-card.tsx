@@ -24,7 +24,6 @@ import ReanimatedSwipeable, {
 } from "react-native-gesture-handler/ReanimatedSwipeable";
 import Animated, {
   SharedValue,
-  useAnimatedReaction,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
@@ -34,7 +33,10 @@ import AssetPreviewModal, {
   AssetPreviewData,
 } from "../modal/asset-preview-modal";
 
-const SWIPEABLE_THRESHOLD = 50;
+/** Horizontal movement before the row pan gesture competes with list scroll. */
+const SWIPE_ACTIVATION_OFFSET = 28;
+/** Distance required to snap open an action after release. */
+const SWIPEABLE_THRESHOLD = 80;
 
 interface NotificationCardProps {
   notification: ANotification;
@@ -50,31 +52,7 @@ interface NotificationCardProps {
 }
 
 // Left Action: Mark as Read
-const LeftAction = (prog: SharedValue<number>, drag: SharedValue<number>) => {
-  const hasReachedThresholdUp = useSharedValue(false);
-  const hasReachedThresholdDown = useSharedValue(false);
-
-  useAnimatedReaction(
-    () => drag.value,
-    (dragValue) => {
-      if (
-        Math.abs(dragValue) > SWIPEABLE_THRESHOLD &&
-        !hasReachedThresholdUp.value
-      ) {
-        scheduleOnRN(Haptics.impactAsync, Haptics.ImpactFeedbackStyle.Medium);
-        hasReachedThresholdUp.value = true;
-        hasReachedThresholdDown.value = false;
-      } else if (
-        Math.abs(dragValue) < SWIPEABLE_THRESHOLD &&
-        !hasReachedThresholdDown.value
-      ) {
-        scheduleOnRN(Haptics.impactAsync, Haptics.ImpactFeedbackStyle.Medium);
-        hasReachedThresholdUp.value = false;
-        hasReachedThresholdDown.value = true;
-      }
-    },
-  );
-
+const LeftAction = (_prog: SharedValue<number>, drag: SharedValue<number>) => {
   const iconStyleAnimation = useAnimatedStyle(() => {
     const translateX =
       drag.value < SWIPEABLE_THRESHOLD ? drag.value - SWIPEABLE_THRESHOLD : 0;
@@ -95,31 +73,7 @@ const LeftAction = (prog: SharedValue<number>, drag: SharedValue<number>) => {
 };
 
 // Right Action: Delete
-const RightAction = (prog: SharedValue<number>, drag: SharedValue<number>) => {
-  const hasReachedThresholdUp = useSharedValue(false);
-  const hasReachedThresholdDown = useSharedValue(false);
-
-  useAnimatedReaction(
-    () => drag.value,
-    (dragValue) => {
-      if (
-        Math.abs(dragValue) > SWIPEABLE_THRESHOLD &&
-        !hasReachedThresholdUp.value
-      ) {
-        scheduleOnRN(Haptics.impactAsync, Haptics.ImpactFeedbackStyle.Medium);
-        hasReachedThresholdUp.value = true;
-        hasReachedThresholdDown.value = false;
-      } else if (
-        Math.abs(dragValue) < SWIPEABLE_THRESHOLD &&
-        !hasReachedThresholdDown.value
-      ) {
-        scheduleOnRN(Haptics.impactAsync, Haptics.ImpactFeedbackStyle.Medium);
-        hasReachedThresholdUp.value = false;
-        hasReachedThresholdDown.value = true;
-      }
-    },
-  );
-
+const RightAction = (_prog: SharedValue<number>, drag: SharedValue<number>) => {
   const iconStyleAnimation = useAnimatedStyle(() => {
     const translateX =
       drag.value > -SWIPEABLE_THRESHOLD ? drag.value + SWIPEABLE_THRESHOLD : 0;
@@ -309,8 +263,12 @@ export const NotificationCard = React.memo(
           renderLeftActions={LeftAction}
           renderRightActions={RightAction}
           onSwipeableOpen={onSwipeableOpen}
+          dragOffsetFromLeftEdge={SWIPE_ACTIVATION_OFFSET}
+          dragOffsetFromRightEdge={SWIPE_ACTIVATION_OFFSET}
           leftThreshold={SWIPEABLE_THRESHOLD}
-          rightThreshold={SWIPEABLE_THRESHOLD}>
+          rightThreshold={SWIPEABLE_THRESHOLD}
+          overshootLeft={false}
+          overshootRight={false}>
           <Pressable
             onPress={handlePress}
             className={cn(

@@ -98,8 +98,18 @@ export function DeliveryDetailContentV2({
 
   if (!delivery) return null;
 
-  const action = getDeliveryPrimaryAction(delivery.status);
+  const action = getDeliveryPrimaryAction(delivery);
   const isAcceptable = !isStatusAfter(delivery.status, "accepted");
+  const isScheduledHold =
+    delivery.type === "scheduled" && delivery.status === "accepted";
+  const countdownTarget =
+    isScheduledHold && delivery.scheduledWindows?.startAt
+      ? delivery.scheduledWindows.startAt
+      : delivery.deliveryTime;
+  const showCountdown =
+    !!countdownTarget &&
+    (isAcceptable || isScheduledHold) &&
+    delivery.type === "scheduled";
 
   const summary = calculateDeliverySummary(delivery);
 
@@ -134,6 +144,7 @@ export function DeliveryDetailContentV2({
                 driver={userLocation}
                 pickup={pickupCoords}
                 dropoff={dropoffCoords}
+                pickupLogoUrl={delivery.vendor?.logoUrl}
                 mode={needsPickup ? "pickup" : "dropoff"}
                 active={isStatusAfter(delivery.status, "accepted")}
               />
@@ -218,20 +229,20 @@ export function DeliveryDetailContentV2({
               </View>
             </View>
 
-            {isAcceptable && delivery.deliveryTime && (
+            {showCountdown && countdownTarget && (
               <View className="items-end">
                 <View
                   className={cn(
                     "relative px-3 py-2 rounded-2xl overflow-hidden items-center justify-center min-w-20",
-                    new Date(delivery.deliveryTime).getTime() < Date.now()
+                    new Date(countdownTarget).getTime() < Date.now()
                       ? "bg-destructive/10"
                       : "bg-primary/10",
                   )}>
                   <AnimatedTimer
-                    deliveryTime={delivery.deliveryTime}
+                    deliveryTime={countdownTarget}
                     className={cn(
                       "absolute inset-0",
-                      new Date(delivery.deliveryTime).getTime() < Date.now()
+                      new Date(countdownTarget).getTime() < Date.now()
                         ? "bg-destructive/20"
                         : "bg-primary/20",
                     )}
@@ -239,22 +250,26 @@ export function DeliveryDetailContentV2({
                   <ThemeText
                     className={cn(
                       "text-[10px] font-black uppercase tracking-tighter mb-0.5",
-                      new Date(delivery.deliveryTime).getTime() < Date.now()
+                      new Date(countdownTarget).getTime() < Date.now()
                         ? "text-destructive"
                         : "text-primary",
                     )}>
-                    {new Date(delivery.deliveryTime).getTime() < Date.now()
-                      ? "Expired"
-                      : "Time Left"}
+                    {isScheduledHold
+                      ? new Date(countdownTarget).getTime() < Date.now()
+                        ? "Start Now"
+                        : "Starts In"
+                      : new Date(countdownTarget).getTime() < Date.now()
+                        ? "Expired"
+                        : "Time Left"}
                   </ThemeText>
                   <Text
                     className={cn(
                       "text-xs font-bold",
-                      new Date(delivery.deliveryTime).getTime() < Date.now()
+                      new Date(countdownTarget).getTime() < Date.now()
                         ? "text-destructive"
                         : "text-foreground",
                     )}>
-                    {getTimeAgo(delivery.deliveryTime)}
+                    {getTimeAgo(countdownTarget)}
                   </Text>
                 </View>
               </View>

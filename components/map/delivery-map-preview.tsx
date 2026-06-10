@@ -7,12 +7,13 @@ import MapView, {
   Polyline,
   type Region,
 } from "react-native-maps";
-import { DropoffMarker, PickupMarker } from "./markers";
+import { DriverMarker, DropoffMarker, PickupMarker } from "./markers";
 
 interface DeliveryMapPreviewProps {
   driver?: LocationCoords | null;
   pickup?: LocationCoords | null;
   dropoff?: LocationCoords | null;
+  pickupLogoUrl?: string | null;
   mode?: "pickup" | "dropoff";
   active?: boolean;
   style?: StyleProp<ViewStyle>;
@@ -60,6 +61,7 @@ export const DeliveryMapPreview: React.FC<DeliveryMapPreviewProps> = ({
   driver,
   pickup,
   dropoff,
+  pickupLogoUrl,
   mode = "pickup",
   active = false,
   style,
@@ -88,14 +90,20 @@ export const DeliveryMapPreview: React.FC<DeliveryMapPreviewProps> = ({
         // rotateEnabled={false}
         // pitchEnabled={false}
         toolbarEnabled={false}
-        showsUserLocation={true}
+        showsUserLocation={!driver}
         showsMyLocationButton={false}
         userInterfaceStyle={colors.background === "#ffffff" ? "light" : "dark"}>
-        {pickup ? <PickupMarker coordinate={pickup} label="Pickup" /> : null}
+        {pickup ? (
+          <PickupMarker
+            coordinate={pickup}
+            label="Pickup"
+            logoUrl={pickupLogoUrl}
+          />
+        ) : null}
         {dropoff ? (
           <DropoffMarker coordinate={dropoff} label="Drop-off" />
         ) : null}
-        {/* {driver ? <DriverMarker coordinate={driver} active={active} /> : null} */}
+        {driver ? <DriverMarker coordinate={driver} active={active} /> : null}
 
         {/* Plain straight leg (no Routes API) driver → active destination. */}
         {driver && activeDestination ? (

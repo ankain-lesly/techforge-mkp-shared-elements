@@ -1,4 +1,7 @@
-import { useGetNotifications } from "@/@package/shared/lib/api/notification.query";
+import {
+  flattenNotificationPages,
+  useGetNotifications,
+} from "@/@package/shared/lib/api/notification.query";
 import {
   selectUnreadCountSinceLastVisit,
   useNotificationStore,
@@ -81,14 +84,16 @@ function useNotificationStoreSync(isAuthenticated: boolean) {
   }, [isAuthenticated, getLastVisitTimestamp]);
 
   useEffect(() => {
-    if (notificationsQuery.data && isAuthenticated) {
-      setNotifications(notificationsQuery.data);
-      if (!isInitialized) {
-        setInitialized(true);
-      }
+    if (!isAuthenticated || !notificationsQuery.isSuccess) return;
+
+    const allNotifications = flattenNotificationPages(notificationsQuery.data);
+    setNotifications(allNotifications);
+    if (!isInitialized) {
+      setInitialized(true);
     }
   }, [
     notificationsQuery.data,
+    notificationsQuery.isSuccess,
     isAuthenticated,
     isInitialized,
     setNotifications,
@@ -193,15 +198,18 @@ export function useNotifications() {
     isLoading: notificationsQuery.isLoading,
     isFetching: notificationsQuery.isFetching,
     isRefetching: notificationsQuery.isRefetching,
+    isFetchingNextPage: notificationsQuery.isFetchingNextPage,
     isError: notificationsQuery.isError,
     error: notificationsQuery.error?.message,
     isInitialized,
     unreadCount,
     hasNotifications: notifications.length > 0,
+    hasNextPage: notificationsQuery.hasNextPage,
     getNotificationById,
     getNotificationsByType,
     formatRelativeTime,
     refetch,
+    fetchNextPage: notificationsQuery.fetchNextPage,
   };
 }
 

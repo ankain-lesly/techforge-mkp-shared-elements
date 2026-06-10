@@ -645,6 +645,16 @@ export interface Delivery {
   history?: DeliveryStatusHistory[];
   media?: MediaFile[];
   supportTickets: SupportTicket[];
+  scheduledWindows?: ScheduledDeliveryWindows;
+  requirePickupCodeValidation?: boolean;
+}
+
+export interface ScheduledDeliveryWindows {
+  prepStartAt: string;
+  dispatchAt: string;
+  startAt: string;
+  deliveryTime: string;
+  durationMinutes: number;
 }
 
 export interface DeliveryLocation {
@@ -900,6 +910,7 @@ export interface Order {
   id: string;
   number: string; // | null;
   code: string; // | null;
+  pickupCode?: string; // | null;
   vendorId: string;
   userId: string;
 

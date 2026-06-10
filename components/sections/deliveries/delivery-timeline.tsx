@@ -27,6 +27,7 @@ import {
   Order,
 } from "@/@package/shared/types/schema";
 import { Feather, MaterialIcons } from "@expo/vector-icons";
+import * as Clipboard from "expo-clipboard";
 import React, { memo } from "react";
 import { Text, TouchableOpacity, View } from "react-native";
 import { OrderProgressCircle } from "../orders/order-timeline";
@@ -280,8 +281,51 @@ export function DeliveryStatusTracking({
   );
 }
 
+function PickupCodeCard({ order }: { order: Order }) {
+  const { colors } = useThemeColor();
+
+  if (order.type !== "delivery" || !order.pickupCode) return null;
+
+  const handleCopy = async () => {
+    await Clipboard.setStringAsync(order.pickupCode!);
+  };
+
+  return (
+    <View className="mb-4 p-5 bg-primary/10 rounded-3xl border border-primary/20">
+      <View className="flex-row items-start justify-between gap-3 mb-3">
+        <View className="flex-1">
+          <ThemeText className="text-sm font-bold text-foreground">
+            Pickup Code
+          </ThemeText>
+          <ThemeText className="text-xs text-foreground-muted mt-1">
+            Write this code on the package for driver verification
+          </ThemeText>
+        </View>
+        <TouchableOpacity
+          onPress={handleCopy}
+          className="size-9 rounded-xl bg-primary/15 items-center justify-center">
+          <Feather name="copy" size={16} color={colors.primary} />
+        </TouchableOpacity>
+      </View>
+
+      <View className="flex-row items-center gap-2">
+        {order.pickupCode.split("").map((digit, index) => (
+          <View
+            key={`${digit}-${index}`}
+            className="flex-1 py-3 rounded-xl border border-border bg-background items-center">
+            <ThemeText className="text-xl font-bold text-foreground">
+              {digit}
+            </ThemeText>
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}
+
 export default function DeliveryTimeline({
   delivery,
+  order,
   previousStepsCount,
   fullFlow,
   showButton,
@@ -298,6 +342,7 @@ export default function DeliveryTimeline({
 
   return (
     <View className="px-6">
+      {order ? <PickupCodeCard order={order} /> : null}
       <View className="p-4 bg-card rounded-2xl">
         <View className="flex-row justify-between items-center mb-6">
           <View className="">

@@ -1,7 +1,7 @@
 import { useThemeColor } from "@/@package/shared/hooks/useThemeColor";
 import { LocationCoords } from "@/@package/shared/types";
 import React, { useEffect, useRef, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleProp, StyleSheet, View, ViewStyle } from "react-native";
 import Animated, {
   cancelAnimation,
   Easing,
@@ -12,6 +12,11 @@ import Animated, {
 } from "react-native-reanimated";
 import { AnimatedRegion, MarkerAnimated } from "react-native-maps";
 import Svg, { Path } from "react-native-svg";
+import {
+  DRIVER_PUCK,
+  getDriverPuckTheme,
+  MARKER_ANCHOR,
+} from "./marker-styler";
 
 interface Props {
   coordinate: LocationCoords;
@@ -22,20 +27,83 @@ interface Props {
   identifier?: string;
 }
 
-const PUCK_SIZE = 46;
-const CHEVRON = "M12 2 L20 21 L12 16.5 L4 21 Z"; // points up (north)
+const CHEVRON = "M12 2 L20 21 L12 16.5 L4 21 Z";
+
+interface DriverPuckVisualProps {
+  active?: boolean;
+  pulseStyle?: StyleProp<ViewStyle>;
+}
+
+/** Static driver puck for dev preview (no map marker wrapper). */
+export const DriverPuckVisual: React.FC<DriverPuckVisualProps> = ({
+  active = true,
+  pulseStyle,
+}) => {
+  const { colors } = useThemeColor();
+  const theme = getDriverPuckTheme(colors);
+
+  return (
+    <View
+      style={{
+        width: DRIVER_PUCK.outerSize,
+        height: DRIVER_PUCK.outerSize,
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+    >
+      <View
+        pointerEvents="none"
+        style={{
+          position: "absolute",
+          width: DRIVER_PUCK.staticRingSize,
+          height: DRIVER_PUCK.staticRingSize,
+          borderRadius: DRIVER_PUCK.staticRingSize / 2,
+          backgroundColor: theme.ring,
+          borderWidth: 2,
+          borderColor: theme.border,
+        }}
+      />
+
+      {active && pulseStyle ? (
+        <Animated.View
+          pointerEvents="none"
+          style={[
+            StyleSheet.absoluteFill,
+            {
+              borderRadius: DRIVER_PUCK.outerSize / 2,
+              backgroundColor: theme.pulse,
+            },
+            pulseStyle,
+          ]}
+        />
+      ) : null}
+
+      <View
+        style={{
+          width: DRIVER_PUCK.innerSize,
+          height: DRIVER_PUCK.innerSize,
+          borderRadius: DRIVER_PUCK.innerSize / 2,
+          backgroundColor: theme.fill,
+          borderWidth: DRIVER_PUCK.borderWidth,
+          borderColor: theme.border,
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        <Svg
+          width={DRIVER_PUCK.chevronSize}
+          height={DRIVER_PUCK.chevronSize}
+          viewBox="0 0 24 24"
+        >
+          <Path d={CHEVRON} fill={theme.chevron} />
+        </Svg>
+      </View>
+    </View>
+  );
+};
 
 /**
- * DriverMarker — animated driver puck.
- *
- * - `AnimatedRegion.timing` glides between WS/GPS updates (no teleporting).
- * - `flat` + `rotation={heading}` orients the chevron with travel direction.
- * - Reanimated pulse halo signals a live position.
- *
- * Perf note: react-native-maps only refreshes a marker's rasterised bitmap
- * while `tracksViewChanges` is true. The Reanimated pulse therefore requires
- * tracking to stay on while `active`; we freeze it (false) once inactive so the
- * puck stops re-rasterising. This is bounded — only one driver marker exists.
+ * DriverMarker — animated driver puck with dual-ring Delivo styling.
  */
 export const DriverMarker: React.FC<Props> = ({
   coordinate,
@@ -44,6 +112,7 @@ export const DriverMarker: React.FC<Props> = ({
   identifier = "driver-marker",
 }) => {
   const { colors } = useThemeColor();
+  const theme = getDriverPuckTheme(colors);
 
   const regionRef = useRef(
     new AnimatedRegion({
@@ -56,26 +125,26 @@ export const DriverMarker: React.FC<Props> = ({
 
   useEffect(() => {
     const animation = regionRef.current.timing({
-      // `toValue` is required by the typing but is overridden per-axis internally
-      // (AnimatedRegion.timing maps toValue = config[latitude|longitude|...]).
       toValue: 0,
       latitude: coordinate.latitude,
       longitude: coordinate.longitude,
       latitudeDelta: 0,
       longitudeDelta: 0,
-      duration: 1000,
+      duration: DRIVER_PUCK.glideDurationMs,
       useNativeDriver: false,
     });
     animation.start();
     return () => animation.stop();
   }, [coordinate.latitude, coordinate.longitude]);
 
-  // Live pulse (UI-thread Reanimated)
   const pulse = useSharedValue(0);
   useEffect(() => {
     if (active) {
       pulse.value = withRepeat(
-        withTiming(1, { duration: 1800, easing: Easing.out(Easing.ease) }),
+        withTiming(1, {
+          duration: DRIVER_PUCK.pulseDurationMs,
+          easing: Easing.out(Easing.ease),
+        }),
         -1,
         false,
       );
@@ -87,11 +156,12 @@ export const DriverMarker: React.FC<Props> = ({
   }, [active, pulse]);
 
   const pulseStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: 0.5 + pulse.value * 1.6 }],
+    transform: [
+      { scale: 0.5 + pulse.value * (DRIVER_PUCK.pulseMaxScale - 0.5) },
+    ],
     opacity: 0.35 * (1 - pulse.value),
   }));
 
-  // Keep tracking on while pulsing; freeze to bitmap when inactive.
   const [tracks, setTracks] = useState(true);
   useEffect(() => {
     if (active) {
@@ -99,60 +169,24 @@ export const DriverMarker: React.FC<Props> = ({
       return;
     }
     setTracks(true);
-    const timeout = setTimeout(() => setTracks(false), 400);
+    const timeout = setTimeout(
+      () => setTracks(false),
+      DRIVER_PUCK.freezeDelayMs,
+    );
     return () => clearTimeout(timeout);
   }, [active]);
 
   return (
     <MarkerAnimated
-      // AnimatedRegion is a valid coordinate for MarkerAnimated at runtime.
       coordinate={regionRef.current as unknown as LocationCoords}
       identifier={identifier}
-      anchor={{ x: 0.5, y: 0.5 }}
+      anchor={MARKER_ANCHOR.driverPuck}
       flat
       rotation={heading ?? 0}
-      zIndex={4}
+      zIndex={theme.zIndex}
       tracksViewChanges={tracks}
     >
-      <View
-        style={{
-          width: PUCK_SIZE,
-          height: PUCK_SIZE,
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
-        {active ? (
-          <Animated.View
-            pointerEvents="none"
-            style={[
-              StyleSheet.absoluteFill,
-              {
-                borderRadius: PUCK_SIZE / 2,
-                backgroundColor: colors.primary,
-              },
-              pulseStyle,
-            ]}
-          />
-        ) : null}
-
-        <View
-          style={{
-            width: 30,
-            height: 30,
-            borderRadius: 15,
-            backgroundColor: colors.primary,
-            borderWidth: 3,
-            borderColor: "#ffffff",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          <Svg width={16} height={16} viewBox="0 0 24 24">
-            <Path d={CHEVRON} fill="#ffffff" />
-          </Svg>
-        </View>
-      </View>
+      <DriverPuckVisual active={active} pulseStyle={pulseStyle} />
     </MarkerAnimated>
   );
 };

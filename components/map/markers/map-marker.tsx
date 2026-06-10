@@ -1,9 +1,11 @@
 import { shadows } from "@/@package/shared/lib/styles.util";
 import { LocationCoords } from "@/@package/shared/types";
-import React, { useEffect, useRef, useState } from "react";
+import { Ionicons } from "@expo/vector-icons";
+import { Image } from "expo-image";
+import React, { useEffect, useMemo, useState } from "react";
 import { Text, View } from "react-native";
 import { Marker, type MapMarkerProps, type Point } from "react-native-maps";
-import Svg, { Circle, Path } from "react-native-svg";
+import { CARD_PIN, MARKER_COLORS, type MarkerIconName } from "./marker-styler";
 
 interface MapMarkerBaseProps {
   coordinate: LocationCoords;
@@ -22,15 +24,12 @@ interface MapMarkerBaseProps {
   contentKey?: string | number;
   /** Delay before freezing to the cached bitmap (ms). */
   freezeDelay?: number;
+  /** Keep rasterising (e.g. while a remote logo is still loading). */
+  // holdTracking?: boolean;
 }
 
 /**
- * MapMarker (base) — the core perf fix for the legacy CustomRouteMarker.
- *
- * Controls `tracksViewChanges`: keeps it `true` on mount / when `contentKey`
- * changes so the native bitmap is captured, then flips to `false` so the marker
- * stops re-rasterising every frame (the cause of Android flicker + FPS drops).
- * Uses the native `anchor` for the pin tip instead of a faked absolute dot.
+ * MapMarker (base) — controls `tracksViewChanges` for Android perf.
  */
 export const MapMarker: React.FC<MapMarkerBaseProps> = ({
   coordinate,
@@ -43,11 +42,15 @@ export const MapMarker: React.FC<MapMarkerBaseProps> = ({
   children,
   contentKey,
   freezeDelay = 350,
+  // holdTracking = false,
 }) => {
   const [tracks, setTracks] = useState(true);
 
   useEffect(() => {
     setTracks(true);
+    // if (holdTracking) {
+    //   return;
+    // }
     const timeout = setTimeout(() => setTracks(false), freezeDelay);
     return () => clearTimeout(timeout);
   }, [contentKey, freezeDelay]);
@@ -61,70 +64,174 @@ export const MapMarker: React.FC<MapMarkerBaseProps> = ({
       title={title}
       description={description}
       onPress={onPress}
-      tracksViewChanges={tracks}
-    >
+      tracksViewChanges={tracks}>
       {children as MapMarkerProps["children"]}
     </Marker>
   );
 };
 
-// ============================================
-// MarkerPin — shared SVG teardrop pin used by pickup/dropoff markers.
-// Native `anchor={{x:0.5,y:1}}` puts the tip exactly on the coordinate.
-// ============================================
-const PIN_WIDTH = 40;
-const PIN_HEIGHT = 48;
-// Teardrop: rounded head + tapered tip at (20, 47).
-const PIN_PATH =
-  "M20 2 C11.16 2 4 9.16 4 18 C4 29 20 47 20 47 C20 47 36 29 36 18 C36 9.16 28.84 2 20 2 Z";
-
-interface MarkerPinProps {
-  color: string;
-  glyph?: React.ReactNode;
-  label?: string;
+interface MarkerPinGlyphProps {
+  fill: string;
+  iconName: MarkerIconName;
+  logoUrl?: string | null;
+  onLogoLoad?: () => void;
+  onLogoError?: () => void;
 }
 
-export const MarkerPin: React.FC<MarkerPinProps> = ({
-  color,
-  glyph,
-  label,
+/** Card face — vendor logo when provided, otherwise role icon. */
+const MarkerPinGlyph: React.FC<MarkerPinGlyphProps> = ({
+  fill,
+  iconName,
+  logoUrl,
+  onLogoLoad,
+  onLogoError,
 }) => {
+  // const [logoFailed, setLogoFailed] = useState(false);
+  // const trimmedLogo = logoUrl?.trim() ?? "";
+  // const showLogo = trimmedLogo.length > 0 && !logoFailed;
+  const logoSize = CARD_PIN.size - CARD_PIN.borderWidth * 2;
+
+  // useEffect(() => {
+  //   setLogoFailed(false);
+  // }, [trimmedLogo]);
+
+  if (logoUrl) {
+    return (
+      <Image
+        source={{ uri: logoUrl }}
+        style={{
+          width: logoSize,
+          height: logoSize,
+          borderRadius: CARD_PIN.borderRadius,
+        }}
+        contentFit="cover"
+        onLoad={onLogoLoad}
+        onError={() => {
+          // setLogoFailed(true);
+          onLogoError?.();
+        }}
+      />
+    );
+  }
+
+  return (
+    <Ionicons
+      name={iconName}
+      size={CARD_PIN.iconSize}
+      color={MARKER_COLORS.iconOnFill}
+    />
+  );
+};
+
+interface FloatingCardPinProps {
+  fill: string;
+  highlight?: string;
+  iconName: MarkerIconName;
+  label?: string;
+  /** Vendor/store logo shown inside the card when available. */
+  logoUrl?: string | null;
+  onLogoLoad?: () => void;
+  onLogoError?: () => void;
+}
+
+/**
+ * FloatingCardPin — Delivo premium map pin (card + stem + anchor dot).
+ * Native `anchor={{x:0.5,y:1}}` places the bottom anchor dot on the coordinate.
+ */
+export const FloatingCardPin: React.FC<FloatingCardPinProps> = ({
+  fill,
+  highlight,
+  iconName,
+  label,
+  logoUrl,
+  onLogoLoad,
+  onLogoError,
+}) => {
+  const dotOuter = CARD_PIN.dotSize + CARD_PIN.dotRingWidth * 2;
+  const cardBackground = useMemo(() => {
+    const hasLogo = Boolean(logoUrl?.trim());
+    return hasLogo ? MARKER_COLORS.cardBorder : fill;
+  }, [fill, logoUrl]);
+
   return (
     <View style={{ alignItems: "center" }}>
       {label ? (
-        <View
-          className="mb-1 rounded-full bg-background px-2.5 py-1"
-          style={shadows.md}
-        >
+        <View className="mb-1.5 rounded-xl border border-border bg-background px-2.5 py-1">
           <Text className="text-[11px] font-bold text-foreground">{label}</Text>
         </View>
       ) : null}
 
-      <View style={{ width: PIN_WIDTH, height: PIN_HEIGHT }}>
-        <Svg
-          width={PIN_WIDTH}
-          height={PIN_HEIGHT}
-          viewBox={`0 0 ${PIN_WIDTH} ${PIN_HEIGHT}`}
-        >
-          <Path d={PIN_PATH} fill={color} stroke="#ffffff" strokeWidth={2.5} />
-          <Circle cx={20} cy={18} r={9.5} fill="#ffffff" />
-        </Svg>
-
-        {/* Glyph centred over the pin head */}
-        <View
-          style={{
-            position: "absolute",
-            top: 8,
-            left: 0,
-            right: 0,
-            height: 20,
+      <View
+        style={[
+          {
+            width: CARD_PIN.size,
+            height: CARD_PIN.size,
+            borderRadius: CARD_PIN.borderRadius,
+            backgroundColor: cardBackground,
+            borderWidth: CARD_PIN.borderWidth,
+            borderColor: MARKER_COLORS.cardBorder,
             alignItems: "center",
             justifyContent: "center",
-          }}
-        >
-          {glyph}
-        </View>
+            overflow: "hidden",
+          },
+          shadows.lg,
+        ]}>
+        {highlight && !logoUrl?.trim() ? (
+          <View
+            pointerEvents="none"
+            style={{
+              position: "absolute",
+              top: 0,
+              left: 0,
+              right: 0,
+              height: CARD_PIN.size * 0.38,
+              backgroundColor: highlight,
+              opacity: MARKER_COLORS.highlightOpacity,
+            }}
+          />
+        ) : null}
+        <MarkerPinGlyph
+          fill={fill}
+          iconName={iconName}
+          logoUrl={logoUrl}
+          onLogoLoad={onLogoLoad}
+          onLogoError={onLogoError}
+        />
       </View>
+
+      <View
+        style={{
+          marginTop: CARD_PIN.gapAfterCard,
+          width: CARD_PIN.stemWidth,
+          height: CARD_PIN.stemHeight,
+          borderRadius: CARD_PIN.stemWidth / 2,
+          backgroundColor: fill,
+        }}
+      />
+
+      <View
+        style={{
+          marginTop: CARD_PIN.gapAfterStem,
+          width: dotOuter,
+          height: dotOuter,
+          borderRadius: dotOuter / 2,
+          borderWidth: CARD_PIN.dotRingWidth,
+          borderColor: MARKER_COLORS.cardBorder,
+          backgroundColor: fill,
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      />
+
+      <View
+        style={{
+          marginTop: CARD_PIN.gapAfterDot,
+          width: CARD_PIN.shadowWidth,
+          height: CARD_PIN.shadowHeight,
+          borderRadius: CARD_PIN.shadowHeight / 2,
+          backgroundColor: MARKER_COLORS.groundShadow,
+        }}
+      />
     </View>
   );
 };

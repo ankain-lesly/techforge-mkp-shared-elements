@@ -23,4 +23,6 @@ export type {
 } from "./screen-loader";
 export { ScreenLoadingState } from "./screen-loading-state";
 export type { ScreenLoadingStateProps } from "./screen-loading-state";
+export { VerificationCodeInput } from "./verification-code-input";
+export type { VerificationCodeInputProps } from "./verification-code-input";
 

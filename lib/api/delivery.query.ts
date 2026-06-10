@@ -211,6 +211,30 @@ export const acceptDeliveryRequestFunc = async ({
 };
 
 // ==========================
+// Start Scheduled Delivery
+// ==========================
+export const useStartScheduledDelivery = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: startScheduledDeliveryFunc,
+    onSuccess: (_, variables) => {
+      handleRevalidateQueries(queryClient, variables.deliveryId);
+    },
+  });
+};
+
+export const startScheduledDeliveryFunc = async ({
+  deliveryId,
+}: {
+  deliveryId: string;
+}) => {
+  return await makeRequest<Delivery>(
+    "POST",
+    `/deliveries/${deliveryId}/start-scheduled`,
+  );
+};
+
+// ==========================
 // Reject Delivery Request
 // ==========================
 export const useRejectDeliveryRequest = () => {

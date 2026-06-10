@@ -38,6 +38,8 @@ export interface PremiumMapSectionProps {
   driver?: LocationCoords | null;
   pickup?: LocationCoords | null;
   dropoff?: LocationCoords | null;
+  /** Vendor logo on the pickup marker card. */
+  pickupLogoUrl?: string | null;
   /** GPS heading for the driver puck (customer variant). */
   heading?: number | null;
   /** Delivery active — drives the driver pulse + live route refetch. */
@@ -124,6 +126,7 @@ export const PremiumMapSection: React.FC<PremiumMapSectionProps> = ({
   driver,
   pickup,
   dropoff,
+  pickupLogoUrl,
   heading,
   active = true,
   showContextRoute = true,
@@ -198,6 +201,8 @@ export const PremiumMapSection: React.FC<PremiumMapSectionProps> = ({
   const focusOn = useCallback(
     (point: FocusPoint) => {
       if (!mapRef.current) return;
+
+      // Helper to focus on a single coordinate
       const single = (coord?: LocationCoords | null) => {
         if (!coord) return;
         mapRef.current?.animateToRegion(
@@ -210,16 +215,34 @@ export const PremiumMapSection: React.FC<PremiumMapSectionProps> = ({
         );
       };
 
+      // Helper to fit to multiple coordinates (with defaults for edge cases)
+      const multi = (coords: LocationCoords[]) => {
+        const filtered = coords.filter((c): c is LocationCoords => !!c);
+        if (!mapRef.current || filtered.length === 0) return;
+        mapRef.current.fitToCoordinates(filtered, {
+          edgePadding: {
+            top: 130,
+            right: 12,
+            bottom: 0,
+            left: 12,
+          },
+          animated: true,
+        });
+      };
+
+      // Modified logic according to prompt instructions
       switch (point) {
         case "pickup":
-          single(pickup);
+          if (stableDriver && pickup) multi([stableDriver, pickup]);
           break;
         case "dropoff":
-          single(dropoff);
+          if (stableDriver && dropoff) multi([stableDriver, dropoff]);
           break;
-        case "driver":
-          single(stableDriver);
-          break;
+        // Disable "driver" case (do nothing)
+        // case "driver":
+        //   single(stableDriver);
+        // Intentionally disabled as per instructions
+        // break;
         default:
           fitAll();
       }
@@ -240,7 +263,13 @@ export const PremiumMapSection: React.FC<PremiumMapSectionProps> = ({
   }, [activeOrigin, activeDestination, pickup, dropoff, fitAll]);
 
   const cycleFocus = () => {
-    const order: FocusPoint[] = ["all", "pickup", "dropoff", "driver"];
+    const order: FocusPoint[] = [
+      "all",
+      "pickup",
+      "dropoff",
+
+      // "driver"
+    ];
     const next = order[(order.indexOf(focusPoint) + 1) % order.length];
     setFocusPoint(next);
     focusOn(next);
@@ -305,7 +334,13 @@ export const PremiumMapSection: React.FC<PremiumMapSectionProps> = ({
           left: 12,
           right: 12,
         }}>
-        {pickup ? <PickupMarker coordinate={pickup} label="Pickup" /> : null}
+        {pickup ? (
+          <PickupMarker
+            coordinate={pickup}
+            label="Pickup"
+            logoUrl={pickupLogoUrl}
+          />
+        ) : null}
         {dropoff ? (
           <DropoffMarker coordinate={dropoff} label="Drop-off" />
         ) : null}
