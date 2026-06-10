@@ -29,6 +29,12 @@ import { calculateDeliverySummary } from "@/@package/shared/lib/utils";
 import { useAuth } from "@/stores/auth-store";
 import { Href, useRouter } from "expo-router";
 
+function computeNetDeliveryFee(delivery: Delivery): number {
+  const fee = Number(delivery.deliveryFee || 0);
+  const discount = Number(delivery.discount || 0);
+  return Math.max(0, Math.round(fee - discount));
+}
+
 interface DeliveryActionRoutes {
   deliveries: Href;
   deliveryNavigation: (id: string) => Href;
@@ -130,8 +136,10 @@ export function useDeliveryActions(
 
   // Open Success Modal
   const handleSuccessModal = () => {
-    const driverEarnings =
-      calculateDeliverySummary(delivery)?.driverEarnings || 0;
+    const isDeliveryFeeCod = delivery.feePaymentMethod === "cash_on_delivery";
+    const driverEarnings = isDeliveryFeeCod
+      ? computeNetDeliveryFee(delivery)
+      : calculateDeliverySummary(delivery)?.driverEarnings || 0;
 
     modal.show<SuccessModalProps>({
       component: DeliverySuccessModal,
@@ -239,6 +247,8 @@ export function useDeliveryActions(
             deliveryId: delivery.id,
             orderNumber: delivery.order?.number,
             customerName: getUsername(delivery, "customer"),
+            feePaymentMethod: delivery.feePaymentMethod,
+            netDeliveryFee: computeNetDeliveryFee(delivery),
           },
           presentation: "bottomFullScreen",
           onComplete: () => {

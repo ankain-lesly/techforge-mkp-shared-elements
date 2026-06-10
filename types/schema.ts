@@ -75,6 +75,7 @@ export type DeliveryStatus =
   | "returned_to_vendor"
   | "rescheduled"
   | "hold";
+export type DeliveryFeePaymentMethod = "prepaid" | "cash_on_delivery";
 export type LocationType = "pickup" | "dropoff" | "intermediate";
 export type TransactionStatus =
   | "pending"
@@ -629,6 +630,9 @@ export interface Delivery {
 
   deliveryFee: string;
   discount: string;
+  feePaymentMethod?: DeliveryFeePaymentMethod;
+  feePaymentStatus?: TransactionStatus;
+  feeCollectedAt?: string | null;
   pctcut: string; // | null;
   couponUsages?: CouponUsage[];
   // subtotal: string;
