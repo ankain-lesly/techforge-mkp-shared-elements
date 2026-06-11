@@ -46,7 +46,7 @@ export default function SupportTicketScreen({
         size="sm"
         onPress={handleCreateTicket}
         leftIcon="plus"
-        className="size-16 rounded-full absolute bottom-safe right-4"
+        className="size-16 rounded-full absolute bottom-safe-offset-4 right-4"
       />
     </View>
   );

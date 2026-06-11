@@ -28,35 +28,35 @@ const STAT_ITEMS: {
   icon: keyof typeof Feather.glyphMap;
   tone: StatTone;
 }[] = [
-  {
-    key: "open",
-    label: "Open",
-    status: "open",
-    icon: "inbox",
-    tone: "primary",
-  },
-  {
-    key: "inProgress",
-    label: "Active",
-    status: "in_progress",
-    icon: "clock",
-    tone: "warning",
-  },
-  {
-    key: "resolved",
-    label: "Resolved",
-    status: "resolved",
-    icon: "check-circle",
-    tone: "success",
-  },
-  {
-    key: "closed",
-    label: "Closed",
-    status: "closed",
-    icon: "archive",
-    tone: "muted",
-  },
-];
+    {
+      key: "open",
+      label: "Open",
+      status: "open",
+      icon: "inbox",
+      tone: "primary",
+    },
+    {
+      key: "inProgress",
+      label: "Active",
+      status: "in_progress",
+      icon: "clock",
+      tone: "warning",
+    },
+    {
+      key: "resolved",
+      label: "Resolved",
+      status: "resolved",
+      icon: "check-circle",
+      tone: "success",
+    },
+    {
+      key: "closed",
+      label: "Closed",
+      status: "closed",
+      icon: "archive",
+      tone: "muted",
+    },
+  ];
 
 const TONE_BG: Record<StatTone, string> = {
   primary: "bg-primary/10",
@@ -254,7 +254,7 @@ export default function SupportTicketList({
         )}
         ListEmptyComponent={
           isLoading ? (
-            <ScreenLoadingState label="Loading tickets..." minHeight={280} />
+            <ScreenLoadingState minHeight={280} />
           ) : isError ? (
             <ScreenErrorState
               title="Couldn't load tickets"

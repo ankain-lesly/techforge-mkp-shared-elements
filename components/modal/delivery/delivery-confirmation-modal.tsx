@@ -110,16 +110,16 @@ export default function DeliveryConfirmationModal({
         </View>
       ) : null}
 
-      <View className="bg-primary/10 p-6 rounded-xl mb-8">
+      <View className="bg-card border border-border p-6 rounded-xl mb-8">
         <View className="flex-row items-start">
-          <View className="w-10 h-10 bg-green-100 rounded-full items-center justify-center mr-4">
-            <Feather name="check-circle" size={20} color="#10B981" />
+          <View className="w-10 h-10 bg-primary/10 rounded-full items-center justify-center mr-4">
+            <Feather name="check-circle" size={20} color={colors.primary} />
           </View>
           <View className="flex-1">
-            <Text className="text-green-900 font-semibold mb-2">
+            <Text className="text-foreground font-semibold mb-2">
               Delivery Instructions
             </Text>
-            <Text className="text-green-800 leading-6">
+            <Text className="text-foreground leading-6">
               1. Hand over the package to the recipient{"\n"}
               2. Take a photo or get a signature{"\n"}
               3. Confirm delivery completion

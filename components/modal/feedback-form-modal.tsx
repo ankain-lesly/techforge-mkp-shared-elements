@@ -7,7 +7,6 @@ import {
   mapDriverFeedbackPayload,
   useSubmitFeedback,
 } from "@/@package/shared/lib/api/feedback.query";
-import { Ionicons } from "@expo/vector-icons";
 import { zodResolver } from "@hookform/resolvers/zod";
 import React from "react";
 import { Controller, useForm } from "react-hook-form";
@@ -105,18 +104,16 @@ export default function FeedbackFormModal({
                   <TouchableOpacity
                     key={opt}
                     onPress={() => onChange(opt)}
-                    className={`px-4 py-2 rounded-full border ${
-                      value === opt
+                    className={`px-4 py-2 rounded-full border ${value === opt
                         ? "bg-primary border-primary"
                         : "bg-card border-border"
-                    }`}
+                      }`}
                   >
                     <ThemeText
-                      className={`${
-                        value === opt
+                      className={`${value === opt
                           ? "text-white font-bold"
                           : "text-foreground"
-                      }`}
+                        }`}
                     >
                       {opt}
                     </ThemeText>
@@ -134,7 +131,7 @@ export default function FeedbackFormModal({
           {/* <ThemeText className="text-xs font-bold text-foreground-muted uppercase tracking-wider mb-2 mt-2">
             Rating
           </ThemeText> */}
-          <Controller
+          {/* <Controller
             control={control}
             name="rating"
             render={({ field: { onChange, value = 0 } }) => (
@@ -159,7 +156,7 @@ export default function FeedbackFormModal({
             <ThemeText className="text-destructive text-sm font-medium mb-4">
               {errors.rating.message}
             </ThemeText>
-          )}
+          )} */}
 
           <Controller
             control={control}
