@@ -85,7 +85,7 @@ export const FeedbackModal = ({
       setTimeout(() => {
         onComplete?.({ rating: rating, feedback: feedback });
       }, 2000);
-    } catch {}
+    } catch { }
   };
 
   if (isSuccess) {
@@ -135,7 +135,7 @@ export const FeedbackModal = ({
           name="star"
           size={44}
           color={rating >= star ? "#ffa200ff" : colors.foregroundMuted}
-          // fill={rating >= star ? "#F59E0B" : "transparent"}
+        // fill={rating >= star ? "#F59E0B" : "transparent"}
         />
       </TouchableOpacity>
     ));
@@ -200,8 +200,7 @@ export const FeedbackModal = ({
           text={
             submitFeedbackMutation.isPending ? "Submitting..." : "Send Feedback"
           }
-          className="bg-primary h-14 rounded-2xl"
-          textClassName="text-white font-bold text-lg"
+          variant="theme"
           isLoading={submitFeedbackMutation.isPending}
         />
         {submitFeedbackMutation.isError && (
