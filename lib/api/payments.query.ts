@@ -338,12 +338,10 @@ interface StatsPeriod {
   commissionPaid: number;
 }
 
-// interface Analytics {
-//   averageOrderValue: number;
-//   averageDailyEarnings: number;
-//   completionRate: number;
-//   lastDeliveryDate: Date | null;
-// }
+interface DriverCodStats {
+  earnings: number;
+  todayEarnings: number;
+}
 
 interface DriverAnalytics {
   rating: number;
@@ -352,6 +350,7 @@ interface DriverAnalytics {
   today: StatsPeriod;
   allTime: StatsPeriod;
   state: DriverStatus;
+  cod?: DriverCodStats;
   // analytics: Analytics;
 }
 

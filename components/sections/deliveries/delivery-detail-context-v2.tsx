@@ -113,6 +113,17 @@ export function DeliveryDetailContentV2({
 
   const summary = calculateDeliverySummary(delivery);
 
+  const netCodFee = Math.max(
+    0,
+    Math.round(
+      Number(delivery.deliveryFee || 0) - Number(delivery.discount || 0),
+    ),
+  );
+  const showCodCollectionBanner =
+    delivery.feePaymentMethod === "cash_on_delivery" &&
+    delivery.feePaymentStatus === "pending" &&
+    netCodFee > 0;
+
   // const isTrackingDelivery = isStatusAfter(delivery.status, "accepted");
   // if (isTrackingDelivery && !userLocation) {
   //   return (
@@ -276,6 +287,27 @@ export function DeliveryDetailContentV2({
             )}
           </View>
         </View>
+
+        {showCodCollectionBanner ? (
+          <View className="mx-6 mt-4 bg-warning/10 border border-warning/30 rounded-2xl px-4 py-3">
+            <View className="flex-row items-center gap-2 mb-2">
+              <Feather name="dollar-sign" size={16} color={colors.warning} />
+              <ThemeText className="text-xs font-bold text-foreground uppercase tracking-wider">
+                Cash on delivery
+              </ThemeText>
+            </View>
+            <ThemeText className="text-sm text-foreground">
+              Collect delivery fee in cash from the customer at dropoff.
+            </ThemeText>
+            <View className="mt-2">
+              <RenderXAFCard
+                amount={netCodFee}
+                amtClassName="text-foreground font-bold text-lg"
+                xafClassName="text-xs text-foreground-muted"
+              />
+            </View>
+          </View>
+        ) : null}
 
         {/* SECTION: Pickup and Delivery Details */}
         <VendorCard
