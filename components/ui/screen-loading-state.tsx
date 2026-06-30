@@ -27,17 +27,13 @@ export function ScreenLoadingState({
     <View
       className={cn("items-center justify-center gap-3 px-8", className)}
       style={[{ minHeight }, style]}
-      {...props}
-    >
+      {...props}>
       {illustration ? (
         <View className="mb-4 items-center">{illustration}</View>
       ) : null}
-      <ActivityIndicator
-        size={size}
-        color={colors.foregroundMuted}
-      />
+      <ActivityIndicator size={size} color={colors.foregroundMuted} />
       {label ? (
-        <ThemeText className="text-sm font-semibold text-foreground-muted text-center">
+        <ThemeText className="text-sm font-normal text-foreground-muted text-center">
           {label}
         </ThemeText>
       ) : null}

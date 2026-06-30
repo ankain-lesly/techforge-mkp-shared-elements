@@ -54,6 +54,7 @@ export const TransactionCard = ({ payout }: { payout: Transaction }) => {
   const isWithdrawal =
     payout.internalType?.toLowerCase().includes("withdraw") ||
     payout.internalType?.toLowerCase().includes("payout") ||
+    payout.internalType?.toLowerCase().includes("commission") ||
     payout.internalType?.toLowerCase().includes("transfer");
 
   const getAmountColor = () => {

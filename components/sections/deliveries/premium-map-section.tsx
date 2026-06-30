@@ -337,12 +337,12 @@ export const PremiumMapSection: React.FC<PremiumMapSectionProps> = ({
         {pickup ? (
           <PickupMarker
             coordinate={pickup}
-            label="Pickup"
+            label="V (Restaurant)"
             logoUrl={pickupLogoUrl}
           />
         ) : null}
         {dropoff ? (
-          <DropoffMarker coordinate={dropoff} label="Drop-off" />
+          <DropoffMarker coordinate={dropoff} label="Customer (Home)" />
         ) : null}
         {showCustomDriver ? (
           <DriverMarker

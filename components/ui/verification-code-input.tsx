@@ -46,9 +46,9 @@ export function VerificationCodeInput({
           <View
             key={index}
             className={cn(
-              "h-16 w-16 items-center justify-center rounded-2xl border-2 bg-background-primary",
+              "h-16 w-14 items-center justify-center rounded-2xl border-2 bg-border",
               digit.trim()
-                ? "border-foreground/50"
+                ? "border-border"
                 : index === activeIndex && value.length < length
                   ? "border-primary"
                   : "border-border",

@@ -5,8 +5,8 @@ import { useThemeColor } from "@/@package/shared/hooks/useThemeColor";
 import {
   calculateDeliverySummary,
   cn,
-  formatTime,
-  getTimeAgo,
+  formatDate,
+  getTimeAgo
 } from "@/@package/shared/lib/utils";
 import type { Delivery } from "@/@package/shared/types/schema";
 import { Feather, Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
@@ -69,7 +69,11 @@ export function DeliveryCard({
     buttonRef.current?.handleOpenMenu?.();
   };
 
-  const action = getDeliveryPrimaryAction(delivery.status);
+  const action = getDeliveryPrimaryAction({
+    status: delivery.status,
+    type: delivery.type,
+    scheduledWindows: delivery.scheduledWindows,
+  });
 
   const summary = calculateDeliverySummary(delivery);
 
@@ -143,7 +147,7 @@ export function DeliveryCard({
                   {delivery.type === "express"
                     ? "ASAP Delivery"
                     : delivery.type === "scheduled"
-                      ? `Scheduled (${formatTime(delivery.deliveryTime)})`
+                      ? `Scheduled (${formatDate(delivery.deliveryTime)})`
                       : "Standard Delivery"}
                 </ThemeText>
               </ThemeText>
@@ -273,38 +277,6 @@ export function DeliveryCard({
     </Pressable>
   );
 }
-
-// export function DeliveryCardLoader({ large = false }) {
-//   return (
-//     <View
-//       className={`bg-background-primary issue__shadow-sm rounded-xl  ${large ? "p-4 mb-4" : " p-4 w-72 mr-3 border_border-background-primary"}`}>
-//       <View className="flex-row justify-between items-start mb-1">
-//         <SkeletonUI widthPercentage={0.35} height={18} />
-//         <SkeletonUI widthPercentage={0.2} height={18} />
-//       </View>
-//       <SkeletonUI widthPercentage={0.5} className="mb-4" />
-
-//       <View>
-//         <View className="flex-row gap-x-4 mb-2">
-//           <SkeletonUI width={16} height={16} />
-//           <SkeletonUI widthPercentage={0.5} />
-//         </View>
-//         <View className="flex-row gap-x-4 mb-4">
-//           <SkeletonUI width={16} height={16} />
-//           <SkeletonUI widthPercentage={0.7} />
-//         </View>
-//       </View>
-
-//       <View className="flex-row justify-between items-start">
-//         <View className="flex-row gap-x-2 items-start">
-//           <SkeletonUI widthPercentage={0.33} />
-//           <SkeletonUI widthPercentage={0.3} />
-//         </View>
-//         <SkeletonUI widthPercentage={0.2} />
-//       </View>
-//     </View>
-//   );
-// }
 
 interface ButtonProps {
   delivery: Delivery;

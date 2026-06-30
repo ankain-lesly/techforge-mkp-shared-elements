@@ -782,7 +782,7 @@ export function getDeliveryNextActionNew(
   },
 ): NextAction | NextAction[] {
   const { status, type, scheduledWindows } = delivery;
-  log({ status, type, scheduledWindows });
+
   const startGraceMs = 5 * 60 * 1000; // 5 minutes
   const canStartScheduled =
     !!scheduledWindows?.startAt &&
@@ -790,6 +790,7 @@ export function getDeliveryNextActionNew(
 
   switch (status) {
     case "confirmed":
+    case "pending":
       return {
         id: "accept",
         button: {

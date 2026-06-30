@@ -41,6 +41,7 @@ export const apiClient = axios.create({
 // Request interceptor to add auth token and log request data
 apiClient.interceptors.request.use(
   async (config) => {
+    // TODO: Verify TOken Inventory system and a proper implementation
     // Import auth store dynamically to avoid circular dependencies
     const { useAuth } = await import("@/stores/auth-store");
     const token = useAuth.getState().token;
@@ -123,6 +124,7 @@ apiClient.interceptors.response.use(
       isRefreshing = true;
 
       try {
+        // TODO: Use a better strategy
         // Import auth store dynamically
         const { useAuth } = await import("@/stores/auth-store");
         const success = await useAuth.getState().refreshAccessToken();

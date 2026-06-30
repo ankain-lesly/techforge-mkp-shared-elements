@@ -135,8 +135,8 @@ export default function PickupConfirmationModal({
           "You have successfully confirmed the pickup. Proceed to the next step and deliver the order to the customer.",
         continueText: "Continue to delivery",
       });
-    } catch (error: any) {
-      LToast.error(error?.message || "Failed to confirm pickup");
+    } catch {
+      // LToast.error(error?.message || "Failed to confirm pickup");
     }
   };
 

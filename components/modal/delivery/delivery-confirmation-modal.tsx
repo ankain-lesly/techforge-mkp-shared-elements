@@ -77,21 +77,12 @@ export default function DeliveryConfirmationModal({
         className="mb-10"
       />
 
-      {requiresCodCollection ? (
-        <View className="bg-warning/10 border border-warning/30 rounded-2xl p-4 mb-6">
-          <ThemeText className="text-foreground font-semibold fx__nt-raleway-semibold text-sm text-center">
-            Collect delivery fee in cash
-          </ThemeText>
-          <View className="items-center mt-2">
-            <RenderXAFCard
-              amount={data.netDeliveryFee ?? 0}
-              amtClassName="text-foreground font-bold fx__nt-raleway-bold text-lg"
-              xafClassName="text-xs"
-            />
-          </View>
-          <Pressable
-            onPress={() => setFeeCollected((prev) => !prev)}
-            className="flex-row items-center gap-3 mt-4">
+      {requiresCodCollection && (
+        <Pressable
+          onPress={() => setFeeCollected((prev) => !prev)}
+          className="w-full">
+          <View className="mx-6 mt-4 bg-warning/15 border-l-4 border-warning rounded-xl px-3 py-2 flex-row gap-3 items-center">
+            {/* <Feather name="dollar-sign" size={18} color={colors.warning} /> */}
             <View
               className={cn(
                 "w-5 h-5 rounded-md border-2 items-center justify-center",
@@ -103,12 +94,22 @@ export default function DeliveryConfirmationModal({
                 <Feather name="check" size={12} color={colors.background} />
               ) : null}
             </View>
-            <ThemeText className="text-foreground text-sm flex-1">
-              I collected the delivery fee in cash from the customer
-            </ThemeText>
-          </Pressable>
-        </View>
-      ) : null}
+            <View className="flex-1">
+              <ThemeText className="text-base font-bold text-warning tracking-wider">
+                Collect delivery fee in cash
+              </ThemeText>
+              <ThemeText className="text-foreground-muted text-xs">
+                I collected the delivery fee in cash from the customer
+              </ThemeText>
+            </View>
+            <RenderXAFCard
+              amount={data.netDeliveryFee ?? 0}
+              amtClassName="text-foreground font-bold fx__nt-raleway-bold text-lg"
+              xafClassName="text-xs"
+            />
+          </View>
+        </Pressable>
+      )}
 
       <View className="bg-card border border-border p-6 rounded-xl mb-8">
         <View className="flex-row items-start">

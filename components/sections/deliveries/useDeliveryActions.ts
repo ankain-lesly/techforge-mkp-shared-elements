@@ -25,7 +25,10 @@ import {
   openGoogleOrAppleMaps,
 } from "@/@package/shared/lib/delivery-utils";
 import { LToast } from "@/@package/shared/lib/toast-config";
-import { calculateDeliverySummary } from "@/@package/shared/lib/utils";
+import {
+  calculateDeliverySummary,
+  formatDate,
+} from "@/@package/shared/lib/utils";
 import { useAuth } from "@/stores/auth-store";
 import { Href, useRouter } from "expo-router";
 
@@ -212,9 +215,10 @@ export function useDeliveryActions(
         break;
       case "accept":
         modal.confirm({
-          title:
+          title: "Accept Delivery",
+          message:
             delivery.type === "scheduled"
-              ? "Accept this scheduled delivery slot?"
+              ? `Accept and reserve this scheduled delivery slot for delivery at (${formatDate(delivery.deliveryTime)})?`
               : "I am ready to accept and start this delivery on time.",
           confirmText:
             delivery.type === "scheduled"

@@ -1,7 +1,10 @@
-import { apiClient } from "./axios-instance";
-import { API_REQUEST_METHOD, ApiResponse, PaginatedResponse } from "@/@package/shared/types";
+import {
+  API_REQUEST_METHOD,
+  ApiResponse,
+  PaginatedResponse,
+} from "@/@package/shared/types";
 import { AxiosRequestConfig, type AxiosResponse } from "axios";
-import { log } from "../../utils";
+import { apiClient } from "./axios-instance";
 
 // CODE: token
 export let fetchToken: string;
@@ -21,7 +24,7 @@ export const makeRequest = async <T>(
   method: API_REQUEST_METHOD,
   url: string,
   data?: unknown,
-  config: AxiosRequestConfig = { headers: {} }
+  config: AxiosRequestConfig = { headers: {} },
 ): Promise<T> => {
   // Confiture API Bearer Token
   if (fetchToken) {
@@ -47,7 +50,7 @@ export const makeRequest = async <T>(
 export const makePaginatedRequest = async <T>(
   url: string,
   data = {},
-  config: AxiosRequestConfig = { headers: {} }
+  config: AxiosRequestConfig = { headers: {} },
 ): Promise<PaginatedResponse<T>> => {
   if (fetchToken) {
     config!.headers = {
@@ -64,7 +67,7 @@ export const makePaginatedRequest = async <T>(
       url,
       params: data,
       ...config,
-    }
+    },
   );
 
   return response.data;
@@ -75,7 +78,7 @@ export const makeUploadRequest = async <T>(
   method: "POST" | "PUT",
   url: string,
   data: FormData,
-  onUploadProgress?: (progressEvent: any) => void
+  onUploadProgress?: (progressEvent: any) => void,
 ): Promise<T> => {
   const response: AxiosResponse<ApiResponse<T>> = await apiClient.request({
     method,
@@ -89,6 +92,3 @@ export const makeUploadRequest = async <T>(
   });
   return response.data.data;
 };
-
-// https://techforge-mkp-backend.vercel.app/api/v1/files/upload
-// https://techforge-mkp-backend.vercel.app/api/v1/healthz
