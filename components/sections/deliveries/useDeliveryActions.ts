@@ -29,7 +29,7 @@ import {
   calculateDeliverySummary,
   formatDate,
 } from "@/@package/shared/lib/utils";
-import { useAuth } from "@/stores/auth-store";
+import { useAuth } from "@/@package/shared/stores/auth-store";
 import { Href, useRouter } from "expo-router";
 
 function computeNetDeliveryFee(delivery: Delivery): number {

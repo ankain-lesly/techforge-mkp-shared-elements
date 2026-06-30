@@ -1,5 +1,5 @@
+import { useAuth } from "@/@package/shared/stores/auth-store";
 import NotificationService from "@/lib/services/notification";
-import { useAuth } from "@/stores/auth-store";
 import { useCallback, useState } from "react";
 import { useLeeModal } from "../components/modal/core/lee-modal-hook";
 import { useAppStore } from "../stores/app-store";

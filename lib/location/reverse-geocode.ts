@@ -7,6 +7,7 @@ export interface AddressComponents {
   country?: string;
   postalCode?: string;
   town?: string;
+  formattedAddress?: string;
 }
 
 /**
@@ -28,7 +29,7 @@ export async function reverseGeocodeToComponents(
     }
 
     const addr = results[0];
-    log({ addr })
+    log({ addr });
     return {
       street: addr.name
         ? `${addr.name}${addr.street ? ` - ${addr.street}` : ""}`

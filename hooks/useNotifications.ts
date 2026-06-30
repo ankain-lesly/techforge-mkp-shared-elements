@@ -2,12 +2,12 @@ import {
   flattenNotificationPages,
   useGetNotifications,
 } from "@/@package/shared/lib/api/notification.query";
+import { useAuth } from "@/@package/shared/stores/auth-store";
 import {
   selectUnreadCountSinceLastVisit,
   useNotificationStore,
 } from "@/@package/shared/stores/notification-store";
 import { ANotification } from "@/@package/shared/types/schema";
-import { useAuth } from "@/stores/auth-store";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useMemo } from "react";
 import { formatDate } from "../lib/utils";

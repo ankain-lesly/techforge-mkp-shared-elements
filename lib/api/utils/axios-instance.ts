@@ -1,18 +1,35 @@
-import { env } from "@/config/env";
-import axios, { AxiosError } from "axios";
+/**
+ * Module: axios-instance (apiClient)
+ * Role: HTTP client with auth header injection and 401 refresh retry.
+ * Tokens: read/write via token-manager only — never import auth-store.
+ */
 
-const logAxios = (...args: any[]) => {
-  // log("🍟 WS START>>>>>>>>>>", args, "🍟 WS END>>>>>>>>>>");
+import {
+  getAccessToken,
+  refreshAccessToken,
+} from "@/@package/shared/lib/auth/token-manager";
+import { env } from "@/config/env";
+import axios, { AxiosError, InternalAxiosRequestConfig } from "axios";
+
+const logAxios = (...args: unknown[]) => {
+  // log("🍟 AXIOS >>>>>>>>>>", args, "🍟 WS END>>>>>>>>>>");
 };
 
 const API_BASE_URL = env.APP_API_URL;
-const SHOULD_LOG = __DEV__; // Only log in development
+const SHOULD_LOG = __DEV__;
+const REFRESH_QUEUE_TIMEOUT_MS = 15_000;
 
 type FailedQueue = {
   resolve: (value?: unknown) => void;
   reject: (error?: unknown) => void;
 };
-// Token refresh state management
+
+type RetryableRequestConfig = InternalAxiosRequestConfig & {
+  /** Skip Bearer injection (public routes). Refresh uses token-manager directly. */
+  skipAuth?: boolean;
+  _retry?: boolean;
+};
+
 let isRefreshing = false;
 let failedQueue: FailedQueue[] = [];
 
@@ -28,7 +45,16 @@ const processQueue = (error: Error | null, token: string | null = null) => {
   failedQueue = [];
 };
 
-// Create axios instance
+function setAuthorizationHeader(config: RetryableRequestConfig, token: string) {
+  if (typeof config.headers.set === "function") {
+    config.headers.set("Authorization", `Bearer ${token}`);
+    return;
+  }
+
+  config.headers = config.headers ?? {};
+  config.headers.Authorization = `Bearer ${token}`;
+}
+
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
   timeout: 30000,
@@ -38,47 +64,39 @@ export const apiClient = axios.create({
   },
 });
 
-// Request interceptor to add auth token and log request data
+// --- Request: attach Bearer from token-manager ---
 apiClient.interceptors.request.use(
   async (config) => {
-    // TODO: Verify TOken Inventory system and a proper implementation
-    // Import auth store dynamically to avoid circular dependencies
-    const { useAuth } = await import("@/stores/auth-store");
-    const token = useAuth.getState().token;
+    const requestConfig = config as RetryableRequestConfig;
+    let hasAuth = false;
 
-    // Skip token refresh interceptor for refresh requests
-    const skipInterceptor = config.headers?.["X-Skip-Interceptor"];
-
-    if (token && !skipInterceptor) {
-      config.headers.Authorization = `Bearer ${token}`;
+    if (!requestConfig.skipAuth) {
+      const token = await getAccessToken();
+      if (token) {
+        setAuthorizationHeader(requestConfig, token);
+        hasAuth = true;
+      }
     }
 
     if (SHOULD_LOG) {
-      logAxios("🔄 Request:", {
-        url: `${config.method?.toUpperCase()} 🌐 ${config.baseURL}${config.url}`,
-        data: config.data,
-        hasAuth: !!token,
-        // method: `${config.method?.toUpperCase()}`,
-        // headers: config.headers,
+      logAxios("request", {
+        url: `${config.method?.toUpperCase()} ${config.baseURL}${config.url}`,
+        hasAuth,
       });
     }
 
-    return config;
+    return requestConfig;
   },
-  (error) => {
-    log("🚨 Request Error:", error);
-    return Promise.reject(error);
-  },
+  (error) => Promise.reject(error),
 );
 
-// Response interceptor with token refresh logic
+// --- Response: 401 → single refresh + queue concurrent waiters ---
 apiClient.interceptors.response.use(
   (response) => {
     if (SHOULD_LOG) {
-      logAxios("✅ Response:", {
-        url: `${response.status} ♻ ${response.config.baseURL}${response.config.url}`,
-        // status: `${response.status}`,
-        // data: response.data,
+      logAxios("response", {
+        status: response.status,
+        url: `${response.config.baseURL}${response.config.url}`,
       });
     }
 
@@ -90,67 +108,68 @@ apiClient.interceptors.response.use(
       _message: err.message,
       message: err.response?.data?.message || err.message,
     };
-    const originalRequest = error.config as any;
+    const originalRequest = error.config as RetryableRequestConfig | undefined;
 
-    if (SHOULD_LOG) {
-      log("❌ Response Error:", {
-        url: originalRequest.baseURL + originalRequest?.url,
+    if (SHOULD_LOG && originalRequest) {
+      logAxios("error", {
+        url: `${originalRequest.baseURL ?? ""}${originalRequest.url ?? ""}`,
         status: error.response?.status,
         message: error.message,
-        data: error.response?.data,
       });
     }
 
-    // Handle 401 Unauthorized
-    if (error.response?.status === 401 && !originalRequest._retry) {
-      // Skip token refresh for refresh endpoint itself
-      if (originalRequest.headers?.["X-Skip-Interceptor"]) {
-        return Promise.reject(error);
-      }
-
-      if (isRefreshing) {
-        // Wait for the current refresh to complete
-        return new Promise((resolve, reject) => {
-          failedQueue.push({ resolve, reject });
-        })
-          .then((token) => {
-            originalRequest.headers.Authorization = `Bearer ${token}`;
-            return apiClient(originalRequest);
-          })
-          .catch((err) => Promise.reject(err));
-      }
-
-      originalRequest._retry = true;
-      isRefreshing = true;
-
-      try {
-        // TODO: Use a better strategy
-        // Import auth store dynamically
-        const { useAuth } = await import("@/stores/auth-store");
-        const success = await useAuth.getState().refreshAccessToken();
-
-        if (success) {
-          const newToken = useAuth.getState().token;
-
-          if (newToken) {
-            // Update the failed request with new token
-            originalRequest.headers.Authorization = `Bearer ${newToken}`;
-            processQueue(null, newToken);
-
-            // Retry the original request
-            return apiClient(originalRequest);
-          }
-        }
-
-        throw new Error("Token refresh failed");
-      } catch (refreshError) {
-        processQueue(refreshError as Error, null);
-        return Promise.reject(refreshError);
-      } finally {
-        isRefreshing = false;
-      }
+    if (
+      !originalRequest ||
+      error.response?.status !== 401 ||
+      originalRequest._retry ||
+      originalRequest.skipAuth
+    ) {
+      return Promise.reject(error);
     }
 
-    return Promise.reject(error);
+    if (isRefreshing) {
+      // NOTE: Queued requests wait for in-flight refresh; timeout avoids hung promises.
+      return new Promise((resolve, reject) => {
+        const timeoutId = setTimeout(() => {
+          reject(new Error("Token refresh queue timed out"));
+        }, REFRESH_QUEUE_TIMEOUT_MS);
+
+        failedQueue.push({
+          resolve: (token) => {
+            clearTimeout(timeoutId);
+            resolve(token);
+          },
+          reject: (queueError) => {
+            clearTimeout(timeoutId);
+            reject(queueError);
+          },
+        });
+      })
+        .then((token) => {
+          setAuthorizationHeader(originalRequest, token as string);
+          return apiClient(originalRequest);
+        })
+        .catch((queueError) => Promise.reject(queueError));
+    }
+
+    originalRequest._retry = true;
+    isRefreshing = true;
+
+    try {
+      const newToken = await refreshAccessToken();
+
+      if (newToken) {
+        setAuthorizationHeader(originalRequest, newToken);
+        processQueue(null, newToken);
+        return apiClient(originalRequest);
+      }
+
+      throw new Error("Token refresh failed");
+    } catch (refreshError) {
+      processQueue(refreshError as Error, null);
+      return Promise.reject(refreshError);
+    } finally {
+      isRefreshing = false;
+    }
   },
 );

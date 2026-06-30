@@ -1,6 +1,6 @@
 import { useAppHealth } from "@/@package/shared/lib/api/app.query";
 import { storageUtil } from "@/@package/shared/lib/storage-util";
-import { useAuth } from "@/stores/auth-store";
+import { useAuth } from "@/@package/shared/stores/auth-store";
 import { Feather } from "@expo/vector-icons";
 import { useEffect, useState } from "react";
 import { TouchableOpacity, View } from "react-native";

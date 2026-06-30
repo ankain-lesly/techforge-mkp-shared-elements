@@ -11,7 +11,7 @@ import {
 import { useThemeColor } from "@/@package/shared/hooks/useThemeColor";
 
 // import { useNotifications } from "@/hooks/useNotifications";
-import { useAuth } from "@/stores/auth-store";
+import { useAuth } from "@/@package/shared/stores/auth-store";
 import { Ionicons } from "@expo/vector-icons";
 import React, { useCallback } from "react";
 import { TouchableOpacity, View } from "react-native";
@@ -100,16 +100,18 @@ export function NotificationsListScreen({
               {/* Mark All as Read */}
               {/* Mark All as Read */}
 
-              {hasNotifications && <TouchableOpacity
-                // onPress={() => router.push("/(drawer)/(tabs)/notifications")}
-                onPress={handleMenuOptions}
-                className="p-2 rounded-lg">
-                <Ionicons
-                  name="ellipsis-vertical"
-                  size={20}
-                  color={colors.foreground}
-                />
-              </TouchableOpacity>}
+              {hasNotifications && (
+                <TouchableOpacity
+                  // onPress={() => router.push("/(drawer)/(tabs)/notifications")}
+                  onPress={handleMenuOptions}
+                  className="p-2 rounded-lg">
+                  <Ionicons
+                    name="ellipsis-vertical"
+                    size={20}
+                    color={colors.foreground}
+                  />
+                </TouchableOpacity>
+              )}
             </View>
           )
         }

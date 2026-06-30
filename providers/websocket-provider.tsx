@@ -1,10 +1,22 @@
-// import { log } from "@/@package/shared/lib/utils";
-// import { env } from "@/config/env";
+/**
+ * Module: WebSocketProvider
+ * Role: Socket.io client for realtime driver events.
+ * Auth: socket handshake uses getAccessToken() — same source as REST (token-manager).
+ */
+
+import { getAccessToken } from "@/@package/shared/lib/auth/token-manager";
+import { useAuth } from "@/@package/shared/stores/auth-store";
 import { env } from "@/config/env";
-import { useAuth } from "@/stores/auth-store";
 import { SOCKET_EVENT_EMIT, SOCKET_EVENT_LISTEN } from "@/types";
 import type React from "react";
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { AppState, type AppStateStatus } from "react-native";
 import { default as io, type Socket } from "socket.io-client";
 
@@ -30,12 +42,12 @@ interface WebSocketContextType {
 const WebSocketContext = createContext<WebSocketContextType>({
   socket: null,
   isConnected: false,
-  emit: () => { },
-  on: () => { },
-  off: () => { },
-  removeListener: () => { },
-  disconnect: () => { },
-  reconnect: () => { },
+  emit: () => {},
+  on: () => {},
+  off: () => {},
+  removeListener: () => {},
+  disconnect: () => {},
+  reconnect: () => {},
 });
 
 export const WebSocketProvider = ({
@@ -43,78 +55,89 @@ export const WebSocketProvider = ({
 }: {
   children: React.ReactNode;
 }) => {
-  const { user, token } = useAuth();
+  const { user, isAuthenticated } = useAuth();
   const [isConnected, setIsConnected] = useState(false);
   const socketRef = useRef<Socket | null>(null);
 
   const createSocket = useCallback(() => {
     const socketUrl = env.APP_SOCKET_URL;
-    if (!socketUrl || !user?.id || !token) return;
+    let disposed = false;
+    let cleanupSocket: (() => void) | undefined;
 
-    logSocket("🍟🍕♻ Setting Up WebSocket: ", socketUrl);
+    void (async () => {
+      const token = await getAccessToken();
+      if (disposed || !socketUrl || !user?.id || !token) return;
 
-    if (socketRef.current?.connected) {
-      logSocket("🍟 WebSocket already connected, skipping re-init.");
-      return;
-    }
+      logSocket("Setting up WebSocket:", socketUrl);
 
-    const newSocket = io(socketUrl, {
-      transports: ["websocket"],
-      reconnection: true,
-      reconnectionAttempts: Infinity,
-      auth: { token },
-    });
+      if (socketRef.current?.connected) {
+        logSocket("🍟 WebSocket already connected, skipping re-init.");
+        return;
+      }
 
-    socketRef.current = newSocket;
+      const newSocket = io(socketUrl, {
+        transports: ["websocket"],
+        reconnection: true,
+        reconnectionAttempts: Infinity,
+        auth: { token },
+      });
 
-    newSocket.on("connect", () => {
-      logSocket("🍟 WebSocket Connected:", newSocket.id);
-      setIsConnected(true);
-    });
+      socketRef.current = newSocket;
 
-    newSocket.on("disconnect", () => {
-      logSocket("🍟 WebSocket Disconnected");
-      setIsConnected(false);
-    });
+      newSocket.on("connect", () => {
+        logSocket("🍟 WebSocket Connected:", newSocket.id);
+        setIsConnected(true);
+      });
 
-    newSocket.on("connect_error", (err: any) => {
-      logSocket("🍟 WebSocket Connection Error:", err?.message || err);
-    });
+      newSocket.on("disconnect", () => {
+        logSocket("🍟 WebSocket Disconnected");
+        setIsConnected(false);
+      });
 
-    newSocket.on("reconnect_attempt", (attempt: number) => {
-      logSocket("🍟 WebSocket Reconnect Attempt:", attempt);
-    });
+      newSocket.on("connect_error", (err: any) => {
+        logSocket("🍟 WebSocket Connection Error:", err?.message || err);
+      });
 
-    newSocket.on("reconnect_failed", (err: any) => {
-      logSocket("🍟 WebSocket Reconnect Failed:", err?.message || err);
-    });
+      newSocket.on("reconnect_attempt", (attempt: number) => {
+        logSocket("🍟 WebSocket Reconnect Attempt:", attempt);
+      });
 
-    const originalEmit = newSocket.emit.bind(newSocket);
-    newSocket.emit = (eventName, ...args) => {
-      logSocket("📤 WebSocket Event Sent:", eventName, { args });
-      return originalEmit(eventName, ...args);
-    };
+      newSocket.on("reconnect_failed", (err: any) => {
+        logSocket("🍟 WebSocket Reconnect Failed:", err?.message || err);
+      });
+
+      const originalEmit = newSocket.emit.bind(newSocket);
+      newSocket.emit = (eventName, ...args) => {
+        logSocket("📤 WebSocket Event Sent:", eventName, { args });
+        return originalEmit(eventName, ...args);
+      };
+
+      cleanupSocket = () => {
+        logSocket("🍟 Cleaning up WebSocket...");
+        newSocket.off("connect");
+        newSocket.off("disconnect");
+        newSocket.off("connect_error");
+        newSocket.off("reconnect_attempt");
+        newSocket.off("reconnect_failed");
+        newSocket.disconnect();
+        socketRef.current = null;
+        setIsConnected(false);
+      };
+    })();
 
     return () => {
-      logSocket("🍟 Cleaning up WebSocket...");
-      newSocket.off("connect");
-      newSocket.off("disconnect");
-      newSocket.off("connect_error");
-      newSocket.off("reconnect_attempt");
-      newSocket.off("reconnect_failed");
-      newSocket.disconnect();
-      socketRef.current = null;
-      setIsConnected(false);
+      disposed = true;
+      cleanupSocket?.();
     };
-  }, [token, user?.id]);
+  }, [user?.id]);
 
   useEffect(() => {
-    // Verify Cleanup if user is logged out
     const cleanup = createSocket();
     return cleanup;
-  }, [user, token, createSocket]);
+  }, [user, isAuthenticated, createSocket]);
 
-  const reconnect = () => {
+  const reconnect = async () => {
+    const token = await getAccessToken();
     if (!env.APP_SOCKET_URL || !user?.id || !token) return;
     if (socketRef.current) {
       if (!socketRef.current.connected) {
@@ -129,7 +152,8 @@ export const WebSocketProvider = ({
 
   // Foreground/background handling — reconnect when app returns to foreground
   useEffect(() => {
-    const handleAppState = (nextState: AppStateStatus) => {
+    const handleAppState = async (nextState: AppStateStatus) => {
+      const token = await getAccessToken();
       if (nextState === "active" && user?.id && token) {
         if (socketRef.current && !socketRef.current.connected) {
           logSocket("🍟 App returned to foreground — reconnecting WebSocket");
@@ -145,7 +169,7 @@ export const WebSocketProvider = ({
 
     const subscription = AppState.addEventListener("change", handleAppState);
     return () => subscription.remove();
-  }, [user, token]);
+  }, [user, isAuthenticated]);
 
   // Web Socket Emit Event
   const emit = (event: SOCKET_EVENT_EMIT, data: any = {}, callback?: any) => {
@@ -201,64 +225,55 @@ export const useWebSocket = (): WebSocketContextType => {
   return socketService;
 };
 
-// ==================
-// EventHook
-// ==================
+// --- useSocketEvent: subscribe + optional mount/unmount emits ---
+
+export type UseSocketEventOptions = {
+  event: SOCKET_EVENT_LISTEN;
+  onMessage: (...args: any[]) => void;
+  mountEvent?: SOCKET_EVENT_EMIT;
+  mountData?: any;
+  unmountEvent?: SOCKET_EVENT_EMIT;
+  unmountData?: any;
+};
 
 export function useSocketEvent({
-  callback,
   event,
-  closeEvent,
-  closeEventData,
-  emitEvent,
-  emitEventData,
-}: {
-  // TODO: make event a single or a list validate from the main provider
-  // event: SOCKET_EVENT_LISTEN | SOCKET_EVENT_LISTEN[];
-  event: SOCKET_EVENT_LISTEN;
-  callback: (...args: any[]) => void;
-  closeEvent?: SOCKET_EVENT_EMIT;
-  closeEventData?: any;
-  emitEvent?: SOCKET_EVENT_EMIT;
-  emitEventData?: any;
-}) {
-  // logSocket(" 📦 Registering Event: ", event, callback, closeEvent, closeEventData);
-  const { on, off, emit, } = useWebSocket();
-  const callbackRef = useRef(callback);
-
-  // Update callback ref when callback changes
-  useEffect(() => {
-    callbackRef.current = callback;
-  }, [callback]);
+  onMessage,
+  mountEvent,
+  mountData,
+  unmountEvent,
+  unmountData,
+}: UseSocketEventOptions) {
+  const { on, off, emit } = useWebSocket();
+  const onMessageRef = useRef(onMessage);
 
   useEffect(() => {
-    if (emitEvent) {
-      emit(emitEvent, emitEventData);
+    onMessageRef.current = onMessage;
+  }, [onMessage]);
+
+  useEffect(() => {
+    if (mountEvent) {
+      emit(mountEvent, mountData);
     }
-  }, [emit, emitEvent, emitEventData]);
+  }, [emit, mountEvent, mountData]);
 
   useEffect(() => {
     if (!event) return;
 
     const handler = (...args: any[]) => {
-      callbackRef.current(...args);
+      onMessageRef.current(...args);
     };
 
     on(event, handler);
 
     return () => {
       off(event);
-      if (closeEvent) {
-        emit(closeEvent, closeEventData);
-        logSocket(
-          " 📦 Cleanup: Emitted close event",
-          closeEvent,
-          closeEventData,
-        );
+      if (unmountEvent) {
+        emit(unmountEvent, unmountData);
+        logSocket("Cleanup: emitted unmount event", unmountEvent, unmountData);
       }
-      // logSocket(" 📦 Removed Event: ", event);
     };
-  }, [event, on, off, emit, closeEvent, closeEventData]);
+  }, [event, on, off, emit, unmountEvent, unmountData]);
 
   return null;
 }

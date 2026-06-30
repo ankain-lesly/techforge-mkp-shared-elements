@@ -4,9 +4,9 @@ import { useNotifications } from "@/@package/shared/hooks/useNotifications";
 import { useThemeColor } from "@/@package/shared/hooks/useThemeColor";
 import { NotificationAction } from "@/@package/shared/lib/notification-utils";
 import { useSocketEvent } from "@/@package/shared/providers/websocket-provider";
+import { useAuth } from "@/@package/shared/stores/auth-store";
 import type { ANotification } from "@/@package/shared/types/schema";
 import NotificationService from "@/lib/services/notification";
-import { useAuth } from "@/stores/auth-store";
 import { Feather } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import React, { useCallback } from "react";
@@ -65,7 +65,7 @@ export function NotificationsList({
   // Handle new notifications
   useSocketEvent({
     event: "notification",
-    callback: (data) => {
+    onMessage: (data) => {
       refetch();
       NotificationService.schedule({
         title: `New Notification`,
