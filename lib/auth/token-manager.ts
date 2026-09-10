@@ -29,7 +29,7 @@ let refreshLoadPromise: Promise<string | null> | null = null;
 let refreshInFlight: Promise<string | null> | null = null;
 
 // --- App hooks (registered once from AuthSessionSetup) ---
-// let onSessionExpired: (() => void) | null = null;
+let onSessionExpired: (() => void) | null = null;
 
 // REFRESH: Bare axios — no interceptors, so refresh never triggers a 401 retry loop.
 const refreshClient = axios.create({
@@ -55,9 +55,9 @@ function syncAccessTokenExpiry(accessToken: string) {
 }
 
 // /** CONTRACT: Call once at app root — clears session UI and navigates to login. */
-// export function setOnSessionExpired(callback: () => void) {
-//   onSessionExpired = callback;
-// }
+export function setOnSessionExpired(callback: () => void) {
+  onSessionExpired = callback;
+}
 
 export async function setTokens(tokens: {
   accessToken: string;
@@ -194,7 +194,7 @@ export async function refreshAccessToken(): Promise<string | null> {
       const status = axiosError.response?.status;
       if (status === 401 || status === 403) {
         await clearTokens();
-        // onSessionExpired?.();
+        onSessionExpired?.();
       }
 
       return null;
