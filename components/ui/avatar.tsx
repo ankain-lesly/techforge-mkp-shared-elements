@@ -14,18 +14,21 @@ export default function Avatar({
   href,
   size,
   className,
+  style = {},
   ...props
 }: Props) {
   return (
     <Pressable onPress={href ? () => router.push(href) : undefined}>
       <View
         style={
-          size
-            ? {
+          [style,
+            size
+              ? {
                 width: size,
                 height: size,
               }
-            : undefined
+              : {}
+          ]
         }
         {...props}
         className={cn(

@@ -79,7 +79,7 @@ apiClient.interceptors.request.use(
     }
 
     if (SHOULD_LOG) {
-      logAxios("request", {
+      log("request", {
         url: `${config.method?.toUpperCase()} ${config.baseURL}${config.url}`,
         hasAuth,
       });
@@ -111,7 +111,7 @@ apiClient.interceptors.response.use(
     const originalRequest = error.config as RetryableRequestConfig | undefined;
 
     if (SHOULD_LOG && originalRequest) {
-      logAxios("error", {
+      log("error", {
         url: `${originalRequest.baseURL ?? ""}${originalRequest.url ?? ""}`,
         status: error.response?.status,
         message: error.message,
