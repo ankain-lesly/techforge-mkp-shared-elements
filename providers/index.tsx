@@ -27,6 +27,7 @@ import Toast from "react-native-toast-message";
 import { Uniwind } from "uniwind";
 import NetworkStatusBar from "../components/common/network-status-bar";
 import { useThemeColor } from "../hooks/useThemeColor";
+import { AuthSessionSetup } from "./auth-session-setup";
 // Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
 
@@ -111,6 +112,9 @@ export function RootProviders({ children }: { children: ReactNode }) {
                       </LeeModalProvider>
                       {/* Network Status Bar */}
                       <NetworkStatusBar />
+
+                      {/* Registers token-manager onSessionExpired → logout + login redirect */}
+                      <AuthSessionSetup />
                     </PressablesConfig>
                   </ThemeProvider>
                 </SafeAreaListener>
