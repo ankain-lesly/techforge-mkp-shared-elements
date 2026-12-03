@@ -75,6 +75,7 @@ export type DeliveryStatus =
   | "returned_to_vendor"
   | "rescheduled"
   | "hold";
+export type DeliveryFeePaymentMethod = "prepaid" | "cash_on_delivery";
 export type LocationType = "pickup" | "dropoff" | "intermediate";
 export type TransactionStatus =
   | "pending"
@@ -164,7 +165,9 @@ export type NotificationType =
   | "account"
   | "feedback"
   | "reminders"
-  | "other";
+  | "other"
+  | "general"
+  | "wallet";
 export type NotificationPriority = "default" | "normal" | "high";
 export type TicketPriority = "low" | "medium" | "high" | "urgent";
 export type TicketStatus =
@@ -627,6 +630,9 @@ export interface Delivery {
 
   deliveryFee: string;
   discount: string;
+  feePaymentMethod?: DeliveryFeePaymentMethod;
+  feePaymentStatus?: TransactionStatus;
+  feeCollectedAt?: string | null;
   pctcut: string; // | null;
   couponUsages?: CouponUsage[];
   // subtotal: string;
@@ -643,6 +649,16 @@ export interface Delivery {
   history?: DeliveryStatusHistory[];
   media?: MediaFile[];
   supportTickets: SupportTicket[];
+  scheduledWindows?: ScheduledDeliveryWindows;
+  requirePickupCodeValidation?: boolean;
+}
+
+export interface ScheduledDeliveryWindows {
+  prepStartAt: string;
+  dispatchAt: string;
+  startAt: string;
+  deliveryTime: string;
+  durationMinutes: number;
 }
 
 export interface DeliveryLocation {
@@ -898,6 +914,7 @@ export interface Order {
   id: string;
   number: string; // | null;
   code: string; // | null;
+  pickupCode?: string; // | null;
   vendorId: string;
   userId: string;
 

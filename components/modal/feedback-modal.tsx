@@ -1,13 +1,11 @@
 import { ThemeText } from "@/@package/shared/components/ui/theme-text";
 import { useThemeColor } from "@/@package/shared/hooks/useThemeColor";
-import { useSubmitPlatformFeedback } from "@/@package/shared/lib/api/reviews.query";
-import { Feather, Ionicons } from "@expo/vector-icons";
 import {
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View
-} from "react-native";
+  mapDeliveryRatingFeedback,
+  useSubmitFeedback,
+} from "@/@package/shared/lib/api/feedback.query";
+import { Feather, Ionicons } from "@expo/vector-icons";
+import { Text, TextInput, TouchableOpacity, View } from "react-native";
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -27,6 +25,16 @@ import { scheduleOnRN } from "react-native-worklets";
 
 export const FEEDBACK_EMOJIS = ["😠", "😐", "😊", "😁", "😍"];
 
+/** Maps a 1-based emoji tap to a 1–5 star rating when fewer than 5 emojis are shown. */
+export function scaleEmojiRatingToFive(
+  selected: number,
+  emojiCount: number,
+): number {
+  if (emojiCount <= 0 || selected <= 0) return 0;
+  if (emojiCount >= 5) return Math.min(5, selected);
+  return Math.max(1, Math.min(5, Math.round((selected / emojiCount) * 5)));
+}
+
 export interface FeedbackModalInput {
   rating?: number;
   feedback?: string;
@@ -34,23 +42,26 @@ export interface FeedbackModalInput {
   message?: string;
   showEmojiRatingsFirst?: boolean;
   emojiLabel?: string;
+  deliveryId?: string;
+  orderId?: string;
+  orderNumber?: string;
+  vendorId?: string;
 }
 
 export const FeedbackModal = ({
   data,
-  onClose,
   onComplete,
 }: LeeModalProps<FeedbackModalInput>) => {
   const insets = useSafeAreaInsets();
   const { colors } = useThemeColor();
-  const submitFeedbackMutation = useSubmitPlatformFeedback();
+  const submitFeedbackMutation = useSubmitFeedback();
   const {
     emojiLabel = "How was it?",
     label = "You've come a long way",
     message = "How was your experience with Delivo",
   } = data;
 
-  const [{ feedback, rating }, setForm] = useState({
+  const [{ rating, feedback }, setForm] = useState({
     rating: data.rating || 0,
     feedback: data.feedback || "",
   });
@@ -61,16 +72,20 @@ export const FeedbackModal = ({
     if (rating === 0) return;
 
     try {
-      await submitFeedbackMutation.mutateAsync({
-        rating,
-        comment: feedback,
-      });
+      await submitFeedbackMutation.mutateAsync(
+        mapDeliveryRatingFeedback({
+          deliveryId: data.deliveryId,
+          orderId: data.orderId,
+          orderNumber: data.orderNumber,
+          rating: rating,
+          comment: feedback,
+        }),
+      );
       setIsSuccess(true);
       setTimeout(() => {
-        onComplete?.({ rating, feedback });
-        onClose();
+        onComplete?.({ rating: rating, feedback: feedback });
       }, 2000);
-    } catch {}
+    } catch { }
   };
 
   if (isSuccess) {
@@ -96,7 +111,9 @@ export const FeedbackModal = ({
       <CustomModalWrapper nudge closeBtn title="Give feedback">
         <View className="p-6 w-full mb-4">
           <EmojiRating
-            onRate={(rating) => setForm((prev) => ({ ...prev, rating }))}
+            onRate={(rating) => {
+              setForm((prev) => ({ ...prev, rating }));
+            }}
             emojis={FEEDBACK_EMOJIS.filter((_, i) => i % 2 === 0)}
           />
           <Text className="text-lg text-foreground font-semibold text-center">
@@ -112,14 +129,13 @@ export const FeedbackModal = ({
       <TouchableOpacity
         key={star}
         className={`mx-2 ${rating >= star ? "opacity-100 scale-110" : "opacity-89"}`}
-        onPress={() => setForm((prev) => ({ ...prev, rating: star }))}
-      >
+        onPress={() => setForm((prev) => ({ ...prev, rating: star }))}>
         <Ionicons
           // name={rating >= star ? "star" : "star-outline"}
           name="star"
           size={44}
           color={rating >= star ? "#ffa200ff" : colors.foregroundMuted}
-          // fill={rating >= star ? "#F59E0B" : "transparent"}
+        // fill={rating >= star ? "#F59E0B" : "transparent"}
         />
       </TouchableOpacity>
     ));
@@ -129,6 +145,11 @@ export const FeedbackModal = ({
     <CustomModalWrapper nudge closeBtn title="Give feedback">
       <View className="items-center px-4 mb-8">
         <Text className="text-primary font-semibold mb-2">{label}</Text>
+        {/* {orderNumber ? (
+          <Text className="text-sm text-foreground-muted text-center mb-1">
+            Order #{orderNumber}
+          </Text>
+        ) : null} */}
         <Text className="text-lg text-foreground-primary text-center px-4 leading-6">
           {message}
         </Text>
@@ -179,8 +200,7 @@ export const FeedbackModal = ({
           text={
             submitFeedbackMutation.isPending ? "Submitting..." : "Send Feedback"
           }
-          className="bg-primary h-14 rounded-2xl"
-          textClassName="text-white font-bold text-lg"
+          variant="theme"
           isLoading={submitFeedbackMutation.isPending}
         />
         {submitFeedbackMutation.isError && (
@@ -330,7 +350,7 @@ export const EmojiItem = ({
     // Track completion — we only need to wait for the pressed emoji's
     // full sequence before firing the callback
     const fireCallback = () => {
-      onRate?.(rating);
+      onRate?.(index + 1);
     };
 
     scales.forEach((scale, i) => {
@@ -375,7 +395,7 @@ export const EmojiItem = ({
         rotation.value = withDelay(delay, withTiming(0, { duration: 100 }));
       }
     });
-  }, [index, scales, onRate, rating, rotations]);
+  }, [index, scales, onRate, rotations]);
 
   // ── Animated style reads from this emoji's own shared values ──────────────
   const animatedStyle = useAnimatedStyle(() => {
@@ -397,8 +417,7 @@ export const EmojiItem = ({
     <TouchableOpacity
       onPress={handlePress}
       activeOpacity={1} // We handle our own press feedback via animation
-      style={{ padding: 8 }}
-    >
+      style={{ padding: 8 }}>
       <Animated.View style={animatedStyle}>
         <Text style={{ fontSize: 36 }}>{emoji}</Text>
       </Animated.View>
@@ -416,38 +435,38 @@ interface EmojiRatingProps {
   onRate?: (rating: number) => void;
 }
 
-export const EmojiRatingOld = ({
-  emojis,
-  rating,
-  onRate,
-}: EmojiRatingProps) => {
-  // ── Create one shared value per emoji, stable across renders ────────────
-  // useRef ensures these are created once regardless of re-renders.
-  // Each emoji gets its own independent scale and rotation value.
-  const scales = useRef(
-    emojis.map(() => useSharedValue(1)), // eslint-disable-line react-hooks/rules-of-hooks
-  ).current;
+// export const EmojiRatingOld = ({
+//   emojis,
+//   rating,
+//   onRate,
+// }: EmojiRatingProps) => {
+//   // ── Create one shared value per emoji, stable across renders ────────────
+//   // useRef ensures these are created once regardless of re-renders.
+//   // Each emoji gets its own independent scale and rotation value.
+//   const scales = useRef(
+//     emojis.map(() => useSharedValue(1)), // eslint-disable-line react-hooks/rules-of-hooks
+//   ).current;
 
-  const rotations = useRef(
-    emojis.map(() => useSharedValue(0)), // eslint-disable-line react-hooks/rules-of-hooks
-  ).current;
+//   const rotations = useRef(
+//     emojis.map(() => useSharedValue(0)), // eslint-disable-line react-hooks/rules-of-hooks
+//   ).current;
 
-  return (
-    <Animated.View className={"flex-row items-center justify-center gap-2"}>
-      {emojis.map((emoji, index) => (
-        <EmojiItem
-          key={index}
-          index={index}
-          emoji={emoji}
-          rating={rating || 0}
-          scales={scales}
-          rotations={rotations}
-          onRate={onRate}
-        />
-      ))}
-    </Animated.View>
-  );
-};
+//   return (
+//     <Animated.View className={"flex-row items-center justify-center gap-2"}>
+//       {emojis.map((emoji, index) => (
+//         <EmojiItem
+//           key={index}
+//           index={index}
+//           emoji={emoji}
+//           rating={rating || 0}
+//           scales={scales}
+//           rotations={rotations}
+//           onRate={onRate}
+//         />
+//       ))}
+//     </Animated.View>
+//   );
+// };
 
 // hooks/useEmojiSharedValues.ts
 
@@ -480,11 +499,8 @@ export const EmojiRating = ({ emojis, rating, onRate }: EmojiRatingProps) => {
           rating={rating || 0}
           scales={scales}
           rotations={rotations}
-          onRate={(e) => {
-            // log({e})
-            const rate = e === 1 ? 3 : e === 2 ? 5 : e;
-            onRate?.(rate);
-            // const rate = FEEDBACK_EMOJIS.map(e => e === emoji)
+          onRate={(selected) => {
+            onRate?.(scaleEmojiRatingToFive(selected, emojis.length));
           }}
         />
       ))}

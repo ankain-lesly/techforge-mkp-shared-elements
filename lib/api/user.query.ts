@@ -1,20 +1,7 @@
 import { makeRequest } from "@/@package/shared/lib/api/utils/api-fetch";
+import { useAuth } from "@/@package/shared/stores/auth-store";
 import { CartItem, User, Vendor } from "@/@package/shared/types/schema";
-import { useAuth } from "@/stores/auth-store";
 import { useMutation, useQuery } from "@tanstack/react-query";
-
-// // Get shop by name
-// export const useGetUsers = (filterQry?: string) => {
-//   return useQuery({
-//     queryKey: ["users"],
-//     queryFn: async () => {
-//       return await makeRequest<User[]>(
-//         "GET",
-//         `/users${filterQry ? `?${filterQry}` : ""}`
-//       );
-//     },
-//   });
-// };
 
 // Change Password
 type ChangePasswordFormData = {
@@ -53,7 +40,10 @@ export const useGetCurrentUser = () => {
     queryKey: ["users", "me"],
     queryFn: async () => {
       const data = await makeRequest<User>("GET", "/users/me");
-      if (data) updateUser(data);
+      if (data) {
+        const { vendor, driver, ...user } = data;
+        updateUser(user);
+      }
       return data;
     },
     staleTime: 5 * 60 * 1000,
@@ -105,30 +95,42 @@ export const useGetUserAnalytics = () => {
   });
 };
 
-// Update user profile photo
-export const useUpdateUserProfilePhoto = () => {
-  const config = {
-    headers: {
-      "Content-Type": "multipart/form-data",
-    },
-  };
+/**
+ * Upload user profile photo
+ * Endpoint: POST /users/profile-photo
+ */
+export const useUploadUserProfilePhoto = () => {
+  const updateUser = useAuth((s) => s.updateUser);
+
   return useMutation({
-    mutationFn: async (data: any) => {
-      return await makeRequest("POST", `/users/profile-photo`, data, config);
+    mutationFn: async (formData: FormData) =>
+      await makeRequest<User>("POST", "/users/profile-photo", formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+      }),
+    onSuccess: (response) => {
+      if (response) {
+        const { vendor, driver, ...user } = response;
+        updateUser(user);
+      }
     },
   });
 };
 
-type UserProfileInput = Partial<User>; // {}
-// Update user profile
+/**
+ * Update user profile
+ * Endpoint: PUT /users/profile
+ */
 export const useUpdateUserProfile = () => {
-  const { updateUser } = useAuth();
+  const updateUser = useAuth((s) => s.updateUser);
+
   return useMutation({
-    mutationFn: async (data: UserProfileInput) => {
-      return await makeRequest<User>("PUT", `/users/profile`, data);
-    },
+    mutationFn: async (data: Partial<User>) =>
+      await makeRequest<User>("PUT", "/users/profile", data),
     onSuccess: (response) => {
-      updateUser(response);
+      if (response) {
+        const { vendor, driver, ...user } = response;
+        updateUser(user);
+      }
     },
   });
 };

@@ -4,7 +4,9 @@ import React, { ReactNode } from "react";
 
 import AnimatedTimer from "@/@package/shared/components/ui/animated-timer";
 import { DeliveryStatusBadge } from "@/@package/shared/components/ui/delivery-status-badge";
+import { useDistanceMatrix } from "@/@package/shared/hooks/useDistanceMatrix";
 import { useThemeColor } from "@/@package/shared/hooks/useThemeColor";
+import { useLocation } from "@/@package/shared/hooks/useUserLocation";
 import {
   DeliveryContextActionsKeys,
   getDeliveryPrimaryAction,
@@ -14,10 +16,12 @@ import { shadows } from "@/@package/shared/lib/styles.util";
 import {
   calculateDeliverySummary,
   cn,
+  formatDate,
   getTimeAgo,
 } from "@/@package/shared/lib/utils";
 import { Delivery } from "@/@package/shared/types/schema";
 import { Feather, Ionicons, MaterialIcons } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
 import {
   RefreshControl,
   ScrollView,
@@ -25,13 +29,9 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-// import DeliveryMap from "../../map/delivery-map";
-import { useDistanceMatrix } from "@/@package/shared/hooks/useDistanceMatrix";
-import { useLocation } from "@/@package/shared/hooks/useUserLocation";
-import { useRouter } from "expo-router";
+import { DeliveryMapPreview } from "../../map/delivery-map-preview";
 import { CustomerCard, VendorCard } from "../orders/logistics-card";
 import { OrderItemsList } from "../orders/order-items-list";
-import DeliveryTimeline from "./delivery-timeline";
 // import { useDeliveryActions } from "./useDeliveryActions";
 import { RenderXAFCard } from "../../common";
 
@@ -52,7 +52,6 @@ export function DeliveryDetailContentV2({
 }: Props) {
   const { colors } = useThemeColor();
   const router = useRouter();
-
   // const { handleMenuAction } = useDeliveryActions(delivery, {
   //   ...DELIVERY_ACTIONS_CONFIG,
   // });
@@ -71,6 +70,19 @@ export function DeliveryDetailContentV2({
     delivery.status === "accepted" ||
     delivery.status === "pending";
 
+  const pickupCoords = pickupLocation
+    ? {
+        latitude: Number(pickupLocation.latitude),
+        longitude: Number(pickupLocation.longitude),
+      }
+    : null;
+  const dropoffCoords = dropoffLocation
+    ? {
+        latitude: Number(dropoffLocation.latitude),
+        longitude: Number(dropoffLocation.longitude),
+      }
+    : null;
+
   const targetLocation = needsPickup ? pickupLocation : dropoffLocation;
   const destination = targetLocation
     ? {
@@ -86,10 +98,31 @@ export function DeliveryDetailContentV2({
 
   if (!delivery) return null;
 
-  const action = getDeliveryPrimaryAction(delivery.status);
+  const action = getDeliveryPrimaryAction(delivery);
   const isAcceptable = !isStatusAfter(delivery.status, "accepted");
+  const isScheduledHold =
+    delivery.type === "scheduled" && delivery.status === "accepted";
+  const countdownTarget =
+    isScheduledHold && delivery.scheduledWindows?.startAt
+      ? delivery.scheduledWindows.startAt
+      : delivery.deliveryTime;
+  const showCountdown =
+    !!countdownTarget &&
+    (isAcceptable || isScheduledHold) &&
+    delivery.type === "scheduled";
 
   const summary = calculateDeliverySummary(delivery);
+
+  const netCodFee = Math.max(
+    0,
+    Math.round(
+      Number(delivery.deliveryFee || 0) - Number(delivery.discount || 0),
+    ),
+  );
+  const showCodCollectionBanner =
+    delivery.feePaymentMethod === "cash_on_delivery" &&
+    delivery.feePaymentStatus === "pending" &&
+    netCodFee > 0;
 
   // const isTrackingDelivery = isStatusAfter(delivery.status, "accepted");
   // if (isTrackingDelivery && !userLocation) {
@@ -110,126 +143,203 @@ export function DeliveryDetailContentV2({
           <RefreshControl refreshing={isRefreshing} onRefresh={handleRefresh} />
         }
         className="flex-1"
-        contentContainerClassName="gap-4"
+        contentContainerClassName="gap-4 pb-20"
         showsVerticalScrollIndicator={false}>
-        {/* BLOCK: --- */}
-        {/* Delivery Map */}
-        {/* <DeliveryMap
-          driver={origin}
-          pickup={origin}
-          dropoff={destination}
-          mode="pickup"
-          height={340}
-        /> */}
-
-        {/* Map Placeholder */}
+        {/* Delivery Map preview — tap to open full navigation */}
         <View
           style={{ height: 340 }}
-          className="rounded-2xl w-full items-center justify-center border border-border overflow-hidden bg-background-primary">
-          <View className="absolute inset-0 items-center justify-center opacity-10">
-            <MaterialIcons name="map" size={100} color={colors.foreground} />
-          </View>
-        </View>
-
-        {/* Header Amount Stats */}
-        <View className="px-6 py-6 border-b border-b-border bg-card relative overflow-hidden">
-          {/* Header Loader */}
-          {isRefreshing && (
-            <View className="absolute top-0 left-0 right-0 h-1 bg-primary/10 overflow-hidden">
-              <View className="h-full bg-primary w-1/3 animate-pulse" />
+          className="rounded-2xl w-full overflow-hidden border border-border bg-background-primary">
+          {pickupCoords || dropoffCoords ? (
+            <>
+              <DeliveryMapPreview
+                driver={userLocation}
+                pickup={pickupCoords}
+                dropoff={dropoffCoords}
+                pickupLogoUrl={delivery.vendor?.logoUrl}
+                mode={needsPickup ? "pickup" : "dropoff"}
+                active={isStatusAfter(delivery.status, "accepted")}
+              />
+              {/* Tap-to-expand affordance */}
+              <View className="absolute bottom-3 right-3 flex-row items-center gap-1.5 bg-background/90 px-3 py-1.5 rounded-full">
+                <Feather
+                  name="maximize-2"
+                  size={12}
+                  color={colors.foreground}
+                />
+                <ThemeText className="text-xs font-semibold text-foreground">
+                  Navigate
+                </ThemeText>
+              </View>
+            </>
+          ) : (
+            <View className="flex-1 items-center justify-center">
+              <View className="absolute inset-0 items-center justify-center opacity-10">
+                <MaterialIcons
+                  name="map"
+                  size={100}
+                  color={colors.foreground}
+                />
+              </View>
             </View>
           )}
+        </View>
 
-          <View className="flex-row justify-between items-start">
-            <View className="flex-1">
-              <View className="mb-4">
-                <ThemeText className="text-xs font-bold text-foreground-muted uppercase tracking-widest mb-1">
-                  Potential Earnings
-                </ThemeText>
-                <View className="flex-row items-baseline gap-1">
-                  <RenderXAFCard
-                    amount={summary?.driverEarnings}
-                    toFixed
-                    xafClassName="text-xl font-bold"
-                    amtClassName="text-3xl font-black text-foreground fx__nt-raleway-bold"
-                  />
-                </View>
+        <View>
+          {/* Header Amount Stats */}
+          <View className="px-6 py-2 border-b border-b-border bg-card relative overflow-hidden">
+            {/* Header Loader */}
+            {isRefreshing && (
+              <View className="mb-3 h-1 bg-primary/10 overflow-hidden">
+                <View className="h-full bg-primary w-1/3 animate-pulse" />
               </View>
+            )}
 
-              {/* Real-time Route Stats */}
-              <View className="flex-row items-center gap-3">
-                <View className="flex-row items-center gap-1.5 bg-foreground/5 px-2.5 py-1.5 rounded-xl">
-                  <Ionicons name="location" size={12} color={colors.primary} />
-                  <Text className="text-xs text-foreground font-bold">
-                    {routeInfo?.distance
-                      ? routeInfo.distance.text
-                      : `${delivery.distance || 0} km`}
-                  </Text>
-                </View>
-                <View className="flex-row items-center gap-1.5 bg-foreground/5 px-2.5 py-1.5 rounded-xl">
-                  <Ionicons name="time" size={12} color="#10B981" />
-                  <Text className="text-xs text-foreground font-bold">
-                    {routeInfo?.duration
-                      ? routeInfo.duration.text
-                      : `${delivery.duration || 0} min`}
-                  </Text>
-                </View>
-                <View className="flex-row items-center gap-1.5 bg-foreground/5 px-2.5 py-1.5 rounded-xl">
-                  <Feather
-                    name="calendar"
-                    size={12}
-                    color={colors.foregroundMuted}
-                  />
-                  <Text className="text-xs text-foreground font-bold">
-                    {getTimeAgo(delivery.assignedAt || delivery.createdAt)}
-                  </Text>
-                </View>
-              </View>
-            </View>
-
-            {isAcceptable && delivery.deliveryTime && (
-              <View className="items-end">
-                <View
-                  className={cn(
-                    "relative px-3 py-2 rounded-2xl overflow-hidden items-center justify-center min-w-20",
-                    new Date(delivery.deliveryTime).getTime() < Date.now()
-                      ? "bg-destructive/10"
-                      : "bg-primary/10",
-                  )}>
-                  <AnimatedTimer
-                    deliveryTime={delivery.deliveryTime}
-                    className={cn(
-                      "absolute inset-0",
-                      new Date(delivery.deliveryTime).getTime() < Date.now()
-                        ? "bg-destructive/20"
-                        : "bg-primary/20",
-                    )}
-                  />
-                  <ThemeText
-                    className={cn(
-                      "text-[10px] font-black uppercase tracking-tighter mb-0.5",
-                      new Date(delivery.deliveryTime).getTime() < Date.now()
-                        ? "text-destructive"
-                        : "text-primary",
-                    )}>
-                    {new Date(delivery.deliveryTime).getTime() < Date.now()
-                      ? "Expired"
-                      : "Time Left"}
+            {delivery.type === "scheduled" && (
+              <View className="mb-3 bg-warning/15 border-l-4 border-warning rounded-xl px-3 py-2 flex-row items-center gap-3">
+                <Feather name="clock" color={colors.warning} size={18} />
+                <View>
+                  <ThemeText className="text-warning font-semibold text-base">
+                    Scheduled: {formatDate(delivery.deliveryTime)}
                   </ThemeText>
-                  <Text
-                    className={cn(
-                      "text-xs font-bold",
-                      new Date(delivery.deliveryTime).getTime() < Date.now()
-                        ? "text-destructive"
-                        : "text-foreground",
-                    )}>
-                    {getTimeAgo(delivery.deliveryTime)}
-                  </Text>
+                  <ThemeText className="text-xs text-foreground-muted">
+                    Accept now, start closer to the scheduled time.
+                  </ThemeText>
                 </View>
               </View>
             )}
           </View>
+
+          <View className="px-6 py-4 border-b border-b-border bg-card relative overflow-hidden">
+            {showCountdown && countdownTarget && (
+              <AnimatedTimer
+                deliveryTime={countdownTarget}
+                className={cn(
+                  "absolute inset-0",
+                  new Date(countdownTarget).getTime() < Date.now()
+                    ? "bg-destructive/20"
+                    : "bg-primary/20",
+                )}
+              />
+            )}
+
+            <View className="flex-row justify-between items-start">
+              <View className="flex-1">
+                <View className="mb-4">
+                  <ThemeText className="text-xs font-bold text-foreground-muted uppercase tracking-widest mb-1">
+                    Potential Earnings
+                  </ThemeText>
+                  <View className="flex-row items-baseline gap-1">
+                    <RenderXAFCard
+                      amount={summary?.driverEarnings}
+                      toFixed
+                      xafClassName="text-xl font-bold"
+                      amtClassName="text-3xl font-black text-foreground fx__nt-raleway-bold"
+                    />
+                  </View>
+                </View>
+
+                {/* Real-time Route Stats */}
+                <View className="flex-row items-center gap-3">
+                  <View className="flex-row items-center gap-1.5 bg-foreground/5 px-2.5 py-1.5 rounded-xl">
+                    <Ionicons
+                      name="location"
+                      size={12}
+                      color={colors.primary}
+                    />
+                    <Text className="text-xs text-foreground font-bold">
+                      {routeInfo?.distance
+                        ? routeInfo.distance.text
+                        : `${delivery.distance || 0} km`}
+                    </Text>
+                  </View>
+                  <View className="flex-row items-center gap-1.5 bg-foreground/5 px-2.5 py-1.5 rounded-xl">
+                    <Ionicons name="time" size={12} color="#10B981" />
+                    <Text className="text-xs text-foreground font-bold">
+                      {routeInfo?.duration
+                        ? routeInfo.duration.text
+                        : `${delivery.duration || 0} min`}
+                    </Text>
+                  </View>
+                  <View className="flex-row items-center gap-1.5 bg-foreground/5 px-2.5 py-1.5 rounded-xl">
+                    <Feather
+                      name="calendar"
+                      size={12}
+                      color={colors.foregroundMuted}
+                    />
+                    <Text className="text-xs text-foreground font-bold">
+                      {getTimeAgo(delivery.assignedAt || delivery.createdAt)}
+                    </Text>
+                  </View>
+                </View>
+              </View>
+
+              {showCountdown && countdownTarget && (
+                <View className="items-end">
+                  <View
+                    className={cn(
+                      "relative px-3 py-2 rounded-2xl overflow-hidden items-center justify-center min-w-20",
+                      new Date(countdownTarget).getTime() < Date.now()
+                        ? "bg-destructive/10"
+                        : "bg-primary/10",
+                    )}>
+                    <AnimatedTimer
+                      deliveryTime={countdownTarget}
+                      className={cn(
+                        "absolute inset-0",
+                        new Date(countdownTarget).getTime() < Date.now()
+                          ? "bg-destructive/20"
+                          : "bg-primary/20",
+                      )}
+                    />
+                    <ThemeText
+                      className={cn(
+                        "text-[10px] font-black uppercase tracking-tighter mb-0.5",
+                        new Date(countdownTarget).getTime() < Date.now()
+                          ? "text-destructive"
+                          : "text-primary",
+                      )}>
+                      {isScheduledHold
+                        ? new Date(countdownTarget).getTime() < Date.now()
+                          ? "Start Now"
+                          : "Starts In"
+                        : new Date(countdownTarget).getTime() < Date.now()
+                          ? "Expired"
+                          : "Time Left"}
+                    </ThemeText>
+                    <Text
+                      className={cn(
+                        "text-xs font-bold",
+                        new Date(countdownTarget).getTime() < Date.now()
+                          ? "text-destructive"
+                          : "text-foreground",
+                      )}>
+                      {getTimeAgo(countdownTarget)}
+                    </Text>
+                  </View>
+                </View>
+              )}
+            </View>
+          </View>
         </View>
+
+        {showCodCollectionBanner ? (
+          <View className="mx-6 mt-4 bg-warning/15 border-l-4 border-warning rounded-xl px-3 py-2 flex-row gap-3 items-center">
+            <Feather name="dollar-sign" size={18} color={colors.warning} />
+            <View className="flex-1">
+              <ThemeText className="text-base font-bold text-warning tracking-wider">
+                Cash on delivery
+              </ThemeText>
+              <ThemeText className="text-xs text-foreground-muted">
+                Collect delivery fee in cash from the customer at dropoff.
+              </ThemeText>
+            </View>
+            <RenderXAFCard
+              amount={netCodFee}
+              amtClassName="text-foreground font-bold text-lg"
+              xafClassName="text-xs text-foreground-muted"
+            />
+          </View>
+        ) : null}
 
         {/* SECTION: Pickup and Delivery Details */}
         <VendorCard
@@ -246,7 +356,7 @@ export function DeliveryDetailContentV2({
         {/* Order Items */}
         <OrderItemsList order={delivery.order!} />
 
-        <DeliveryTimeline order={delivery?.order} delivery={delivery} />
+        {/* <DeliveryTimeline order={delivery?.order} delivery={delivery} /> */}
         {children}
       </ScrollView>
       {/* HEADER INFO */}

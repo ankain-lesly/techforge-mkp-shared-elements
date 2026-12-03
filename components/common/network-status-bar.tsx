@@ -1,23 +1,43 @@
-import useDeviceNetInfo from "@/@package/shared/hooks/useDeviceNetInfo";
 import { Feather } from "@expo/vector-icons";
 import React, { useEffect } from "react";
-import { Alert, Animated, View } from "react-native";
+import { Animated, Linking, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BOTTOM_TABBAR_HEIGHT } from "../../constants";
+import useDeviceNetInfo from "../../hooks/useDeviceNetInfo";
 import { useThemeColor } from "../../hooks/useThemeColor";
 import Button from "../ui/button";
 import { ThemeText } from "../ui/theme-text";
 
+/** Plain offline-banner fills — muted red tint, not full destructive */
+const NETWORK_OFFLINE_COLORS = {
+  light: {
+    background: "#F2DEDE",
+    icon: "#AD4F4F",
+  },
+  dark: {
+    background: "#322628",
+    icon: "#E08A8A",
+  },
+} as const;
+
+async function openNetworkSettings() {
+  await Linking.openSettings();
+}
+
 export default function NetworkStatusBar() {
   const { isConnected } = useDeviceNetInfo();
   const insets = useSafeAreaInsets();
-  const { colors } = useThemeColor();
+  const { theme } = useThemeColor();
+  const offlineColors =
+    theme === "dark"
+      ? NETWORK_OFFLINE_COLORS.dark
+      : NETWORK_OFFLINE_COLORS.light;
 
   const slideAnim = React.useRef(new Animated.Value(0)).current;
   const opacityAnim = React.useRef(new Animated.Value(0)).current;
 
   const SHAPE_HEIGHT = BOTTOM_TABBAR_HEIGHT;
-  const FINAL_TRANSFORM_Y = insets.bottom + SHAPE_HEIGHT + 100;
+  const FINAL_TRANSFORM_Y = insets.bottom + SHAPE_HEIGHT + 80;
 
   // const [isVisible, setIsVisible] = useState(false);
 
@@ -72,9 +92,6 @@ export default function NetworkStatusBar() {
 
   if (isConnected) return null;
 
-  const textHeight = 30;
-
-  // if (!isVisible) return null;
   return (
     <Animated.View
       className="z-50 px-8 absolute w-full items-center justify-center"
@@ -88,15 +105,14 @@ export default function NetworkStatusBar() {
       <View
         style={{
           height: SHAPE_HEIGHT,
+          backgroundColor: offlineColors.background,
         }}
-        className="max-w-xs flex-row items-center justify-between px-5 pr-3 rounded-3xl gap-4 bg-destructive/70">
-        <View
-          className="bg-destructive__rounded-2xl_px-4 flex-row items-center justify-center"
-          style={{
-            height: textHeight,
-          }}>
-          <Feather name="wifi-off" size={16} color={colors.foreground} />
-          <ThemeText className="font-medium ml-2">No Connections</ThemeText>
+        className="max-w-xs flex-row items-center justify-between px-5 pr-3 rounded-3xl gap-4">
+        <View className="flex-row items-center justify-center">
+          <Feather name="wifi-off" size={16} color={offlineColors.icon} />
+          <ThemeText className="font-medium ml-2 text-foreground">
+            No Connections
+          </ThemeText>
         </View>
 
         {/* Right Actions */}
@@ -105,7 +121,7 @@ export default function NetworkStatusBar() {
             size="xs"
             text={"Set"}
             onPress={() => {
-              Alert.alert("Open Mobile Network settings to enable connection");
+              void openNetworkSettings();
             }}
             variant="theme"
           />

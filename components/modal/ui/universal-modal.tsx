@@ -97,7 +97,7 @@ export default function UniversalModal({
 
   return (
     <CustomModalWrapper
-      className={cn(`max-w-sm mx-auto p-2 rounded-3xl w-full`, className)}
+      className={cn(`max-w-sm mx-auto rounded-3xl w-full`, className)}
       contentClassName={contentClassName}>
       {type === "success" && <SuccessHeader />}
 
@@ -142,7 +142,7 @@ export default function UniversalModal({
       {!!actions.length && (
         <View
           className={cn(
-            "flex-row justify-end gap-4 flex-wrap mt-4",
+            "flex-row justify-end gap-4 flex-wrap mt-8",
             type === "success" && "justify-center",
           )}>
           {actions.map((action, index) => {
@@ -156,7 +156,7 @@ export default function UniversalModal({
                   actions.length > 1 ? "" : "w-full f__lex-1",
                 )}
                 textClassName={cn(
-                  "text-lg text-bold text-primary",
+                  "text-sm text-bold text-primary",
                   action.textClassName || variantStyles.textClassName,
                 )}
                 // variant={action.variant || "ghost"}

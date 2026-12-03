@@ -8,6 +8,8 @@ import { View, ViewProps } from "react-native";
 export interface ScreenErrorStateProps extends ViewProps {
   title?: string;
   description?: string;
+  /** Custom illustration (e.g. app SVG). Takes precedence over built-in network art. */
+  illustration?: React.ReactNode;
   onRetry?: () => void;
   retryLabel?: string;
   showIllustration?: boolean;
@@ -16,6 +18,7 @@ export interface ScreenErrorStateProps extends ViewProps {
 export function ScreenErrorState({
   title = "Something went wrong",
   description = "We could not load this content. Please try again.",
+  illustration,
   onRetry,
   retryLabel = "Try again",
   showIllustration = true,
@@ -29,7 +32,9 @@ export function ScreenErrorState({
       style={style}
       {...props}
     >
-      {showIllustration ? (
+      {illustration ? (
+        <View className="mb-4 items-center">{illustration}</View>
+      ) : showIllustration ? (
         <Illustration variant="network" className="mb-4" />
       ) : null}
       <ThemeText className="text-lg font-bold text-foreground text-center mb-2">

@@ -211,6 +211,30 @@ export const acceptDeliveryRequestFunc = async ({
 };
 
 // ==========================
+// Start Scheduled Delivery
+// ==========================
+export const useStartScheduledDelivery = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: startScheduledDeliveryFunc,
+    onSuccess: (_, variables) => {
+      handleRevalidateQueries(queryClient, variables.deliveryId);
+    },
+  });
+};
+
+export const startScheduledDeliveryFunc = async ({
+  deliveryId,
+}: {
+  deliveryId: string;
+}) => {
+  return await makeRequest<Delivery>(
+    "POST",
+    `/deliveries/${deliveryId}/start-scheduled`,
+  );
+};
+
+// ==========================
 // Reject Delivery Request
 // ==========================
 export const useRejectDeliveryRequest = () => {
@@ -243,6 +267,34 @@ export const rejectDeliveryRequestFunc = async ({
       reason: notes || "Driver declined via notification",
     },
   );
+};
+
+// ==========================
+// Driver Arrived (pickup or dropoff)
+// ==========================
+export type DriverArrivedLocationType = "pickup" | "dropoff";
+
+export const useDriverArrived = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({
+      deliveryId,
+      locationType,
+    }: {
+      deliveryId: string;
+      locationType: DriverArrivedLocationType;
+    }) => {
+      return await makeRequest<Delivery>(
+        "POST",
+        `/deliveries/${deliveryId}/arrived`,
+        { locationType },
+      );
+    },
+    onSuccess: (_, variables) => {
+      handleRevalidateQueries(queryClient, variables.deliveryId);
+    },
+  });
 };
 
 // ==========================

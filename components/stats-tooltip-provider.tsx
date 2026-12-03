@@ -1,5 +1,6 @@
 import { useAppHealth } from "@/@package/shared/lib/api/app.query";
 import { storageUtil } from "@/@package/shared/lib/storage-util";
+import { useAuth } from "@/@package/shared/stores/auth-store";
 import { Feather } from "@expo/vector-icons";
 import { useEffect, useState } from "react";
 import { TouchableOpacity, View } from "react-native";
@@ -21,7 +22,8 @@ const STATS_EXPAND_STATE_KEY = "app:stats:isExpanded";
 
 export default function StatsTooltipProvider() {
   const { data, refetch, isLoading, isRefetching } = useAppHealth();
-  const { isConnected } = useWebSocket();
+  const { isConnected, reconnect } = useWebSocket();
+  const { user } = useAuth();
 
   const [isExpanded, setIsExpanded] = useState<boolean | null>(null);
   // const styleClrLight = useResolveClassNames("text-background")
@@ -147,14 +149,32 @@ export default function StatsTooltipProvider() {
             </TouchableOpacity>
 
             {/* WebSocket Status */}
-            <View
+            <TouchableOpacity
+              onPress={() => reconnect()}
               className={`w-10 h-10 rounded-full ${isConnected ? "bg-success" : "bg-destructive"} items-center justify-center`}>
               <Feather
                 name={isConnected ? "wifi" : "wifi-off"}
                 size={16}
                 style={styleClrDark}
               />
-            </View>
+            </TouchableOpacity>
+
+            {/* User */}
+            {/* App Health Status */}
+            <TouchableOpacity
+              className={`w-10 h-10 rounded-full items-center justify-center ${user ? "bg-secondary" : "bg-foreground-muted"}`}
+              onPress={() => log({ user })}
+              activeOpacity={0.8}>
+              <Animated.View style={healthIconAnimatedStyle}>
+                <Feather
+                  name={user ? "user-check" : "user-x"}
+                  size={18}
+                  style={{
+                    ...styleClrDark,
+                  }}
+                />
+              </Animated.View>
+            </TouchableOpacity>
 
             {/* Theme Switch */}
             <View className="min-w-10">

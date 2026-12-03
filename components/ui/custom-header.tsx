@@ -1,7 +1,7 @@
 import { useThemeColor } from "@/@package/shared/hooks/useThemeColor";
 import { getBoxShadowStyle } from "@/@package/shared/lib/styles.util";
 import { cn } from "@/@package/shared/lib/utils";
-import { Feather, Ionicons } from "@expo/vector-icons";
+import { Ionicons } from "@expo/vector-icons";
 import { DrawerActions } from "@react-navigation/native";
 import { Href, useNavigation, useRouter } from "expo-router";
 import React, { ReactNode } from "react";
@@ -16,7 +16,7 @@ import {
   NativeSafeAreaViewProps,
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
-import { useNotifications } from "../../hooks/useNotifications";
+import { useUnreadCount } from "../../hooks/useNotifications";
 import { BarsIcon } from "../icons";
 import HeaderContainer from "./header-container";
 import { ThemeText } from "./theme-text";
@@ -97,7 +97,7 @@ export const CustomHeader: React.FC<HeaderProps> = ({
   className,
   showBorder = true,
   sticky = false,
-  elevation = 1,
+  elevation = 0,
   backHref,
   onBack,
   topInsets = true,
@@ -136,8 +136,7 @@ export const CustomHeader: React.FC<HeaderProps> = ({
         showBorder && `border-b border-border`,
         sticky && "sticky top-0 z-50",
         className,
-      )}
-    >
+      )}>
       {/* Top Insets */}
       {topInsets && (
         <View
@@ -185,8 +184,7 @@ export const CustomHeader: React.FC<HeaderProps> = ({
               <TouchableOpacity
                 onPress={handleBack}
                 className="p-2 -mx-2_ min-h-11 min-w-11 items-center justify-center"
-                accessibilityLabel="Go back"
-              >
+                accessibilityLabel="Go back">
                 <Ionicons
                   name="arrow-back"
                   size={20}
@@ -201,14 +199,12 @@ export const CustomHeader: React.FC<HeaderProps> = ({
         {/* Center Content */}
         {!bigTitle && (
           <View
-            className={`flex-1 justify-center ${centerTitle ? "items-center" : ""}`}
-          >
+            className={`flex-1 justify-center ${centerTitle ? "items-center" : ""}`}>
             {typeof title === "string" ? (
               <Text
                 className={`text-foreground-primary ${subtitle ? "mb-[-4px]" : ""}`}
                 style={{ fontSize: 20 }}
-                numberOfLines={1}
-              >
+                numberOfLines={1}>
                 {title}
               </Text>
             ) : (
@@ -218,8 +214,7 @@ export const CustomHeader: React.FC<HeaderProps> = ({
             {subtitle && (
               <Text
                 className="text-base text-foreground-muted"
-                numberOfLines={1}
-              >
+                numberOfLines={1}>
                 {subtitle}
               </Text>
             )}
@@ -238,8 +233,7 @@ export const CustomHeader: React.FC<HeaderProps> = ({
           <View className={`flex-1 `}>
             {title && (
               <Text
-                className={`text-2xl font-semibold text-foreground-primary`}
-              >
+                className={`text-2xl font-semibold text-foreground-primary`}>
                 {title}
               </Text>
             )}
@@ -254,8 +248,7 @@ export const CustomHeader: React.FC<HeaderProps> = ({
       {contentBottom && (
         <HeaderContainer
           noBackground
-          className={`px-6 pt-0 ${contentBottomClassName}`}
-        >
+          className={`px-6 pt-0 ${contentBottomClassName}`}>
           <View className="w-full">{contentBottom}</View>
         </HeaderContainer>
       )}
@@ -290,8 +283,7 @@ export const DrawerButton = ({
   return (
     <TouchableOpacity
       onPress={openDrawer}
-      className={cn("flex-row gap-x-4 items-center", className)}
-    >
+      className={cn("flex-row gap-x-4 items-center", className)}>
       {/* {showIcon && <MaterialIcons name="menu" size={24} color={colors.foreground} />} */}
       {/* {showIcon && <Avatar uri={user?.avatarUrl} />} */}
       {showIcon && (
@@ -315,17 +307,27 @@ interface NotificationButtonProps {
 export const NotificationButton = ({ href }: NotificationButtonProps) => {
   const router = useRouter();
   const { colors } = useThemeColor();
-  const { unreadCount } = useNotifications();
+  const unreadCount = useUnreadCount();
 
   return (
-    <Pressable
-      onPress={() => router.push(href)}
-      className="relative p-2 rounded-lg _bg-background-primary"
-    >
-      {/* <MaterialIcons name="notifications-active" size={24} color={colors.foregroundMuted} /> */}
-      <Feather name="bell" size={22} color={colors.foregroundPrimary} />
+    <Pressable onPress={() => router.push(href)} className="relative px-2">
+      <Ionicons
+        name="notifications-outline"
+        size={24}
+        color={colors.foregroundPrimary}
+      />
+      {/* Notification Bubble */}
       {unreadCount > 0 && (
-        <View className="absolute top-0 right-0 w-2 h-2 bg-destructive/70 rounded-full" />
+        <View
+          className="absolute w-4 h-4 bg-destructive rounded-full border border-white items-center justify-center"
+          style={{
+            top: -2,
+            right: 4,
+          }}>
+          <Text className="text-white text-[10px] font-bold">
+            {unreadCount > 9 ? "9+" : unreadCount}
+          </Text>
+        </View>
       )}
     </Pressable>
   );

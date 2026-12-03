@@ -4,8 +4,7 @@ import {
 } from "@/@package/shared/lib/api/utils/api-fetch";
 import {
   SupportMessage,
-  SupportTicket,
-  TicketPriority,
+  SupportTicket
 } from "@/@package/shared/types/schema";
 import {
   useInfiniteQuery,
@@ -41,6 +40,7 @@ export interface CreateTicketInput {
   priority?: string;
   attachments?: string[];
   orderId?: string;
+  deliveryId?: string;
   vendorId?: string;
 }
 
@@ -107,7 +107,7 @@ export const useGetTicketMessages = (
       );
     },
     enabled: !!ticketId,
-    // refetchInterval: refetchInterval ?? false,
+    refetchInterval: refetchInterval ?? false,
   });
 };
 
@@ -208,87 +208,60 @@ export const useCloseTicket = () => {
         "PATCH",
         `/support/tickets/${ticketId}/close`,
       ),
-    onSuccess: () => {
+    onSuccess: (_data, ticketId) => {
       queryClient.invalidateQueries({ queryKey: ["tickets"] });
+      queryClient.invalidateQueries({ queryKey: ["ticket", ticketId] });
       queryClient.invalidateQueries({ queryKey: ["support-stats"] });
     },
   });
 };
 
-// ============= HELPER FUNCTIONS =============
-
-/**
- * Get priority color class
- */
-export const getPriorityColor = (priority: TicketPriority): string => {
-  switch (priority) {
-    case "urgent":
-      return "text-red-600 bg-red-50 border-red-200";
-    case "high":
-      return "text-orange-600 bg-orange-50 border-orange-200";
-    case "medium":
-      return "text-yellow-600 bg-yellow-50 border-yellow-200";
-    case "low":
-      return "text-blue-600 bg-blue-50 border-blue-200";
-    default:
-      return "text-gray-600 bg-gray-50 border-gray-200";
-  }
-};
-
-/**
- * Get priority icon
- */
-export const getPriorityIcon = (priority: string): string => {
-  return PRIORITY_LEVELS.find((p) => p.value === priority)?.icon ?? "📝";
-};
-
-/**
- * Get status color class
- */
-export const getStatusColor = (status: string): string => {
+export function ticketStatusStyles(status: string): string {
   switch (status) {
     case "open":
-      return "bg-blue-100 text-blue-800";
+      return "bg-primary/15 text-primary";
     case "in_progress":
-      return "bg-yellow-100 text-yellow-800";
+      return "bg-warning/15 text-warning";
     case "resolved":
-      return "bg-green-100 text-green-800";
+      return "bg-success/15 text-success";
     case "closed":
-      return "bg-gray-100 text-gray-800";
+      return "bg-foreground-muted/15 text-foreground-muted";
     case "cancelled":
-      return "bg-red-100 text-red-800";
+      return "bg-destructive/15 text-destructive";
     default:
-      return "bg-gray-100 text-gray-800";
+      return "bg-foreground-muted/15 text-foreground-muted";
   }
-};
+}
+
+export function formatMessageTime(iso: string): string {
+  const d = new Date(iso);
+  const now = new Date();
+  if (d.toDateString() === now.toDateString()) {
+    return d.toLocaleTimeString(undefined, {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  }
+  return d.toLocaleDateString(undefined, {
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
 
 /**
- * Format status text
+ * Support ticket categories for drivers
  */
-export const formatStatus = (status: string): string => {
-  return status
-    .split("_")
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
-};
-
-/**
- * Get category display name
- */
-// export const getCategoryName = (category: string): string => {
-//   const categories: Record<string, string> = {
-//     payment_problems: "Payment Issues",
-//     app_technical_issues: "Technical Issues",
-//     vendor_onboarding: "Onboarding Help",
-//     account_issues: "Account Problems",
-//     feedback_suggestion: "Feedback & Suggestions",
-//     delivery_issues: "Delivery Problems",
-//     order_problems: "Order Issues",
-//     general_inquiry: "General Inquiry",
-//     other: "Other",
-//   };
-//   return categories[category] || category;
-// };
+export const DRIVER_TICKET_CATEGORIES = [
+  { value: "delivery_issues", label: "Active delivery" },
+  { value: "payment_problems", label: "Earnings & payouts" },
+  { value: "app_technical_issues", label: "GPS / app issues" },
+  { value: "account_issues", label: "Account & documents" },
+  { value: "feedback_suggestion", label: "Feedback" },
+  { value: "general_inquiry", label: "General" },
+  { value: "other", label: "Other" },
+];
 
 /**
  * Support ticket categories for vendors

@@ -338,6 +338,60 @@ export function isTerminalDeliveryStatus(status: DeliveryStatus): boolean {
   return EXCEPTION_STATUSES.includes(status);
 }
 
+/** True while driver navigation should publish GPS and compute live routes */
+export function shouldRunLiveNavigation(
+  status: DeliveryStatus,
+  delivery?: Pick<Delivery, "type">,
+): boolean {
+  if (isTerminalDeliveryStatus(status)) return false;
+  if (delivery?.type === "scheduled" && status === "accepted") return false;
+  return !isStatusAtOrAfter(status, "delivered");
+}
+
+// const DRIVER_REQUEST_POOL_STATUSES: DeliveryStatus[] = [
+//   "pending",
+//   "confirmed",
+//   "assigned",
+// ];
+
+// const DRIVER_NAVIGATION_STATUSES: DeliveryStatus[] = [
+//   "enroute_to_pickup",
+//   "arrived_at_pickup",
+//   "picked_up",
+//   "in_transit",
+//   "arrived_at_dropoff",
+// ];
+
+// /** Whether the authenticated driver may open delivery detail or navigation. */
+// export function canDriverAccessDelivery(
+//   delivery: Pick<Delivery, "driverId" | "status" | "type">,
+//   driverId: string | undefined,
+//   mode: "detail" | "navigation",
+// ): boolean {
+//   if (!driverId) return false;
+
+//   const isAssignedDriver = delivery.driverId === driverId;
+//   const inRequestPool =
+//     DRIVER_REQUEST_POOL_STATUSES.includes(delivery.status) &&
+//     (!delivery.driverId || delivery.driverId === driverId);
+
+//   if (mode === "detail") {
+//     return isAssignedDriver || inRequestPool;
+//   }
+
+//   if (!isAssignedDriver) return false;
+
+//   if (delivery.type === "scheduled" && delivery.status === "accepted") {
+//     return false;
+//   }
+
+//   if (delivery.type !== "scheduled" && delivery.status === "accepted") {
+//     return true;
+//   }
+
+//   return DRIVER_NAVIGATION_STATUSES.includes(delivery.status);
+// }
+
 // Get delivery status configuration
 export function getDeliveryStatusConfig(status: DeliveryStatus) {
   return DELIVERY_STATUS_CONFIG[status];
@@ -436,6 +490,7 @@ export type DeliveryContextActionsKeys =
   | "navigate_pickup"
   | "navigate_dropoff"
   | "accept"
+  | "start_delivery"
   | "reject"
   | "confirm_pickup"
   | "confirm_delivery"
@@ -509,7 +564,7 @@ export const openGoogleOrAppleMaps = async (
   const { latitude: originLat, longitude: originLng } = origin || {};
 
   // Construct Google Maps URL
-  let googleMapsUrl = `https://www.google.com/maps/dir/?api=1&destination=$${destLat},${destLng}&travelmode=driving`;
+  let googleMapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${destLat},${destLng}&travelmode=driving`;
   if (origin) {
     googleMapsUrl = `https://www.google.com/maps/dir/?api=1&origin=${originLat},${originLng}&destination=${destLat},${destLng}&travelmode=driving`;
   }
@@ -589,28 +644,26 @@ export function getDeliveryContextActions(
 ): DeliveryContextActions[] {
   const actions: DeliveryContextActions[] = [];
 
-  const isCompleted = delivery?.status === "completed";
+  // const isCompleted = delivery?.status === "completed";
   // Universal Actions
   // const isHeadingToPickup = ["assigned", "accepted", "enroute_to_pickup", "arrived_at_pickup"].includes(delivery.status);
 
   // if (!) {
-  actions.push({
-    id: "navigate_pickup",
-    title: "Navigate to Pickup",
-    featherIcon: "map-pin",
-    // systemIcon: "map",
-    _remove:
-      isStatusAfter(delivery.status, "accepted") &&
-      isStatusAtOrAfter(delivery.status, "picked_up"),
-  });
+  // actions.push({
+  //   id: "navigate_pickup",
+  //   title: "Navigate to Pickup",
+  //   featherIcon: "map-pin",
+  //   _remove:
+  //     isStatusAfter(delivery.status, "accepted") &&
+  //     isStatusAtOrAfter(delivery.status, "picked_up"),
+  // });
   // } else {
-  actions.push({
-    id: "navigate_dropoff",
-    title: "Navigate to Dropoff",
-    featherIcon: "map-pin",
-    // systemIcon: "map",
-    _remove: !isStatusAtOrAfter(delivery.status, "picked_up") && !isCompleted,
-  });
+  // actions.push({
+  //   id: "navigate_dropoff",
+  //   title: "Navigate to Dropoff",
+  //   featherIcon: "map-pin",
+  //   _remove: !isStatusAtOrAfter(delivery.status, "picked_up") && !isCompleted,
+  // });
   // }
 
   if (userType === "driver") {
@@ -619,13 +672,11 @@ export function getDeliveryContextActions(
         id: "call_customer",
         title: "Call Customer",
         featherIcon: "phone",
-        // systemIcon: "phone",
       },
       {
         id: "call_vendor",
         title: "Call Vendor",
         featherIcon: "phone",
-        // systemIcon: "phone",
       },
     );
   } else if (userType === "vendor") {
@@ -633,7 +684,6 @@ export function getDeliveryContextActions(
       id: "call_customer",
       title: "Call Customer",
       featherIcon: "phone",
-      // systemIcon: "phone",
     });
   } else if (userType === "customer") {
     actions.push(
@@ -641,13 +691,11 @@ export function getDeliveryContextActions(
         id: "call_vendor",
         title: "Call Vendor",
         featherIcon: "phone",
-        // systemIcon: "phone",
       },
       {
         id: "call_driver",
         title: "Call Driver",
         featherIcon: "phone",
-        // systemIcon: "phone",
       },
     );
   }
@@ -656,40 +704,36 @@ export function getDeliveryContextActions(
     // Status Based Actions
     switch (delivery.status) {
       // case "confirmed":
-      case "assigned":
-        actions.push({
-          id: "accept",
-          title: "Accept Delivery",
-          // systemIcon: "checkmark.circle",
-          featherIcon: "check-circle",
-          isSelected: true,
-        });
-        break;
-      case "accepted":
-      case "enroute_to_pickup":
-      case "arrived_at_pickup":
-        actions.push({
-          id: "confirm_pickup",
-          title: "Confirm Pickup",
-          // systemIcon: "mappin.and.ellipse",
-          featherIcon: "map-pin",
-        });
-        break;
-      case "picked_up":
-      case "in_transit":
-      case "arrived_at_dropoff":
-        actions.push({
-          id: "confirm_delivery",
-          title: "Confirm Delivery",
-          // systemIcon: "checkmark.seal",
-          featherIcon: "package",
-        });
-        break;
+      // case "assigned":
+      //   actions.push({
+      //     id: "accept",
+      //     title: "Accept Delivery",
+      //     featherIcon: "check-circle",
+      //     isSelected: true,
+      //   });
+      //   break;
+      // case "accepted":
+      // case "enroute_to_pickup":
+      // case "arrived_at_pickup":
+      //   actions.push({
+      //     id: "confirm_pickup",
+      //     title: "Confirm Pickup",
+      //     featherIcon: "map-pin",
+      //   });
+      //   break;
+      // case "picked_up":
+      // case "in_transit":
+      // case "arrived_at_dropoff":
+      //   actions.push({
+      //     id: "confirm_delivery",
+      //     title: "Confirm Delivery",
+      //     featherIcon: "package",
+      //   });
+      //   break;
       case "delivered":
         actions.push({
           id: "view_receipt",
           title: "View Receipt",
-          // systemIcon: "doc.text",
           featherIcon: "file-text",
           isMuted: true,
         });
@@ -698,46 +742,55 @@ export function getDeliveryContextActions(
         actions.push({
           id: "reopen",
           title: "Reopen Delivery",
-          // systemIcon: "arrow.uturn.backward.circle",
           featherIcon: "rotate-ccw",
           isSelected: true,
         });
         break;
     }
 
-    if (
-      // TODO: Can cancel delivery if not pickedup
-      isStatusAtOrAfter(delivery.status, "accepted") &&
-      delivery.status !== "cancelled" &&
-      delivery.status !== "delivered" &&
-      delivery.status !== "completed"
-    ) {
-      actions.push({
-        id: "cancel",
-        title: "Cancel Delivery",
-        featherIcon: "slash",
-        // systemIcon: "xmark.circle",
-        isMuted: true,
-      });
-    }
+    // if (
+    //   // TODO: Can cancel delivery if not pickedup
+    //   isStatusAtOrAfter(delivery.status, "accepted") &&
+    //   delivery.status !== "cancelled" &&
+    //   delivery.status !== "delivered" &&
+    //   delivery.status !== "completed"
+    // ) {
+    //   actions.push({
+    //     id: "cancel",
+    //     title: "Cancel Delivery",
+    //     featherIcon: "slash",
+    //     isMuted: true,
+    //   });
+    // }
   }
   // Safety Actions
   actions.push({
     id: "report_issue",
     title: "Report Issue",
     featherIcon: "alert-triangle",
-    // systemIcon: "exclamationmark.triangle",
     isDestructive: true,
   });
+
+  // TODO: Support Action
 
   return actions.filter((o) => !filter.includes(o.id));
 }
 
 export function getDeliveryNextActionNew(
-  status: DeliveryStatus,
+  delivery: Pick<Delivery, "status" | "type"> & {
+    scheduledWindows?: Delivery["scheduledWindows"];
+  },
 ): NextAction | NextAction[] {
+  const { status, type, scheduledWindows } = delivery;
+
+  const startGraceMs = 5 * 60 * 1000; // 5 minutes
+  const canStartScheduled =
+    !!scheduledWindows?.startAt &&
+    new Date(scheduledWindows.startAt).getTime() - startGraceMs <= Date.now();
+
   switch (status) {
     case "confirmed":
+    case "pending":
       return {
         id: "accept",
         button: {
@@ -768,7 +821,28 @@ export function getDeliveryNextActionNew(
       ];
     case "arrived_at_pickup":
     case "enroute_to_pickup":
+      return {
+        id: "confirm_pickup",
+        button: {
+          variant: "primary",
+          text: "Next: Pickup & Confirm",
+          rightIcon: "arrow-right",
+        },
+      };
     case "accepted":
+      if (type === "scheduled") {
+        return {
+          id: "start_delivery",
+          button: {
+            variant: "theme",
+            text: canStartScheduled
+              ? "Start Delivery"
+              : "Start at scheduled time",
+            rightIcon: "arrow-right",
+            disabled: !canStartScheduled,
+          },
+        };
+      }
       return {
         id: "confirm_pickup",
         button: {
@@ -803,7 +877,11 @@ export function getDeliveryNextActionNew(
   }
 }
 
-export const getDeliveryPrimaryAction = (status: DeliveryStatus) => {
-  const action = getDeliveryNextActionNew(status);
+export const getDeliveryPrimaryAction = (
+  delivery: Pick<Delivery, "status" | "type"> & {
+    scheduledWindows?: Delivery["scheduledWindows"];
+  },
+) => {
+  const action = getDeliveryNextActionNew(delivery);
   return Array.isArray(action) ? action : [action];
 };

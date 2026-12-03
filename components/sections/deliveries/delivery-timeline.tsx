@@ -27,6 +27,7 @@ import {
   Order,
 } from "@/@package/shared/types/schema";
 import { Feather, MaterialIcons } from "@expo/vector-icons";
+import * as Clipboard from "expo-clipboard";
 import React, { memo } from "react";
 import { Text, TouchableOpacity, View } from "react-native";
 import { OrderProgressCircle } from "../orders/order-timeline";
@@ -289,8 +290,6 @@ export default function DeliveryTimeline({
   const { colors } = useThemeColor();
 
   if (!delivery) return null;
-
-  // const currentStep = currentStepIndex + 1;
 
   const currentStatus = delivery?.status || "pending";
 

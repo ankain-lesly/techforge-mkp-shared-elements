@@ -4,15 +4,21 @@ import ActionSheetModal, {
 } from "@/@package/shared/components/modal/action-sheet-modal";
 import { useLeeModal } from "@/@package/shared/components/modal/core/lee-modal-hook";
 import { CustomHeader } from "@/@package/shared/components/ui/custom-header";
-import { useNotifications } from "@/@package/shared/hooks/useNotifications";
+import {
+  useNotificationVisitTracker,
+  useNotifications,
+} from "@/@package/shared/hooks/useNotifications";
 import { useThemeColor } from "@/@package/shared/hooks/useThemeColor";
 
 // import { useNotifications } from "@/hooks/useNotifications";
-import { useAuth } from "@/stores/auth-store";
+import { useAuth } from "@/@package/shared/stores/auth-store";
 import { Ionicons } from "@expo/vector-icons";
 import React, { useCallback } from "react";
 import { TouchableOpacity, View } from "react-native";
-import { NotificationsList } from "./notification-list";
+import {
+  NotificationsList,
+  type NotificationsListProps,
+} from "./notification-list";
 
 /**
  * Notification center — stack from More / drawer.
@@ -22,10 +28,14 @@ import { NotificationsList } from "./notification-list";
  *
  * Layout: header + single column list with section headers (Today, Yesterday, etc.).
  */
-export function NotificationsListScreen() {
+export function NotificationsListScreen({
+  resolveNotificationActions,
+  onNotificationAction,
+}: NotificationsListProps = {}) {
   const modal = useLeeModal();
   const { colors } = useThemeColor();
   const { isAuthenticated } = useAuth();
+  useNotificationVisitTracker();
   const { unreadCount, hasNotifications } = useNotifications();
 
   // const markAllMutation = useMarkAllAsRead()
@@ -90,21 +100,26 @@ export function NotificationsListScreen() {
               {/* Mark All as Read */}
               {/* Mark All as Read */}
 
-              {hasNotifications && <TouchableOpacity
-                // onPress={() => router.push("/(drawer)/(tabs)/notifications")}
-                onPress={handleMenuOptions}
-                className="p-2 rounded-lg">
-                <Ionicons
-                  name="ellipsis-vertical"
-                  size={20}
-                  color={colors.foreground}
-                />
-              </TouchableOpacity>}
+              {hasNotifications && (
+                <TouchableOpacity
+                  // onPress={() => router.push("/(drawer)/(tabs)/notifications")}
+                  onPress={handleMenuOptions}
+                  className="p-2 rounded-lg">
+                  <Ionicons
+                    name="ellipsis-vertical"
+                    size={20}
+                    color={colors.foreground}
+                  />
+                </TouchableOpacity>
+              )}
             </View>
           )
         }
       />
-      <NotificationsList />
+      <NotificationsList
+        resolveNotificationActions={resolveNotificationActions}
+        onNotificationAction={onNotificationAction}
+      />
     </View>
   );
 }

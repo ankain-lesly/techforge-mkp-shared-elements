@@ -14,6 +14,7 @@ import {
   useRejectDeliveryRequest,
   useReopenDelivery,
   useReportDeliveryIssue,
+  useStartScheduledDelivery,
 } from "@/@package/shared/lib/api/delivery.query";
 import {
   DeliveryActions,
@@ -24,9 +25,18 @@ import {
   openGoogleOrAppleMaps,
 } from "@/@package/shared/lib/delivery-utils";
 import { LToast } from "@/@package/shared/lib/toast-config";
-import { calculateDeliverySummary } from "@/@package/shared/lib/utils";
-import { useAuth } from "@/stores/auth-store";
+import {
+  calculateDeliverySummary,
+  formatDate,
+} from "@/@package/shared/lib/utils";
+import { useAuth } from "@/@package/shared/stores/auth-store";
 import { Href, useRouter } from "expo-router";
+
+function computeNetDeliveryFee(delivery: Delivery): number {
+  const fee = Number(delivery.deliveryFee || 0);
+  const discount = Number(delivery.discount || 0);
+  return Math.max(0, Math.round(fee - discount));
+}
 
 interface DeliveryActionRoutes {
   deliveries: Href;
@@ -62,6 +72,7 @@ export function useDeliveryActions(
   const { user } = useAuth();
 
   const acceptMutation = useAcceptDeliveryRequest();
+  const startScheduledMutation = useStartScheduledDelivery();
   const rejectMutation = useRejectDeliveryRequest();
   const cancelMutation = useCancelDelivery();
   const reopenMutation = useReopenDelivery();
@@ -71,6 +82,12 @@ export function useDeliveryActions(
   const handleAccept = async () => {
     try {
       await acceptMutation.mutateAsync({ deliveryId: delivery.id });
+      if (delivery.type === "scheduled") {
+        LToast.success(
+          "Scheduled delivery reserved. We'll notify you when it's time to start.",
+        );
+        return;
+      }
       LToast.success("Delivery accepted. Proceed to pickup");
       router.push(routes.deliveryNavigation(delivery.id) || routes.deliveries);
     } catch (error: any) {
@@ -81,6 +98,21 @@ export function useDeliveryActions(
           "Could not process delivery acceptance at the moment. Try again later",
       });
       // LToast.error(error?.message || "Something went wrong");
+    }
+  };
+
+  const handleStartScheduled = async () => {
+    try {
+      await startScheduledMutation.mutateAsync({ deliveryId: delivery.id });
+      LToast.success("Starting delivery navigation");
+      router.push(routes.deliveryNavigation(delivery.id) || routes.deliveries);
+    } catch (error: any) {
+      modal.alert({
+        title: "Cannot start yet",
+        message:
+          error?.message ||
+          "Scheduled delivery is not ready to start. Try again closer to your start time.",
+      });
     }
   };
 
@@ -107,24 +139,26 @@ export function useDeliveryActions(
 
   // Open Success Modal
   const handleSuccessModal = () => {
-    const driverEarnings =
-      calculateDeliverySummary(delivery)?.driverEarnings || 0;
+    const isDeliveryFeeCod = delivery.feePaymentMethod === "cash_on_delivery";
+    const driverEarnings = isDeliveryFeeCod
+      ? computeNetDeliveryFee(delivery)
+      : calculateDeliverySummary(delivery)?.driverEarnings || 0;
 
     modal.show<SuccessModalProps>({
       component: DeliverySuccessModal,
       presentation: "bottomFullScreen",
       data: {
         earnings: {
-          // --- Earnings ---
-          // total: delivery.earnings,
-          // base: delivery.earnings,
           total: driverEarnings,
           base: driverEarnings,
           tip: 0,
         },
+        deliveryId: delivery.id,
+        orderId: delivery.orderId ?? delivery.order?.id,
+        orderNumber: delivery.order?.number,
       },
       onComplete: () => {
-        router.push(routes.deliveries);
+        router.replace(routes.deliveries);
       },
     });
   };
@@ -182,12 +216,21 @@ export function useDeliveryActions(
       case "accept":
         modal.confirm({
           title: "Accept Delivery",
-          message: "Are you ready to start this delivery?",
-          confirmText: "Accept Delivery",
+          message:
+            delivery.type === "scheduled"
+              ? `Accept and reserve this scheduled delivery slot for delivery at (${formatDate(delivery.deliveryTime)})?`
+              : "I am ready to accept and start this delivery on time.",
+          confirmText:
+            delivery.type === "scheduled"
+              ? "Yes, Reserve Slot"
+              : "Yes, Start Delivery",
           onConfirm: async () => {
             handleAccept();
           },
         });
+        break;
+      case "start_delivery":
+        handleStartScheduled();
         break;
       case "confirm_pickup":
         modal.show({
@@ -195,11 +238,10 @@ export function useDeliveryActions(
           data: {
             deliveryId: delivery.id,
             orderNumber: delivery.order?.number,
+            requirePickupCodeValidation:
+              delivery.requirePickupCodeValidation ?? false,
           },
           presentation: "bottomFullScreen",
-          // onComplete: async () => {
-
-          // }
         });
         break;
       case "confirm_delivery":
@@ -209,13 +251,12 @@ export function useDeliveryActions(
             deliveryId: delivery.id,
             orderNumber: delivery.order?.number,
             customerName: getUsername(delivery, "customer"),
+            feePaymentMethod: delivery.feePaymentMethod,
+            netDeliveryFee: computeNetDeliveryFee(delivery),
           },
           presentation: "bottomFullScreen",
           onComplete: () => {
-            router.push(routes.deliveries);
-            setTimeout(() => {
-              handleSuccessModal();
-            }, 250);
+            handleSuccessModal();
           },
         });
         break;

@@ -54,6 +54,7 @@ export const TransactionCard = ({ payout }: { payout: Transaction }) => {
   const isWithdrawal =
     payout.internalType?.toLowerCase().includes("withdraw") ||
     payout.internalType?.toLowerCase().includes("payout") ||
+    payout.internalType?.toLowerCase().includes("commission") ||
     payout.internalType?.toLowerCase().includes("transfer");
 
   const getAmountColor = () => {
@@ -103,14 +104,13 @@ export const TransactionCard = ({ payout }: { payout: Transaction }) => {
     //   })
     // }
     >
-      <View className="rounded-2xl p-5 issue__shadow-sm mb-4 border border-background-secondary">
+      <View className="rounded-2xl p-5 issue__shadow-sm mb-2 border border-border bg-card">
         {/* Header Row */}
         <View className="flex-row items-start justify-between mb-4">
           <View className="flex-row items-center flex-1">
             <View
               className="w-12 h-12 rounded-xl items-center justify-center mr-4"
-              style={{ backgroundColor: statusColors.icon + "20" }}
-            >
+              style={{ backgroundColor: statusColors.icon + "20" }}>
               <Feather
                 name={providerIcon as any}
                 size={20}
@@ -144,8 +144,7 @@ export const TransactionCard = ({ payout }: { payout: Transaction }) => {
           </View>
           <View className={`px-3 py-1.5 rounded-full ${statusColors.bg}`}>
             <Text
-              className={`${statusColors.text} font-semibold text-xs uppercase tracking-wide`}
-            >
+              className={`${statusColors.text} font-semibold text-xs uppercase tracking-wide`}>
               {payout.status}
             </Text>
           </View>
@@ -155,8 +154,7 @@ export const TransactionCard = ({ payout }: { payout: Transaction }) => {
         <View className="mb-3 flex-row items-center justify-between gap-2">
           <Text
             className="text-foreground-primary text-sm leading-5 flex-1"
-            numberOfLines={2}
-          >
+            numberOfLines={2}>
             {payout.description}
           </Text>
 

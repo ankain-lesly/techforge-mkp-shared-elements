@@ -1,18 +1,28 @@
 import { useLeeModal } from "@/@package/shared/components/modal/core/lee-modal-hook";
 import Button from "@/@package/shared/components/ui/button";
 import { CustomHeader } from "@/@package/shared/components/ui/custom-header";
-import { SupportTicketFilters } from "@/@package/shared/lib/api/support.query";
+import {
+  SupportTicketFilters,
+  VENDOR_TICKET_CATEGORIES,
+} from "@/@package/shared/lib/api/support.query";
 import { useCallback, useState } from "react";
 import { View } from "react-native";
 import CreateTicketModal from "../../modal/create-ticket-modal";
-import TicketFilterSheet from "../../modal/ticket-filter-sheet";
+import type { FormSelectOption } from "../../ui/form-select";
 import SupportTicketList from "./support-ticket-list";
 
+export interface SupportTicketScreenProps {
+  ticketCategories?: FormSelectOption[];
+}
+
 /**
- * Support tickets list — stats, filter, create ticket, list.
+ * Support tickets list — stats, create ticket, list.
+ * Status filtering is driven by tapping the stats strip in the list.
  * Purpose: View and open support conversations. Primary: tap ticket → thread.
  */
-export default function SupportTicketScreen() {
+export default function SupportTicketScreen({
+  ticketCategories = VENDOR_TICKET_CATEGORIES,
+}: SupportTicketScreenProps = {}) {
   const modal = useLeeModal();
   const [filters, setFilters] = useState<SupportTicketFilters>({});
 
@@ -20,44 +30,23 @@ export default function SupportTicketScreen() {
     modal.show({
       component: CreateTicketModal,
       presentation: "bottomFullScreen",
+      data: {
+        categories: ticketCategories,
+      },
     });
-  }, [modal]);
-
-  const handleFilterPress = useCallback(() => {
-    modal.show({
-      component: TicketFilterSheet,
-      presentation: "bottomFullScreen",
-      data: { currentFilters: filters },
-      onComplete: (newFilters: SupportTicketFilters) => setFilters(newFilters),
-    });
-  }, [modal, filters]);
+  }, [modal, ticketCategories]);
 
   return (
     <View className="flex-1 bg-background">
-      <CustomHeader
-        back
-        title="Support"
-        showDrawerButton={false}
-        contentRight={
-          <Button
-            text="Filter"
-            variant="ghost"
-            size="sm"
-            onPress={handleFilterPress}
-            leftIcon="filter"
-            className="min-h-9"
-          />
-        }
-      />
+      <CustomHeader back centerTitle title="My tickets" />
 
-      {/* List */}
-      <SupportTicketList filters={filters} />
+      <SupportTicketList filters={filters} onFiltersChange={setFilters} />
 
       <Button
         size="sm"
         onPress={handleCreateTicket}
         leftIcon="plus"
-        className="size-16 rounded-full absolute bottom-safe right-4"
+        className="size-16 rounded-full absolute bottom-safe-offset-4 right-4"
       />
     </View>
   );

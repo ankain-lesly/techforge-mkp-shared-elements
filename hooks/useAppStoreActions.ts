@@ -1,14 +1,16 @@
+import { useAuth } from "@/@package/shared/stores/auth-store";
 import NotificationService from "@/lib/services/notification";
-import { useAuth } from "@/stores/auth-store";
 import { useCallback, useState } from "react";
 import { useLeeModal } from "../components/modal/core/lee-modal-hook";
 import { useAppStore } from "../stores/app-store";
+import useDeviceNetInfo from "./useDeviceNetInfo";
 
 export default function useAppStoreActions() {
   const modal = useLeeModal();
-  const isOnline = useAppStore((s) => s.isOnline);
+  const isAppStoreOnline = useAppStore((s) => s.isOnline);
   const setIsOnline = useAppStore((s) => s.setIsOnline);
   const { user } = useAuth();
+  const { isConnected } = useDeviceNetInfo();
 
   // States
   const [isOnlineUpdating, setIsOnlineUpdating] = useState(false);
@@ -16,6 +18,13 @@ export default function useAppStoreActions() {
   // TODO: Check if users location is enabled if driver.
   const updateOnlineStatus = useCallback(
     async (isOnline: boolean) => {
+      if (!isConnected && isOnline) {
+        return modal.alert({
+          title: "No Connection",
+          message: "Check your connection to go online ⚠️",
+        });
+      }
+
       setIsOnlineUpdating(true);
       // setIsOnline(isOnline);
 
@@ -56,13 +65,13 @@ export default function useAppStoreActions() {
         setIsOnline(isOnline);
       }, 2000);
     },
-    [modal, setIsOnline, user?.type],
+    [modal, setIsOnline, user?.type, isAppStoreOnline, isConnected],
   );
 
   return {
     online: {
       isUpdating: isOnlineUpdating,
-      isOnline,
+      isOnline: isAppStoreOnline,
       goOnline: () => updateOnlineStatus(true),
       update: updateOnlineStatus,
     },

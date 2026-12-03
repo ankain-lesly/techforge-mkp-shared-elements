@@ -210,7 +210,23 @@ export const useSetDefaultPaymentMethod = () => {
 // PAYMENT TRANSACTIONS
 // ===========================
 
-// Wallet and Stats interfaces
+/** Transaction filter stats from GET /payments/transactions/stats */
+export interface TransactionFilterStats {
+  byType: Record<string, number>;
+  byStatus: Record<string, number>;
+}
+
+export const useGetTransactionStats = (filter = "") => {
+  return useQuery({
+    queryKey: ["transaction-stats", filter].filter(Boolean),
+    queryFn: async () => {
+      return await makeRequest<TransactionFilterStats>(
+        "GET",
+        `/payments/transactions/stats${filter ? `?${filter}` : ""}`,
+      );
+    },
+  });
+};
 
 // Get transactions
 export const useGetTransactions = (filter = "") => {
@@ -219,7 +235,7 @@ export const useGetTransactions = (filter = "") => {
     queryFn: async () => {
       return await makeRequest<Transaction[]>(
         "GET",
-        `/payments/transactions?${filter}`,
+        `/payments/transactions${filter ? `?${filter}` : ""}`,
       );
     },
   });
@@ -287,6 +303,7 @@ export const useRequestWithdrawal = () => {
       // Invalidate and refetch wallet stats and transactions
       queryClient.invalidateQueries({ queryKey: ["wallet-stats"] });
       queryClient.invalidateQueries({ queryKey: ["transactions"] });
+      queryClient.invalidateQueries({ queryKey: ["transaction-stats"] });
     },
   });
 };
@@ -321,12 +338,10 @@ interface StatsPeriod {
   commissionPaid: number;
 }
 
-// interface Analytics {
-//   averageOrderValue: number;
-//   averageDailyEarnings: number;
-//   completionRate: number;
-//   lastDeliveryDate: Date | null;
-// }
+interface DriverCodStats {
+  earnings: number;
+  todayEarnings: number;
+}
 
 interface DriverAnalytics {
   rating: number;
@@ -335,6 +350,7 @@ interface DriverAnalytics {
   today: StatsPeriod;
   allTime: StatsPeriod;
   state: DriverStatus;
+  cod?: DriverCodStats;
   // analytics: Analytics;
 }
 

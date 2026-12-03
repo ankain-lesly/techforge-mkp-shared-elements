@@ -1,7 +1,30 @@
-import { makeRequest } from "@/@package/shared/lib/api/utils/api-fetch";
+import {
+  makePaginatedRequest,
+  makeRequest,
+} from "@/@package/shared/lib/api/utils/api-fetch";
 import { useNotificationStore } from "@/@package/shared/stores/notification-store";
-import { ANotification, NotificationPriority, NotificationType } from "@/@package/shared/types/schema";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import type { PaginatedResponse } from "@/@package/shared/types";
+import {
+  ANotification,
+  NotificationPriority,
+  NotificationType,
+} from "@/@package/shared/types/schema";
+import {
+  InfiniteData,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
+
+export type NotificationsPage = PaginatedResponse<ANotification[]>;
+
+/** Flatten infinite-query pages into a single notification list. */
+export function flattenNotificationPages(
+  data?: InfiniteData<NotificationsPage>,
+): ANotification[] {
+  return data?.pages?.flatMap((page) => page.data ?? []) ?? [];
+}
 
 // Get notification by ID
 export const useGetNotificationById = (id: string) => {
@@ -27,7 +50,6 @@ export const useMarkAsRead = (filter: string = "") => {
   });
 };
 
-
 // Mark all notifications as read
 export const useMarkAllAsRead = (filter: string = "") => {
   const queryClient = useQueryClient();
@@ -36,7 +58,7 @@ export const useMarkAllAsRead = (filter: string = "") => {
     mutationFn: async () => {
       return await makeRequest<ANotification[]>(
         "PATCH",
-        `/notifications/mark-all-read`
+        `/notifications/mark-all-read`,
       );
     },
     onSuccess: () => {
@@ -53,7 +75,7 @@ export const useDeleteAllNotifications = () => {
     mutationFn: async () => {
       return await makeRequest<ANotification[]>(
         "DELETE",
-        `/notifications/delete-all`
+        `/notifications/delete-all`,
       );
     },
     onSuccess: () => {
@@ -71,7 +93,7 @@ export const useCreateNotification = (filter: string = "") => {
       return await makeRequest<ANotification>(
         "POST",
         `/notifications`,
-        notificationData
+        notificationData,
       );
     },
     onSuccess: () => {
@@ -111,7 +133,7 @@ export const useUpdateNotification = () => {
       return await makeRequest<ANotification>(
         "PUT",
         `/notifications/${id}`,
-        data
+        data,
       );
     },
     onSuccess: () => {
@@ -129,7 +151,7 @@ export const useUpdateNotificationStatus = () => {
       return await makeRequest<ANotification>(
         "PATCH",
         `/notifications/${id}/status`,
-        { status }
+        { status },
       );
     },
     onSuccess: () => {
@@ -159,7 +181,7 @@ export const useGetNotificationStats = () => {
     queryFn: async () => {
       return await makeRequest<NotificationStats>(
         "GET",
-        `/notifications/stats/summary`
+        `/notifications/stats/summary`,
       );
     },
   });
@@ -180,12 +202,19 @@ export const useCleanupExpiredNotifications = () => {
   });
 };
 
-
 export const useGetNotifications = (enabled = true) => {
-  return useQuery({
+  return useInfiniteQuery({
     queryKey: ["notifications"],
-    queryFn: async () => {
-      return await makeRequest<ANotification[]>("GET", "/notifications");
+    queryFn: async ({ pageParam }) => {
+      return await makePaginatedRequest<ANotification[]>(
+        `/notifications?page=${pageParam}`,
+      );
+    },
+    initialPageParam: 1,
+    getNextPageParam: (lastPage) => {
+      const meta = lastPage?.meta;
+      if (!meta?.hasNextPage) return undefined;
+      return (meta.page ?? 0) + 1;
     },
     enabled,
   });
@@ -271,7 +300,7 @@ export const useUnregisterPushToken = () => {
       makeRequest<{ token: string }>(
         "DELETE",
         "/notifications/unregister-token",
-        payload
+        payload,
       ),
   });
 };
@@ -291,13 +320,13 @@ export type RegisterPushTokenInput = {
   appVersion?: string | null;
   manufacturer?: string | null;
   model?: string | null;
-}
+};
 
 export async function registerExpoPushToken(payload: RegisterPushTokenInput) {
   // log("♻♻♻♻♻ Registering Push Tokens");
   return makeRequest<{ token: string }>(
     "POST",
     "/notifications/register-token",
-    payload
+    payload,
   );
 }

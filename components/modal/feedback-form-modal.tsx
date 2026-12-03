@@ -3,8 +3,10 @@ import Button from "@/@package/shared/components/ui/button";
 import { CustomModalWrapper } from "@/@package/shared/components/ui/custom-modal";
 import { ThemeText } from "@/@package/shared/components/ui/theme-text";
 import { useThemeColor } from "@/@package/shared/hooks/useThemeColor";
-import { useSubmitFeedback } from "@/@package/shared/lib/api/feedback.query";
-import { Ionicons } from "@expo/vector-icons";
+import {
+  mapDriverFeedbackPayload,
+  useSubmitFeedback,
+} from "@/@package/shared/lib/api/feedback.query";
 import { zodResolver } from "@hookform/resolvers/zod";
 import React from "react";
 import { Controller, useForm } from "react-hook-form";
@@ -31,6 +33,11 @@ type FeedbackFormData = z.infer<typeof feedbackSchema>;
 
 export interface FeedbackFormModalProps {
   category: string;
+  source?: "customer" | "vendor" | "driver" | "default";
+  target?: string;
+  targetId?: string;
+  deliveryId?: string;
+  orderId?: string;
 }
 
 export default function FeedbackFormModal({
@@ -57,12 +64,17 @@ export default function FeedbackFormModal({
 
   const onSubmit = async (formData: FeedbackFormData) => {
     try {
-      await submitFeedback.mutateAsync({
-        category: formData.category,
-        target: formData.target,
-        rating: formData.rating,
-        message: formData.message,
-      });
+      await submitFeedback.mutateAsync(
+        mapDriverFeedbackPayload({
+          source: data.source ?? "driver",
+          category: formData.category,
+          target: formData.target,
+          targetId: data.targetId ?? data.deliveryId,
+          orderId: data.orderId,
+          rating: formData.rating && formData.rating > 0 ? formData.rating : undefined,
+          message: formData.message,
+        }),
+      );
       onComplete?.();
     } catch {
       // Error is handled in the mutation
@@ -92,18 +104,16 @@ export default function FeedbackFormModal({
                   <TouchableOpacity
                     key={opt}
                     onPress={() => onChange(opt)}
-                    className={`px-4 py-2 rounded-full border ${
-                      value === opt
+                    className={`px-4 py-2 rounded-full border ${value === opt
                         ? "bg-primary border-primary"
                         : "bg-card border-border"
-                    }`}
+                      }`}
                   >
                     <ThemeText
-                      className={`${
-                        value === opt
+                      className={`${value === opt
                           ? "text-white font-bold"
                           : "text-foreground"
-                      }`}
+                        }`}
                     >
                       {opt}
                     </ThemeText>
@@ -121,7 +131,7 @@ export default function FeedbackFormModal({
           {/* <ThemeText className="text-xs font-bold text-foreground-muted uppercase tracking-wider mb-2 mt-2">
             Rating
           </ThemeText> */}
-          <Controller
+          {/* <Controller
             control={control}
             name="rating"
             render={({ field: { onChange, value = 0 } }) => (
@@ -146,7 +156,7 @@ export default function FeedbackFormModal({
             <ThemeText className="text-destructive text-sm font-medium mb-4">
               {errors.rating.message}
             </ThemeText>
-          )}
+          )} */}
 
           <Controller
             control={control}

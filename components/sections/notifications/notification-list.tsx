@@ -2,11 +2,14 @@ import { NotificationCard } from "@/@package/shared/components/cards/notificatio
 import { ThemeText } from "@/@package/shared/components/ui/theme-text";
 import { useNotifications } from "@/@package/shared/hooks/useNotifications";
 import { useThemeColor } from "@/@package/shared/hooks/useThemeColor";
+import { NotificationAction } from "@/@package/shared/lib/notification-utils";
+import { useSocketEvent } from "@/@package/shared/providers/websocket-provider";
+import { useAuth } from "@/@package/shared/stores/auth-store";
 import type { ANotification } from "@/@package/shared/types/schema";
-import { useAuth } from "@/stores/auth-store";
+import NotificationService from "@/lib/services/notification";
 import { Feather } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import React, { useCallback, useState } from "react";
+import React, { useCallback } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -28,24 +31,72 @@ interface NotificationSection {
   data: ANotification[];
 }
 
-export function NotificationsList() {
+export interface NotificationsListProps {
+  resolveNotificationActions?: (
+    notification: ANotification,
+  ) => NotificationAction[];
+  onNotificationAction?: (
+    action: NotificationAction,
+    notification: ANotification,
+  ) => Promise<void>;
+}
+
+export function NotificationsList({
+  resolveNotificationActions,
+  onNotificationAction,
+}: NotificationsListProps = {}) {
   const router = useRouter();
   const { colors } = useThemeColor();
   const { isAuthenticated } = useAuth();
-  const [isRefreshing, setIsRefreshing] = useState(false);
   const insets = useSafeAreaInsets();
-  const { sections, isLoading, isError, error, formatRelativeTime, refetch } =
-    useNotifications();
+  const {
+    sections,
+    isLoading,
+    isError,
+    error,
+    formatRelativeTime,
+    refetch,
+    isRefetching,
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+  } = useNotifications();
 
-  // Handle pull to refresh
-  const handleRefresh = useCallback(() => {
-    setIsRefreshing(true);
-    try {
+  // Handle new notifications
+  useSocketEvent({
+    event: "notification",
+    onMessage: (data) => {
       refetch();
-    } finally {
-      setIsRefreshing(false);
-    }
+      NotificationService.schedule({
+        title: `New Notification`,
+        body: `You have a new ${data.type || "general"} notification`,
+        data: {
+          type: "notification",
+          ...data?.data,
+        },
+      });
+    },
+  });
+
+  const handleRefresh = useCallback(() => {
+    refetch();
   }, [refetch]);
+
+  const handleLoadMore = useCallback(() => {
+    if (hasNextPage && !isFetchingNextPage) {
+      fetchNextPage();
+    }
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+
+  const renderListFooter = useCallback(() => {
+    if (!isFetchingNextPage) return null;
+
+    return (
+      <View className="py-10 items-center">
+        <ActivityIndicator size="small" color={colors.foregroundMuted} />
+      </View>
+    );
+  }, [isFetchingNextPage, colors.foregroundMuted]);
 
   // Render notification item
   const renderItem = useCallback(
@@ -56,10 +107,12 @@ export function NotificationsList() {
         <NotificationCard
           notification={item}
           formatRelativeTime={formatRelativeTime}
+          resolveNotificationActions={resolveNotificationActions}
+          onNotificationAction={onNotificationAction}
         />
       </Animated.View>
     ),
-    [formatRelativeTime],
+    [formatRelativeTime, resolveNotificationActions, onNotificationAction],
   );
 
   // Render section header
@@ -165,11 +218,14 @@ export function NotificationsList() {
           contentContainerStyle={{ paddingBottom: insets.bottom + 100 }}
           refreshControl={
             <RefreshControl
-              refreshing={isRefreshing}
+              refreshing={isRefetching}
               onRefresh={handleRefresh}
               tintColor={colors.primary}
             />
           }
+          onEndReached={handleLoadMore}
+          onEndReachedThreshold={0.3}
+          ListFooterComponent={renderListFooter}
           ItemSeparatorComponent={() => <View className="h-0.5" />}
           ListEmptyComponent={renderEmpty}
         />
@@ -178,7 +234,7 @@ export function NotificationsList() {
           className="flex-1"
           refreshControl={
             <RefreshControl
-              refreshing={isRefreshing}
+              refreshing={isRefetching}
               onRefresh={handleRefresh}
               tintColor={colors.primary}
             />

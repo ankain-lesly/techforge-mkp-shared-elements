@@ -50,8 +50,7 @@ export const QuickActionsGrid = ({
           "",
           cardVariant === "simple" && "items-start flex-row flex-wrap gap-4",
           cardVariant === "card" && "flex-row flex-wrap justify-between",
-        )}
-      >
+        )}>
         {actions.map(
           (
             {
@@ -106,8 +105,7 @@ export const ActionCard = ({
       {/* Icon */}
       <View
         className={`w-12 h-12 rounded-full items-center justify-center mb-3`}
-        style={{ backgroundColor: iconBgColor || colors.backgroundPrimary }}
-      >
+        style={{ backgroundColor: iconBgColor || colors.backgroundPrimary }}>
         <Feather
           name={item.icon}
           size={22}
@@ -136,21 +134,15 @@ export const ActionCardSimple = ({
     <TouchableOpacity
       key={item.id}
       onPress={() => (item.href ? router.push(item.href) : item.onPress?.())}
-      className="flex-row items-center gap-4 bg-card rounded-3xl p-4 border border-border"
-    >
+      className="flex-row items-center gap-3 bg-card rounded-3xl p-4 border border-border">
       {/* Icon */}
-      <View
-        className={`w-10 rounded-full items-center justify-center`}
-        style={{ backgroundColor: iconBgColor || colors.backgroundPrimary }}
-      >
-        <Feather
-          name={item.icon}
-          size={22}
-          color={iconColor || colors.foreground}
-        />
-      </View>
+      <Feather
+        name={item.icon}
+        size={22}
+        color={iconColor || colors.foreground}
+      />
       {/* Title */}
-      <Text className="text-foreground font-semibold text-base mb-1">
+      <Text className="text-foreground font-semibold text-base">
         {item.name}
       </Text>
     </TouchableOpacity>
